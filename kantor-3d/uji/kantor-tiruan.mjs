@@ -8,6 +8,7 @@
 //   node uji/kantor-tiruan.mjs kuota 100           persen limit 5 jam (100 = habis -> semua tidur)
 //   node uji/kantor-tiruan.mjs interkom ujang kokom "Teh, minta aturan lembur"
 //   node uji/kantor-tiruan.mjs rapat mulai|selesai
+//   node uji/kantor-tiruan.mjs studio              isi database Studio dengan episode/persetujuan contoh
 //
 // Folder home palsu: env KANTOR_UJI_HOME (bawaan: <tmp>/kantor-uji). Jalankan server dengan:
 //   USERPROFILE=<folder> HOME=<folder> node server.mjs --port 3838
@@ -54,7 +55,29 @@ if (perintah === 'siapkan') {
   fs.appendFileSync(path.join(DIR, 'kantor-interkom.jsonl'), JSON.stringify({ id: `${Date.now()}`, dari: a, ke: b, teks: c, waktu: Date.now() }) + '\n')
 } else if (perintah === 'rapat' && (a === 'mulai' || a === 'selesai')) {
   tulis(path.join(DIR, 'kantor-rapat.json'), a === 'mulai' ? { aktif: true, topik: 'Kickoff Kedai Kopi', pemimpin: 'pak-asep', peserta: roster.map(k => k.id), sampai: new Date(Date.now() + 3600_000).toISOString() } : { aktif: false })
+} else if (perintah === 'studio') {
+  // memakai studio.mjs sungguhan (bukan SQL manual) supaya contoh selalu sesuai aturan terbaru
+  process.env.KANTOR_DIR = DIR; process.env.UNLAYER_DRIVE = path.join(HOME, 'Unlayer'); process.env.UNLAYER_MEDIA = path.join(HOME, 'UnlayerMedia')
+  const S = await import('../studio.mjs'), db = S.buka()
+  S.siapkan(db)
+  const e1 = S.baru(db, { judul: 'Moka Pot', topik: 'Cara kerja moka pot', pic: 'pak-asep', tenggat: '2026-07-10', oleh: 'pak-asep' }).id
+  S.setTahap(db, e1, 'qc', { versi: 'v04', oleh: 'pak-asep' })
+  S.mintaOke(db, e1, 'final', { versi: 'v04', file: String.raw`D:\Unlayer\UNL-001\renders\final_v04.mp4`, catatan: 'Render final 1080, subtitle sudah dicek.', oleh: 'pak-asep' })
+  const e2 = S.baru(db, { judul: 'Aeropress', topik: 'Kenapa aeropress menekan', pic: 'ayu', tenggat: '2026-07-17', oleh: 'pak-asep' }).id
+  S.mintaOke(db, e2, 'topik', { versi: 'v01', oleh: 'pak-asep' }); S.putus(db, e2, 'topik', 'v01', 'setuju', { catatan: 'Lanjut, hook-nya bagus.', oleh: 'ricko' })
+  S.setTahap(db, e2, 'storyboard', { versi: 'v02', oleh: 'ayu' })
+  S.mintaOke(db, e2, 'storyboard', { versi: 'v02', file: String.raw`G:\My Drive\Coding\Unlayer\Episode 002 - Aeropress\storyboard_v02.pdf`, oleh: 'ayu' })
+  const e3 = S.baru(db, { judul: 'Jembatan Gantung', topik: 'Kenapa jembatan tidak jatuh', oleh: 'pak-asep' }).id
+  S.mintaOke(db, e3, 'topik', { versi: 'v01', catatan: 'Skor ide 8/10.', oleh: 'pak-asep' })
+  const e4 = S.baru(db, { judul: 'Pressure Cooker', pic: 'neneng', oleh: 'pak-asep' }).id
+  S.setTahap(db, e4, 'qc', { versi: 'v03', oleh: 'pak-asep' })
+  S.mintaOke(db, e4, 'final', { versi: 'v03', oleh: 'pak-asep' }); S.putus(db, e4, 'final', 'v03', 'setuju', { oleh: 'ricko' })
+  S.setTayang(db, e4, 'tiktok', { status: 'tayang', url: 'https://www.tiktok.com/@unlayer/video/1', oleh: 'neneng' })
+  S.setTayang(db, e4, 'instagram', { status: 'dijadwalkan', waktu: '2026-07-02T19:00', oleh: 'neneng' })
+  S.setTayang(db, e4, 'youtube', { status: 'gagal', catatan: 'Upload ditolak', oleh: 'neneng' })
+  db.close()
+  console.log('Database Studio contoh terisi di ' + DIR)
 } else {
-  console.log('Pemakaian: siapkan | status <id> <idle|busy|waiting> | kuota <persen> | interkom <dari> <ke> "<teks>" | rapat <mulai|selesai>')
+  console.log('Pemakaian: siapkan | status <id> <idle|busy|waiting> | kuota <persen> | interkom <dari> <ke> "<teks>" | rapat <mulai|selesai> | studio')
   process.exit(1)
 }

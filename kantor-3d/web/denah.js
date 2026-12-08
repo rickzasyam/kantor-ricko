@@ -8,9 +8,9 @@
 // adalah pojok kiri-atas ubin; tengah ubin (c, r) = (c + 0.5, r + 0.5).
 //
 //   ┌──────────┬─────────┬──────────────┬───────────┐
-//   │  Ricko   │ Manager │   Meeting    │ Matcha Bar│             baris 2-10
+//   │  Owner   │Producer │  Screening   │ Matcha Bar│             baris 2-10
 //   ├──────────┴─────────┼──────┬───────┴───────────┼────────┐    dinding baris 11
-//   │      Workroom      │Lounge│     Game Room     │  Mess  │    baris 12-21
+//   │      Edit Bay      │Lounge│     Game Room     │  Mess  │    baris 12-21
 //   ├─────────┬──────────┴──────┴───────────────────┼────────┘    dinding baris 22
 //   │  Dojo   │               Onsen                 │             baris 23-33
 //   └─────────┴─────────────────────────────────────┘
@@ -20,11 +20,11 @@ export const ROWS = 36
 
 // Ruangan: c/r = rentang kolom/baris (termasuk ujung). `papan` = tulisan papan nama (bahasa Inggris).
 export const RUANG = [
-  { id: 'ricko', papan: 'RICKO', c: [2, 11], r: [2, 10], lantai: 'oak' },
-  { id: 'manajer', papan: 'MANAGER', c: [13, 21], r: [2, 10], lantai: 'oak' },
-  { id: 'rapat', papan: 'MEETING', c: [23, 34], r: [2, 10], lantai: 'oak' },
+  { id: 'ricko', papan: 'OWNER OFFICE', c: [2, 11], r: [2, 10], lantai: 'oak' },
+  { id: 'manajer', papan: 'PRODUCER OFFICE', c: [13, 21], r: [2, 10], lantai: 'oak' },
+  { id: 'rapat', papan: 'SCREENING ROOM', c: [23, 34], r: [2, 10], lantai: 'oak' },
   { id: 'matcha', papan: 'MATCHA BAR', c: [36, 47], r: [2, 10], lantai: 'plester' },
-  { id: 'kerja', papan: 'WORKROOM', c: [2, 21], r: [12, 21], lantai: 'oak' },
+  { id: 'kerja', papan: 'EDIT BAY', c: [2, 21], r: [12, 21], lantai: 'oak' },
   { id: 'lounge', papan: 'LOUNGE', c: [23, 28], r: [12, 21], lantai: 'tatami' },
   { id: 'game', papan: 'GAME ROOM', c: [30, 47], r: [12, 21], lantai: 'walnut' },
   { id: 'dojo', papan: 'DOJO', c: [2, 12], r: [23, 33], lantai: 'tatami' },
@@ -44,6 +44,8 @@ export const MOTIF = [
   [4, 29, 1, 3, 'matras1'], [6, 29, 1, 3, 'matras2'], [8, 29, 1, 3, 'matras3'],
   [14, 23, 34, 2, 'dek'],                            // onsen: dek kayu sepanjang fasad
   [41, 27, 7, 1, 'kerikil'], [40, 28, 8, 1, 'kerikil'], [39, 29, 9, 2, 'kerikil'], [40, 31, 8, 1, 'kerikil'], [41, 32, 7, 1, 'kerikil'],
+  [18, 14, 4, 4, 'plester'],                         // edit bay: lantai krem panggung produk
+  [19, 19, 2, 2, 'permadani'],                       // voice booth: karpet
   [50, 13, 8, 8, 'tatami'],                          // mess: tatami berbingkai kayu
 ]
 // Batu pijakan di taman (ubin lumut dengan batu pipih).
@@ -69,6 +71,7 @@ export const TAPAK = {
   treadmill: [1, 2], rakDumbel: [2, 1], bench: [1, 2], samsak: [1, 1],
   futon: [1, 2], akari: [1, 1], bonsai: [1, 1], bambuPot: [1, 1], pakis: [1, 1], pedang: [1, 1], vasRanting: [1, 1],
   kolam: [0, 0], kapibara: [0, 0], rakHanduk: [1, 1], kursiDek: [1, 1], wagasa: [1, 1], bangku: [2, 1], rumpunBambu: [1, 1],
+  clapper: [0, 0], podium: [1, 1], softbox: [1, 1], kameraTripod: [1, 1], menaraRender: [1, 1], kabinSuara: [2, 2], papanCerita: [2, 1],
   toro: [1, 1], pinus: [1, 1], momiji: [1, 1], batu: [1, 1], batuBesar: [2, 1], semak: [1, 1],
 }
 
@@ -81,8 +84,8 @@ export const FURNITUR = [
   { j: 'bufet', x: 9.5, z: 2.5 }, { j: 'bonsai', x: 2.5, z: 2.5 }, { j: 'akuarium', x: 2.5, z: 5.5 },
   { j: 'vasRanting', x: 10.5, z: 6.5 }, { j: 'sofa', x: 4, z: 8.5 }, { j: 'mejaBulat', x: 6.5, z: 8.5 }, { j: 'akari', x: 2.5, z: 9.5 },
   // Ruang Manajer
-  { j: 'mejaEksekutif', x: 16.5, z: 4.5 }, { j: 'kursiEksekutif', x: 16.5, z: 3.5 },
-  { j: 'rak', x: 14, z: 2.5 }, { j: 'bonsai', x: 21.5, z: 2.5 },
+  { j: 'mejaEksekutif', x: 16.5, z: 4.5 }, { j: 'kursiEksekutif', x: 16.5, z: 3.5 }, { j: 'clapper', x: 17.7, z: 4.75, y: 0.75, r: -0.2 },
+  { j: 'rak', x: 19.6, z: 2.5 }, { j: 'bonsai', x: 21.5, z: 2.5 },
   { j: 'chabudai', x: 15, z: 8.5 }, { j: 'zabuton', x: 13.5, z: 9.6, warna: 'sage' }, { j: 'zabuton', x: 16.5, z: 9.6, warna: 'oat' },
   { j: 'bambuPot', x: 21.5, z: 9.5 }, { j: 'akari', x: 18.5, z: 9.5 },
   // Ruang Rapat
@@ -103,8 +106,12 @@ export const FURNITUR = [
   ...[[3, 13], [9, 13], [15, 13], [3, 17], [9, 17], [15, 17]].flatMap(([c, r], i) => [
     { j: 'mejaKerja', x: c + 1.5, z: r + 1.5, meja: i }, { j: 'kursi', x: c + 1.5, z: r + 2.5, r: P },
   ]),
-  { j: 'bambuPot', x: 2.5, z: 12.5 }, { j: 'pakis', x: 7.5, z: 13.5 }, { j: 'akari', x: 13.5, z: 13.5 }, { j: 'pedang', x: 19.5, z: 13.5 },
-  { j: 'akari', x: 7.5, z: 17.5 }, { j: 'bonsai', x: 13.5, z: 17.5 }, { j: 'pakis', x: 20.5, z: 19.5 }, { j: 'rak', x: 13, z: 21.5, r: P },
+  { j: 'bambuPot', x: 2.5, z: 12.5 }, { j: 'pakis', x: 7.5, z: 13.5 }, { j: 'akari', x: 13.5, z: 13.5 },
+  { j: 'papanCerita', x: 7, z: 18.5 }, { j: 'bonsai', x: 13.5, z: 17.5 }, { j: 'rak', x: 13, z: 21.5, r: P },
+  // Studio: render tower (Joko), panggung produk (softbox + podium + kamera), voice booth
+  { j: 'menaraRender', x: 18.5, z: 12.5 },
+  { j: 'softbox', x: 18.5, z: 15.5, r: 0.95 }, { j: 'podium', x: 19.5, z: 15.5 }, { j: 'softbox', x: 20.5, z: 15.5, r: -0.95 }, { j: 'kameraTripod', x: 19.5, z: 17.5, r: P },
+  { j: 'kabinSuara', x: 20, z: 20, r: -P / 2 },
   // Lounge
   { j: 'rak', x: 24, z: 12.5 }, { j: 'kursiTelur', x: 27.5, z: 15.5 },
   { j: 'chabudai', x: 25, z: 19.5 }, { j: 'zabuton', x: 24.5, z: 20.6, warna: 'indigo' }, { j: 'zabuton', x: 25.6, z: 20.6, warna: 'liat' },
@@ -139,10 +146,11 @@ export const FURNITUR = [
 // Hiasan dinding: menempel di muka selatan dinding baris `d`, di kolom x.
 export const HIASAN = [
   { j: 'jendela', x: 3.5, d: 1 }, { j: 'lukisan', x: 6.5, d: 1 }, { j: 'kokedama', x: 11.3, d: 1 },
-  { j: 'papanWashi', x: 14.5, d: 1 }, { j: 'gulungan', x: 19, d: 1 }, { j: 'jendela', x: 21, d: 1 },
-  { j: 'jendela', x: 24.5, d: 1 }, { j: 'tv', x: 28.5, d: 1 }, { j: 'jendela', x: 34, d: 1 },
+  { j: 'papanEpisode', x: 14.5, d: 1 }, { j: 'gulungan', x: 19, d: 1 }, { j: 'jendela', x: 21, d: 1 },
+  { j: 'jendela', x: 24.5, d: 1 }, { j: 'layarBioskop', x: 28.5, d: 1 }, { j: 'jendela', x: 34, d: 1 },
+  { j: 'panelAkustik', x: 26.1, d: 1 }, { j: 'panelAkustik', x: 30.75, d: 1, pendek: 1 }, { j: 'panelAkustik', x: 31.6, d: 1, pendek: 1 }, { j: 'panelAkustik', x: 32.45, d: 1, pendek: 1 },
   { j: 'marumado', x: 44.5, d: 1 }, { j: 'papanMenu', x: 47, d: 1 },
-  { j: 'rakDinding', x: 3.5, d: 11 }, { j: 'lukisan', x: 6.5, d: 11, motif: 'ombak' }, { j: 'jam', x: 8.3, d: 11 }, { j: 'gulungan', x: 16.5, d: 11 }, { j: 'kokedama', x: 18, d: 11 }, { j: 'kokedama', x: 21.5, d: 11 },
+  { j: 'rakDinding', x: 3.5, d: 11 }, { j: 'lukisan', x: 6.5, d: 11, motif: 'ombak' }, { j: 'jam', x: 8.3, d: 11 }, { j: 'kokedama', x: 21.5, d: 11 },
   { j: 'marumado', x: 28, d: 11 },
   { j: 'tv', x: 32.5, d: 11, game: true }, { j: 'lukisan', x: 35.5, d: 11, motif: 'fuji' }, { j: 'lampion', x: 44.5, d: 11 }, { j: 'kokedama', x: 47.5, d: 11 },
   { j: 'cermin', x: 3.5, d: 22 }, { j: 'rakBokken', x: 9.5, d: 22 },
@@ -150,8 +158,16 @@ export const HIASAN = [
   { j: 'chochin', x: 37.3, d: 22 }, { j: 'chochin', x: 40.7, d: 22 }, { j: 'jendela', x: 44, d: 22 },
   { j: 'jendela', x: 50.5, d: 11 }, { j: 'marumado', x: 56.5, d: 11 }, { j: 'kokedama', x: 58.5, d: 11 },
 ]
-// Letak papan nama ruangan: [id ruang, kolom x, baris dinding].
-export const PAPAN = [['ricko', 8.8, 1], ['manajer', 17, 1], ['rapat', 31.5, 1], ['matcha', 38, 1], ['kerja', 12.5, 11], ['lounge', 24, 11], ['game', 38, 11], ['dojo', 11.5, 22], ['onsen', 19.5, 22], ['mess', 53.5, 11]]
+// Layar besar Screening Room di dinding utara (bingkai di model.js, gambar kanvas di dunia.js).
+export const LAYAR_BIOSKOP = { x: 28.5, d: 1 }
+// Papan nama: ruangan (teks dari RUANG.papan) atau papan tambahan (`teks`). x = kolom, d = baris dinding,
+// y = tinggi, z/lebar = timpa bila papan tidak menempel di dinding (mis. plakat Voice Booth).
+export const PAPAN = [
+  { id: 'ricko', x: 8.8, d: 1 }, { id: 'manajer', x: 17, d: 1 }, { id: 'rapat', x: 31.75, d: 1, y: 1.02 }, { id: 'matcha', x: 38, d: 1 },
+  { id: 'kerja', x: 12.5, d: 11 }, { id: 'lounge', x: 24, d: 11 }, { id: 'game', x: 38, d: 11 }, { id: 'dojo', x: 11.5, d: 22 }, { id: 'onsen', x: 19.5, d: 22 }, { id: 'mess', x: 53.5, d: 11 },
+  { teks: 'RENDER CORNER', x: 17.6, d: 11 },
+  { teks: 'VOICE BOOTH', x: 20, y: 1.1, z: 21.04, lebar: 1.5 },
+]
 
 const U = 'U', S = 'S', T = 'T', B = 'B'   // arah hadap: Utara, Selatan, Timur, Barat
 export const SUDUT = { S: 0, T: P / 2, U: P, B: -P / 2 }

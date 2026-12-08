@@ -1,0 +1,52 @@
+---
+name: unlayer-tayang
+description: Menyiapkan paket tayang Unlayer untuk TikTok, Instagram Reels, YouTube Shorts, dan Facebook Reels — caption, cover, disclosure afiliasi, kartu produk, cek oke final, unggah, dan catat URL. Pakai saat menyiapkan publish.md, memilih produk afiliasi, atau mengunggah video.
+---
+
+# Paket tayang Unlayer
+
+## Syarat sebelum apa pun diunggah
+- `node ../../tools/unlayer.mjs oke UNL-NNN final` lulus **untuk versi yang akan diunggah**. Video, caption, produk, atau kanal yang berubah setelah oke = minta oke lagi.
+- Cek dulu di platform apakah video ini sudah pernah terunggah (hindari tayang ganda), terutama setelah percobaan yang gagal.
+
+## publish.md (satu file per episode)
+```
+# Paket tayang UNL-NNN vNN
+Video: renders/UNL-NNN_vNN.mp4 (1080×1920, 30 fps, 00:38)   Cover: renders/cover-vNN.jpg
+Oke final: vNN, <tanggal>, catatan Pak Ricko: "..."
+Produk: <kartu produk atau "tanpa produk">
+
+## TikTok        jadwal: <tanggal jam WIB>
+Caption: ...
+Hashtag: ...
+Label: konten komersial ✓/✗ · konten AI ✓/✗
+Tautan: TikTok Shop <produk> (cek setelah tayang)
+## Instagram Reels  ...
+## YouTube Shorts   ... (tautan di deskripsi Shorts tidak bisa diklik → arahkan ke tautan profil)
+## Facebook Reels   ... (pastikan tidak dobel dengan bagikan-silang dari Instagram)
+```
+
+## Caption
+- Baris 1 = hook (pertanyaan episode), ≤ 80 karakter.
+- 1–2 kalimat jawaban singkat + ajakan menonton sampai habis / simpan.
+- Disclosure dekat tautan bila ada afiliasi: *"Tautan afiliasi. Unlayer bisa mendapat komisi dari pembelian lewat tautan ini."*
+- 3–5 hashtag relevan (#carakerja #sains #fyp sesuai kanal), tanpa spam.
+- Jangan menyatakan harga pasti, promo, pengalaman memakai produk, atau hasil uji yang tidak didukung bukti.
+
+## Kartu produk
+Merek/model · varian/SKU · penjual · program afiliasi (TikTok Shop / Shopee Affiliate) · bukti spesifikasi yang cocok dengan episode · label **model yang sama** / **contoh sejenis** · tautan + penempatan per kanal · tanggal cek listing · komisi. Cek ulang tujuan tautan dan stok dari HP menjelang tayang; kalau listing hilang, lepas CTA atau minta oke untuk pengganti yang setara.
+
+## Jalur unggah per kanal
+| Kanal | Jalur | Yang dicatat |
+|---|---|---|
+| TikTok | TikTok Studio / penjadwal resmi; operator akun (Pak Ricko) mengonfirmasi di aplikasi | waktu, URL, tautan produk muncul |
+| Instagram Reels | Meta Content Publishing (akun profesional) atau manual dari aplikasi; tag produk dipasang di aplikasi | URL Reel, caption, tag produk |
+| YouTube Shorts | YouTube Data API (setelah akses siap) atau YouTube Studio | ID/URL Shorts, visibilitas |
+| Facebook Reels | Facebook Page Unlayer (Meta Business Suite) | URL Reel pada Page yang benar |
+
+Selama akun/API belum siap: siapkan paket lengkap + file video/cover di folder episode, lalu tulis untuk Pak Ricko langkah unggah manual per kanal (singkat, berurutan, sebut di mana caption dan tautan ditempel).
+
+## Setelah tayang
+1. Buka posting yang sebenarnya (akun penonton bila bisa): video jalan, caption benar, tautan bisa diketuk dan menuju listing yang benar.
+2. `node ../../tools/unlayer.mjs tayang UNL-NNN <kanal> --status tayang --url <url> --waktu <iso>` (gagal → `--status gagal --catatan "..."`; ulang hanya kanal yang gagal).
+3. Metrik 24 jam & 7 hari: `metrik UNL-NNN <kanal> --tayangan ... --suka ... --komentar ... --bagikan ... --simpan ... --klik ... --komisi ...`. Angka yang belum tersedia jangan diisi nol — kosongkan.

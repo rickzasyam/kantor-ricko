@@ -78,15 +78,43 @@ export const MODEL = {
   mejaKerja(k, o) {
     k.kotak(2.7, 0.07, 0.86, W.oak, 0, 0.66, 0).kotak(2.5, 0.05, 0.05, W.oakTua, 0, 0.6, 0.36)
     kaki4(k, 2.6, 0.8, 0.66, W.oakTua)
-    k.kotak(0.5, 0.03, 0.2, W.oakTua, 0, 0.73, -0.2).kotak(0.06, 0.2, 0.06, W.arang, 0, 0.75, -0.2)      // dudukan monitor
-    k.kotak(0.8, 0.5, 0.05, W.arang, 0, 0.92, -0.2)
     k.kotak(0.6, 0.02, 0.2, W.linenTua, 0, 0.73, 0.14)                                                   // papan tik
-    const v = o.meja % 3
-    if (v === 0) { potTanaman(k.taruhLokal(-1.05, 0.73, -0.1), W.plesterTeduh, 0.09, 0.12); k.bola(0.12, W.daun, 0, 0.2, 0, { sy: 1.2 }); k.pulih() }
-    if (v === 1) k.silinder(0.06, 0.1, W.putih, 1.0, 0.73, 0.1).silinder(0.045, 0.02, W.matcha, 1.0, 0.82, 0.1)
-    if (v === 2) k.kotak(0.34, 0.03, 0.26, W.sage, -0.95, 0.73, 0.05).kotak(0.34, 0.03, 0.26, W.liat, -0.93, 0.76, 0.03, { ry: 0.2 })
+    // Monitor di atas dudukan; `hidup` = layar yang menyala saat pemiliknya bekerja (lihat catatLayar), sisanya layar diam.
+    const mon = (x, w, h, hidup, ry = 0) => {
+      k.kotak(0.4, 0.03, 0.2, W.oakTua, x, 0.73, -0.2).kotak(0.06, 0.2, 0.06, W.arang, x, 0.75, -0.2)
+      k.kotak(w, h, 0.05, W.arang, x, 0.92, -0.2, { ry })
+      if (hidup) k.catatLayar(o.meja, x, 0.92 + h / 2, -0.17, w - 0.08, h - 0.08)
+      else k.kotak(w - 0.08, h - 0.08, 0.01, '#52707a', x, 0.96, -0.168, { ry })
+    }
+    const peran = ['kokom', 'ujang', 'joko', 'neneng', 'ayu'][o.meja]
+    if (peran === 'joko') { mon(-0.47, 0.9, 0.56, true); mon(0.47, 0.9, 0.56, true) }     // dua monitor besar
+    else mon(0, 0.8, 0.5, true)
+    if (peran === 'kokom') {                                                                                // naskah + lampu baca
+      k.kotak(0.3, 0.03, 0.22, W.putih, -0.95, 0.73, 0.05, { ry: 0.15 }).kotak(0.3, 0.02, 0.22, W.kertas, -0.9, 0.76, 0.03, { ry: -0.1 }).kotak(0.28, 0.015, 0.2, W.putih, -0.98, 0.78, 0.08, { ry: 0.3 })
+      k.silinder(0.05, 0.1, W.oakTua, -1.2, 0.73, -0.2)
+      k.silinder(0.09, 0.03, W.arang, 1.05, 0.73, -0.25).silinder(0.012, 0.5, W.emas, 1.12, 0.75, -0.25, { rz: -0.3 }).kerucut(0.13, 0.14, W.sage, 1.2, 1.15, -0.25, { rx: Math.PI }).bola(0.05, W.lampu, 1.2, 1.12, -0.25, { pijar: true })
+      k.sinar(1.2, 1.1, -0.1, 1.5)
+    } else if (peran === 'ujang') {                                                                         // dua layar samping + ponsel di tripod (video vertikal)
+      mon(-0.98, 0.6, 0.4, false, 0.5); mon(0.98, 0.6, 0.4, false, -0.5)
+      for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; k.silinder(0.008, 0.36, W.arang, -0.85 + Math.cos(a) * 0.07, 0.73, 0.22 + Math.sin(a) * 0.07, { rx: Math.sin(a) * 0.3, rz: -Math.cos(a) * 0.3 }) }
+      k.silinder(0.01, 0.3, W.arang, -0.85, 0.85, 0.22).kotak(0.09, 0.17, 0.014, W.arang, -0.85, 1.12, 0.22).kotak(0.074, 0.15, 0.006, W.layar, -0.85, 1.13, 0.23, { pijar: true })
+    } else if (peran === 'joko') {
+      k.silinder(0.06, 0.1, W.putih, 1.15, 0.73, 0.1).silinder(0.045, 0.02, W.matcha, 1.15, 0.82, 0.1)
+    } else if (peran === 'neneng') {                                                                        // binder rujukan, tumpukan buku, lampu kaca pembesar
+      for (let i = 0; i < 4; i++) k.kotak(0.07, 0.3 + (i % 2) * 0.03, 0.24, [W.indigo, W.liat, W.sage, W.oat][i], -1.22 + i * 0.08, 0.73, -0.15)
+      k.kotak(0.3, 0.05, 0.22, W.indigo, -0.95, 0.73, 0.2).kotak(0.28, 0.045, 0.2, W.liat, -0.94, 0.78, 0.2, { ry: 0.1 }).kotak(0.26, 0.04, 0.2, W.sage, -0.96, 0.825, 0.2, { ry: -0.08 })
+      k.silinder(0.09, 0.03, W.arang, 1.05, 0.73, -0.12).silinder(0.012, 0.55, W.emas, 1.12, 0.75, -0.1, { rz: -0.35 })
+      k.silinder(0.15, 0.02, W.emas, 1.2, 1.2, 0.0, { rx: 1.2, sisi: 14 }).silinder(0.12, 0.01, W.kaca, 1.2, 1.2, 0.008, { rx: 1.2, sisi: 14, pijar: true })
+      k.sinar(1.2, 1.15, 0.1, 1.3, W.kaca)
+    } else if (peran === 'ayu') {                                                                           // tablet gambar + swatch warna
+      k.kotak(0.56, 0.025, 0.36, W.arang, 0.95, 0.73, 0.1).kotak(0.5, 0.006, 0.3, W.putih, 0.95, 0.755, 0.1, { pijar: true })
+      k.kotak(0.2, 0.004, 0.03, W.sage, 0.85, 0.762, 0.06, { ry: 0.3 }).kotak(0.16, 0.004, 0.03, W.liat, 1.0, 0.762, 0.12, { ry: -0.4 }).kotak(0.12, 0.004, 0.03, W.indigo, 0.9, 0.762, 0.18, { ry: 0.1 })
+      k.silinder(0.01, 0.2, W.arangMuda, 0.62, 0.76, 0.3, { rz: Math.PI / 2, ry: 0.5 })
+      for (const [i, c] of [W.sage, W.liat, W.emas, W.indigo].entries()) k.kotak(0.1, 0.012, 0.16, c, -0.95 + i * 0.09, 0.73, 0.05, { ry: 0.1 * i - 0.1 })
+    } else {
+      k.kotak(0.34, 0.03, 0.26, W.sage, -0.95, 0.73, 0.05).kotak(0.34, 0.03, 0.26, W.liat, -0.93, 0.76, 0.03, { ry: 0.2 })
+    }
     k.kotak(0.3, 0.015, 0.22, W.putih, 0.85, 0.73, -0.18, { ry: -0.15 })
-    k.catatLayar(o.meja, 0, 1.17, -0.17)
   },
   mejaEksekutif(k) {
     k.kotak(2.8, 0.09, 0.95, W.oak, 0, 0.66, 0)
@@ -314,6 +342,67 @@ export const MODEL = {
   batu(k, o) { const s = o.besar ?? 1; k.bongkah(0.38 * s, W.batu, 0, 0.14 * s, 0, { sy: 0.6, ry: 0.5 }).bongkah(0.2 * s, W.batuTua, 0.3 * s, 0.07 * s, 0.14, { sy: 0.6 }).bola(0.2 * s, W.daunTua, -0.1 * s, 0.26 * s, -0.05, { sy: 0.25 }) },
   batuBesar(k) { k.bongkah(0.6, W.batu, -0.3, 0.26, 0, { sy: 0.7, ry: 0.3 }).bongkah(0.42, W.batuTua, 0.5, 0.18, 0.1, { sy: 0.65, ry: 1 }).bola(0.3, W.daunTua, -0.3, 0.52, 0, { sy: 0.2 }) },
   semak(k) { k.bola(0.36, W.daun, -0.12, 0.22, 0, { sy: 0.75 }).bola(0.3, W.daunTua, 0.22, 0.2, 0.08, { sy: 0.75 }).bola(0.2, W.daunMuda, 0.02, 0.4, -0.08).bola(0.05, W.sakura, -0.2, 0.46, 0.2).bola(0.05, W.putih, 0.25, 0.4, 0.22) },
+  // --- Studio Unlayer ---
+  clapper(k) {
+    k.kotak(0.3, 0.2, 0.02, W.arang, 0, 0, 0).kotak(0.22, 0.012, 0.005, W.putih, -0.02, 0.13, 0.012).kotak(0.16, 0.012, 0.005, W.putih, -0.05, 0.08, 0.012)
+    k.kotak(0.32, 0.05, 0.026, W.arang, 0, 0.2, 0.0, { rz: 0.1 })
+    for (let i = 0; i < 4; i++) k.kotak(0.04, 0.052, 0.028, W.putih, -0.12 + i * 0.08, 0.2, 0, { rz: 0.1 })
+  },
+  softbox(k) {
+    for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; k.silinder(0.015, 0.78, W.arang, Math.cos(a) * 0.16, 0, Math.sin(a) * 0.16, { rx: Math.sin(a) * 0.22, rz: -Math.cos(a) * 0.22 }) }
+    k.silinder(0.025, 1.0, W.arang, 0, 0.3, 0).kotak(0.3, 0.3, 0.2, W.arang, 0, 0.98, -0.12)
+    k.kotak(0.66, 0.66, 0.05, W.arang, 0, 0.8, 0.04).kotak(0.58, 0.58, 0.02, W.kertas, 0, 0.84, 0.075, { pijar: true }).sinar(0, 1.1, 0.6, 2.0, W.kertas)
+  },
+  kameraTripod(k) {
+    for (let i = 0; i < 3; i++) { const a = i * 2.094 + 1.2; k.silinder(0.012, 0.98, W.arang, Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2, { rx: Math.sin(a) * 0.2, rz: -Math.cos(a) * 0.2 }) }
+    k.silinder(0.022, 0.35, W.batuTua, 0, 0.8, 0).kotak(0.12, 0.05, 0.12, W.arang, 0, 1.12, 0)
+    k.kotak(0.3, 0.2, 0.2, W.arang, 0, 1.17, -0.02).kotak(0.06, 0.08, 0.14, W.arangMuda, 0, 1.37, -0.06).silinder(0.075, 0.16, W.arangMuda, 0, 1.19, 0.18, { rx: Math.PI / 2 })
+    k.silinder(0.06, 0.012, W.kaca, 0, 1.27, 0.27, { rx: Math.PI / 2 }).bola(0.018, W.lampuMerah, 0.11, 1.3, 0.09, { pijar: true })
+  },
+  podium(k) {
+    // dudukan batu + mainan panggang roti "meledak" (exploded view): lapisan terpisah dengan garis pemandu
+    k.silinder(0.42, 0.5, W.batu, 0, 0, 0, { sisi: 14 }).silinder(0.44, 0.04, W.batuTua, 0, 0.5, 0, { sisi: 14 })
+    k.kotak(0.5, 0.05, 0.3, W.arangMuda, 0, 0.58, 0).kotak(0.5, 0.2, 0.3, W.sage, 0, 0.72, 0).kotak(0.44, 0.03, 0.26, W.arang, 0, 0.99, 0).kotak(0.5, 0.06, 0.3, W.oat, 0, 1.08, 0)
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.kotak(0.008, 0.55, 0.008, W.batu, sx * 0.25, 0.56, sz * 0.15)
+    for (const y of [0.78, 0.95, 1.1]) k.bola(0.022, W.emas, 0.3, y, 0.16)
+  },
+  menaraRender(k) {
+    k.kotak(0.5, 1.1, 0.6, W.arang).kotak(0.04, 1.0, 0.5, W.walnut, 0.27, 0.05, 0)
+    for (let i = 0; i < 5; i++) k.kotak(0.34, 0.025, 0.02, W.arangMuda, -0.02, 0.62 + i * 0.07, 0.305)
+    k.silinder(0.12, 0.02, W.arangMuda, -0.02, 0.3, 0.305, { rx: Math.PI / 2 }).silinder(0.04, 0.025, W.batuTua, -0.02, 0.3, 0.31, { rx: Math.PI / 2 })
+    k.bola(0.035, W.matcha, 0.14, 1.0, 0.31, { pijar: true }).bola(0.025, W.lampu, 0.05, 1.0, 0.31, { pijar: true }).sinar(0.14, 1.0, 0.4, 1.0, W.matcha)
+  },
+  papanCerita(k) {
+    // papan storyboard berdiri: lima bingkai potret (9:16) yang menunjukkan benda terbuka lapis demi lapis
+    for (const x of [-0.9, 0.9]) k.kotak(0.06, 1.3, 0.1, W.oakTua, x, 0, 0)
+    k.kotak(2.0, 0.85, 0.05, W.oakTua, 0, 0.42, 0).kotak(1.9, 0.75, 0.02, W.linen, 0, 0.47, 0.035)
+    for (let i = 0; i < 5; i++) {
+      const x = -0.74 + i * 0.37
+      k.kotak(0.3, 0.53, 0.012, W.putih, x, 0.6, 0.055).bola(0.014, W.merah, x, 1.12, 0.065)
+      k.kotak(0.3, 0.1, 0.004, W.sage, x, 0.6, 0.063)
+      const n = i + 1
+      for (let j = 0; j < Math.min(n, 4); j++) k.kotak(0.18, 0.06, 0.004, [W.liat, W.indigo, W.emas, W.sage][j], x, 0.78 + j * 0.07 + (n - 1) * 0.0, 0.064 + j * 0.001)
+      k.kotak(0.18, 0.015, 0.004, W.arangMuda, x, 0.66, 0.064)
+    }
+    for (let i = 0; i < 7; i++) k.kotak(0.18, 0.1, 0.01, [W.kertas, W.sakura, W.oat][i % 3], -0.85 + i * 0.28, 0.5, 0.06, { rz: (i % 3 - 1) * 0.04 })
+  },
+  kabinSuara(k) {
+    // kotak kedap suara 2x2 tanpa atap; sisi depan (+z) terbuka. Panel luar sage + kisi oak, dalam busa lebih gelap.
+    const h = 1.45
+    k.kotak(1.9, h, 0.1, W.sage, 0, 0, -0.95).kotak(0.1, h, 1.9, W.sage, -0.95, 0, 0).kotak(0.1, h, 1.9, W.sage, 0.95, 0, 0)
+    for (const sx of [-1, 1]) k.kotak(0.45, h, 0.1, W.sage, sx * 0.725, 0, 0.95)
+    for (let i = -4; i <= 4; i++) {
+      k.kotak(0.03, h, 0.02, W.oak, i * 0.2, 0, -1.0).kotak(0.02, h, 0.03, W.oak, 1.0, 0, i * 0.2)
+      if (Math.abs(i) >= 3) k.kotak(0.03, h, 0.02, W.oak, i * 0.16, 0, 1.0)
+    }
+    k.kotak(1.9, 0.04, 0.1, W.oakTua, 0, h, -0.95).kotak(0.1, 0.04, 1.9, W.oakTua, -0.95, h, 0).kotak(0.1, 0.04, 1.9, W.oakTua, 0.95, h, 0)
+    for (const sx of [-1, 1]) k.kotak(0.45, 0.04, 0.1, W.oakTua, sx * 0.725, h, 0.95)
+    k.kotak(1.76, 1.1, 0.04, W.sageTua, 0, 0.15, -0.88).kotak(0.04, 1.1, 1.7, W.sageTua, -0.88, 0.15, 0).kotak(0.04, 1.1, 1.7, W.sageTua, 0.88, 0.15, 0)
+    for (let i = 0; i < 5; i++) k.kotak(0.3, 0.02, 0.012, W.sage, -0.6 + i * 0.3, 0.5 + (i % 2) * 0.4, -0.855)
+    k.silinder(0.12, 0.02, W.arang, 0, 0.0, -0.3).silinder(0.012, 1.1, W.arang, 0, 0.0, -0.3).silinder(0.035, 0.14, W.arangMuda, 0, 1.1, -0.3, { rx: 1.4 }).silinder(0.1, 0.01, W.arang, 0, 1.1, -0.18, { rx: Math.PI / 2 })
+    k.silinder(0.04, 0.45, W.oakTua, 0, 0, 0.35).silinder(0.17, 0.05, W.rotan, 0, 0.45, 0.35, { sisi: 10 })
+    k.bola(0.03, W.lampuMerah, 0.7, 1.3, -0.85, { pijar: true }).sinar(0.7, 1.3, -0.85, 1.0, W.lampuMerah)
+  },
   kolam() {},   // digambar di dunia.js (air beranimasi + batu tepi)
 }
 
@@ -353,9 +442,29 @@ export const HIAS = {
     k.sinar(0, 0.5, 0.8, 2.2, o.game ? W.layarGame : W.layar)
   },
   papanMenu(k) { k.kotak(1.0, 1.0, 0.04, W.walnutTua, 0, 0.26, 0.01).kotak(0.9, 0.9, 0.02, W.arang, 0, 0.31, 0.03); for (let i = 0; i < 5; i++) k.kotak(0.5 + (i % 2) * 0.2, 0.04, 0.01, i === 0 ? W.matcha : W.linen, -0.05, 1.05 - i * 0.15, 0.045) },
-  rakDinding(k) {
+  rakDinding(k) {                       // rak produk Kokom (monetisasi): kotak, botol, toples
     k.kotak(1.8, 0.05, 0.3, W.oak, 0, 0.6, 0.16).kotak(1.2, 0.05, 0.3, W.oak, 0.3, 1.0, 0.16)
-    k.bola(0.1, W.merah, -0.6, 0.76, 0.16, { sy: 1.2 }).bola(0.12, W.putih, 0, 0.78, 0.16).silinder(0.07, 0.18, W.indigoTua, 0.6, 0.65, 0.16).bola(0.1, W.daun, 0.6, 0.92, 0.16).kotak(0.3, 0.2, 0.2, W.oat, 0.2, 1.05, 0.16)
+    k.kotak(0.22, 0.28, 0.14, W.rotan, -0.7, 0.65, 0.16).kotak(0.14, 0.07, 0.01, W.putih, -0.7, 0.78, 0.235).kotak(0.2, 0.24, 0.14, W.sage, -0.42, 0.65, 0.16).kotak(0.12, 0.05, 0.01, W.emas, -0.42, 0.78, 0.235)
+    k.silinder(0.06, 0.3, W.kaca, -0.1, 0.65, 0.16).silinder(0.03, 0.05, W.emas, -0.1, 0.95, 0.16).silinder(0.09, 0.18, W.putih, 0.22, 0.65, 0.16).silinder(0.095, 0.03, W.matcha, 0.22, 0.83, 0.16).bola(0.1, W.daun, 0.7, 0.72, 0.16, { sy: 1.2 })
+    k.kotak(0.3, 0.22, 0.16, W.oat, 0.0, 1.05, 0.16).kotak(0.24, 0.12, 0.01, W.indigo, 0.0, 1.1, 0.245).silinder(0.05, 0.16, W.liat, 0.4, 1.05, 0.16).kotak(0.26, 0.2, 0.16, W.rotan, 0.75, 1.05, 0.16).kotak(0.14, 0.06, 0.01, W.putih, 0.75, 1.12, 0.245)
+  },
+  papanEpisode(k) {                     // papan jadwal producer: kolom Write / Model / Render / Edit / Publish dengan kartu episode
+    k.kotak(2.4, 0.9, 0.04, W.oakTua, 0, 0.3, 0.01).kotak(2.28, 0.78, 0.02, W.putih, 0, 0.36, 0.03)
+    const kol = [W.sage, W.matcha, W.indigo, W.liat, W.emas], jum = [3, 2, 2, 1, 1]
+    for (let i = 0; i < 5; i++) {
+      const x = -0.92 + i * 0.46
+      k.kotak(0.4, 0.06, 0.012, kol[i], x, 1.02, 0.045).kotak(0.01, 0.62, 0.008, W.linenTua, x + 0.23, 0.4, 0.042)
+      for (let j = 0; j < jum[i]; j++) k.kotak(0.36, 0.14, 0.012, j % 2 ? W.oat : W.kertas, x, 0.82 - j * 0.19, 0.045, { rz: (j - i % 2) * 0.02 }).kotak(0.05, 0.14, 0.012, kol[i], x - 0.155, 0.82 - j * 0.19, 0.052)
+    }
+  },
+  layarBioskop(k) {                     // bingkai layar besar Screening Room; gambarnya kanvas di dunia.js
+    k.kotak(3.56, 1.1, 0.04, W.oakGelap, 0, 0.18, 0.005).kotak(3.44, 0.98, 0.04, W.arang, 0, 0.24, 0.02)
+    k.sinar(0, 0.75, 1.0, 3.2, W.layar)
+  },
+  panelAkustik(k, o) {                  // panel akustik: felt sage + kisi oak
+    const h = o.pendek ? 0.58 : 1.0, y = 0.2
+    k.kotak(0.74, h + 0.06, 0.05, W.oakTua, 0, y - 0.03, 0.015).kotak(0.7, h, 0.03, o.pendek && o.x % 1 > 0.5 ? W.oat : W.sage, 0, y, 0.035)
+    for (let i = 0; i < 5; i++) k.kotak(0.025, h, 0.012, W.oak, -0.28 + i * 0.14, y, 0.055)
   },
   jam(k) { k.silinder(0.24, 0.05, W.oakTua, 0, 0.9, 0.03, { rx: Math.PI / 2, sisi: 20 }).silinder(0.2, 0.055, W.putih, 0, 0.9, 0.03, { rx: Math.PI / 2, sisi: 20 }).kotak(0.02, 0.14, 0.01, W.arang, 0, 0.9, 0.07).kotak(0.1, 0.02, 0.01, W.arang, 0.05, 0.9, 0.07) },
   lampion(k) {
@@ -371,4 +480,4 @@ export const HIAS = {
 // Pembantu untuk model yang punya bagian "di atas meja": taruh sementara di titik lokal lalu pulih.
 Rakit.prototype.taruhLokal = function (x, y, z) { this._simpan = this.dasar.clone(); this.dasar.multiply(new T.Matrix4().makeTranslation(x, y, z)); return this }
 Rakit.prototype.pulih = function () { this.dasar.copy(this._simpan); return this }
-Rakit.prototype.catatLayar = function (meja, x, y, z) { this.v.set(x, y, z).applyMatrix4(this.dasar); this.layar.push({ meja, x: this.v.x, y: this.v.y, z: this.v.z, ry: Math.atan2(this.dasar.elements[8], this.dasar.elements[10]) }); return this }
+Rakit.prototype.catatLayar = function (meja, x, y, z, w = 0.72, h = 0.42) { this.v.set(x, y, z).applyMatrix4(this.dasar); this.layar.push({ meja, w, h, x: this.v.x, y: this.v.y, z: this.v.z, ry: Math.atan2(this.dasar.elements[8], this.dasar.elements[10]) }); return this }

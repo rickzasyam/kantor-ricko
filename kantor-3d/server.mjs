@@ -9,7 +9,9 @@
 //        - kuota langganan: <DIR>/kantor-kuota.json (ditulis tools/status-kantor.mjs)
 //        - rapat: <DIR>/kantor-rapat.json (ditulis tools/rapat.mjs)
 //        - interkom: baris baru di <DIR>/kantor-interkom.jsonl (ditulis tools/interkom-log.mjs)
-//   3. API panel Staff: model AI & job desk tiap karyawan (<DIR>/kantor-karyawan.json), buka ulang.
+//   3. API panel Studio (Task Control Unlayer): <DIR>/unlayer.db lewat studio.mjs; perubahan dari proses
+//      lain (CLI karyawan) terdeteksi lewat PRAGMA data_version dan disiarkan sebagai event 'studio'.
+//   4. API panel Staff: model AI & job desk tiap karyawan (<DIR>/kantor-karyawan.json), buka ulang.
 //
 // <DIR> = %USERPROFILE%\.kantor-ricko (env KANTOR_DIR untuk pengujian). Semua rute /api/ wajib
 // membawa token (Authorization: Bearer <token> atau ?token=); server hanya mendengar di 127.0.0.1.
@@ -28,6 +30,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
 const WEB = path.join(HERE, 'web')
 const VENDOR = path.join(HERE, 'node_modules', 'three', 'build')
+// Studio bersifat tambahan: kalau SQLite/DB bermasalah, sisa kantor tetap jalan.
+let studio = null
+try { studio = await import('./studio.mjs') } catch (e) { console.error('Studio tidak aktif:', e.message) }
 const POLA_MODEL = /^[A-Za-z0-9._\[\]-]{1,80}$/
 const JENDELA_KONTEKS = 200_000   // sama dengan CLAUDE_CODE_AUTO_COMPACT_WINDOW di kantor-settings.json
 
@@ -248,6 +253,38 @@ export async function mulaiServer({ port = 3737 } = {}) {
   const siar = (acara, isi) => { for (const res of pendengar) res.write(`event: ${acara}\ndata: ${JSON.stringify(isi)}\n\n`) }
   let keadaan = bangunKeadaan(), teksKeadaan = JSON.stringify(keadaan)
 
+  // --- Studio: satu koneksi DB tetap; dibuka ulang di putaran berikut kalau gagal ---
+  let db = null, versiDb = -1
+  const dbStudio = () => { if (!db && studio) { try { db = studio.buka() } catch (e) { db = null } } return db }
+  const siarStudio = (paksa = false) => {
+    const d = dbStudio()
+    if (!d) return
+    try {
+      const v = studio.versiData(d)
+      if (!paksa && v === versiDb) return
+      versiDb = v
+      siar('studio', studio.ringkasan(d))
+    } catch { try { db.close() } catch {}; db = null }
+  }
+  const POLA_ID = /^UNL-\d{3,6}$/
+  const putusStudio = b => {
+    const d = dbStudio()
+    if (!d) return [503, { error: 'Studio database is unavailable' }]
+    if (!b || !POLA_ID.test(String(b.episode)) || !studio.GERBANG.includes(b.gerbang) || !studio.KEPUTUSAN.includes(b.keputusan) || !/^v\d{2,3}$/.test(String(b.versi))) return [400, { error: 'Invalid request' }]
+    if (b.catatan !== undefined && typeof b.catatan !== 'string') return [400, { error: 'Invalid note' }]
+    try { studio.putus(d, b.episode, b.gerbang, b.versi, b.keputusan, { catatan: (b.catatan || '').slice(0, 500), oleh: 'ricko' }) } catch (e) { return [409, { error: e.message }] }
+    siarStudio(true)
+    return [200, { ok: true }]
+  }
+  const jadwalStudio = (id, b) => {
+    const d = dbStudio()
+    if (!d) return [503, { error: 'Studio database is unavailable' }]
+    if (!b || typeof b.aktif !== 'boolean') return [400, { error: 'Invalid request' }]
+    try { studio.aktifkanJadwal(d, id, b.aktif, 'ricko') } catch (e) { return [404, { error: e.message }] }
+    siarStudio(true)
+    return [200, { ok: true }]
+  }
+
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://127.0.0.1')
@@ -267,6 +304,14 @@ export async function mulaiServer({ port = 3737 } = {}) {
         req.on('close', () => pendengar.delete(res))
         return
       }
+      if (req.method === 'GET' && jalur === '/api/studio') {
+        const d = dbStudio()
+        if (!d) return json(res, 503, { error: 'Studio database is unavailable' })
+        return json(res, 200, studio.ringkasan(d))
+      }
+      if (req.method === 'POST' && jalur === '/api/studio/putus') return json(res, ...putusStudio(await bacaBadan(req)))
+      const mj = /^\/api\/studio\/jadwal\/(\d{1,9})$/.exec(jalur)
+      if (req.method === 'POST' && mj) return json(res, ...jadwalStudio(Number(mj[1]), await bacaBadan(req)))
       if (req.method === 'GET' && jalur === '/api/karyawan') return json(res, 200, pengaturanStaff())
       const m = /^\/api\/karyawan\/([a-z0-9-]+)(\/buka-ulang)?$/.exec(jalur)
       if (req.method === 'POST' && m) {
@@ -286,6 +331,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
     const teks = JSON.stringify(keadaan)
     if (teks !== teksKeadaan) { teksKeadaan = teks; siar('state', keadaan) }
   }, 1500))
+  jam.push(setInterval(() => siarStudio(), 1500))
   jam.push(setInterval(() => { for (const res of pendengar) res.write(': hidup\n\n') }, 20000))
   // Interkom: baca hanya baris yang baru ditambahkan sejak pemeriksaan terakhir.
   const fInterkom = path.join(dir, 'kantor-interkom.jsonl')
@@ -309,6 +355,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
   fs.writeFileSync(fileServer, JSON.stringify({ pid: process.pid, port: portNyata, token, url, mulai: Date.now() }, null, 2))
   const tutup = () => {
     jam.forEach(clearInterval)
+    try { db?.close() } catch {}
     for (const res of pendengar) res.end()
     try { if (baca(fileServer, {}).pid === process.pid) fs.unlinkSync(fileServer) } catch {}
     return new Promise(selesai => { server.close(selesai); server.closeAllConnections?.() })

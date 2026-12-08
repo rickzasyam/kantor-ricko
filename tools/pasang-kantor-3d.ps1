@@ -38,6 +38,10 @@ foreach ($f in @('kantor-karyawan.json', 'kantor-kuota.json')) {
 }
 node (Join-Path $PSScriptRoot 'lepas-pixel-agents.mjs')
 
+# --- 2b. Task Control Unlayer: database, jadwal bawaan, Episode 001 (aman diulang) -----
+node (Join-Path $PSScriptRoot 'unlayer.mjs') siapkan
+if ($LASTEXITCODE -ne 0) { Write-Warning 'Task Control Unlayer belum siap (lihat pesan di atas). Kantor tetap jalan.' }
+
 # --- 3. Mulai ulang --------------------------------------------------------------------
 if ($MulaiUlang) {
   Stop-ServerKantor
