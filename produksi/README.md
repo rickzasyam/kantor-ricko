@@ -1,0 +1,170 @@
+# Produksi Unlayer
+
+Alat untuk membuat video "How It Works" vertikal (1080x1920, 30 fps, 9:16). Benda dirakit dari bentuk
+dasar dengan three.js. Tidak ada video generatif: setiap frame dirender Chrome headless, lalu dirakit
+dengan FFmpeg.
+
+| Siapa | Bagian |
+|---|---|
+| Joko | adegan (`scene\adegan.js`) dengan `kit\` |
+| Ujang | suara, subtitle, perakitan |
+
+## Isi folder
+
+| Path | Isi |
+|---|---|
+| `kit\` | modul adegan (ES module, dimuat di Chrome): panggung, bahan, bentuk, 5 teknik, kamera, label |
+| `render.mjs` | adegan → frame JPG (`00000.jpg` ...); bisa dilanjutkan kalau terhenti |
+| `suara.mjs` | `beats.csv` → narasi Gemini TTS + `audio\timing.json` (waktu terukur) |
+| `subtitle.mjs` | `timing.json` → `narasi.srt` + `narasi.ass` |
+| `rakit.mjs` | frame + narasi + musik/SFX + subtitle → `UNL-NNN_vNN.mp4` |
+| `templat\` | titik awal episode baru (`scene\adegan.js`, `scene\beats.csv`) |
+| `contoh\` | klip uji panci presto (memakai kelima teknik) |
+| `lib\` | pembaca CSV dan WAV |
+| `uji\` | uji otomatis: `node --test produksi/uji/` |
+
+Yang dibutuhkan:
+- Node dan FFmpeg (`ffmpeg`, `ffprobe`) di PATH, serta Google Chrome.
+- `kantor-3d\node_modules\three`: `npm ci` di `kantor-3d` sudah memasangnya. three hanya disajikan dari sana.
+
+## Kunci Gemini (sekali saja, oleh Pak Ricko)
+1. Buka https://aistudio.google.com/apikey lalu klik **Create API key**.
+2. Simpan kuncinya (satu baris) di `%USERPROFILE%\.kantor-ricko\gemini-key.txt`.
+
+Kunci tidak pernah masuk repo dan tidak pernah dicetak. Env `GEMINI_API_KEY` juga dipakai kalau diisi.
+
+Tanpa kunci, `suara.mjs` berhenti dengan pesan cara membuatnya, tetapi video tetap bisa dirakit tanpa narasi.
+
+## Tempat file
+| Apa | Di mana |
+|---|---|
+| Dokumen episode | `G:\My Drive\Coding\Unlayer\Episode NNN - <Judul>\` |
+| ├ `scene\` | `adegan.js`, `beats.csv` (ditulis Joko) |
+| ├ `audio\` | `beats\B01.wav`..., `narasi.wav`, `timing.json`, `narasi.srt`, `narasi.ass` (dibuat alat) |
+| └ `renders\` | `UNL-NNN_v01.mp4`, `_v02`, ... |
+| Frame (besar) | `D:\Unlayer\UNL-NNN\frames-720` dan `frames-1080`, **jangan di C: atau Drive** |
+
+## Episode baru
+1. Salin `produksi\templat\` menjadi `G:\My Drive\Coding\Unlayer\Episode 002 - Kulkas\`.
+2. Isi `scene\beats.csv`, satu baris per ketukan narasi.
+   - Header: `id,teks,arahan,kamera,teknik,label,sfx,klaim`.
+   - `teks` dibacakan apa adanya. `arahan` = gaya bicara untuk TTS. Kolom lain untuk sutradara dan QC.
+3. Tulis `scene\adegan.js`, dimulai dari templat. Waktu gerak diambil dari ketukan: `k('B03').mulai`.
+   - Jangan pakai angka detik mati, supaya gerak tetap pas setelah suara dibuat ulang.
+4. Jalankan perintah di bawah, dari root repo.
+
+## Urutan perintah (PowerShell, dari root repo)
+```powershell
+$EP = "G:\My Drive\Coding\Unlayer\Episode 002 - Kulkas"
+
+# 1. Suara: satu WAV per ketukan + narasi.wav + timing.json. Ketukan yang tidak berubah tidak diminta ulang.
+node produksi\suara.mjs "$EP"                     # pilihan: --suara Charon --gaya "..." --jeda 0.3 --ulang
+
+# 2. Pratinjau interaktif (penggeser waktu + putar). Ini mencetak alamat; buka di Chrome. Tambah &aman=1 untuk garis zona aman.
+node produksi\render.mjs "$EP\scene" --pratinjau
+
+# 3. Render pratinjau 720 lalu rakit untuk dicek
+node produksi\render.mjs "$EP\scene" --lebar 720 --sampel 8 --keluar D:\Unlayer\UNL-002\frames-720
+node produksi\subtitle.mjs "$EP\audio"
+node produksi\rakit.mjs "$EP" --frames D:\Unlayer\UNL-002\frames-720 --kode UNL-002
+
+# 4. Final 1080 (render boleh dihentikan dan dijalankan lagi: frame yang sudah ada dilewati)
+node produksi\render.mjs "$EP\scene" --lebar 1080 --sampel 24 --keluar D:\Unlayer\UNL-002\frames-1080
+node produksi\rakit.mjs "$EP" --frames D:\Unlayer\UNL-002\frames-1080 --kode UNL-002 --musik "$EP\audio\musik.mp3"
+```
+
+Suara dibuat lebih dulu karena `timing.json` menentukan kapan setiap gerak terjadi. Sebelum suara ada,
+adegan memakai durasi cadangan di `ketukan(timing, {...})`. Samakan `durasi` di `adegan.js` dengan
+`durasi` di `timing.json` (bisa ditambah sedikit ekor).
+
+`rakit.mjs` selalu mengeluarkan:
+- Video: 1080x1920, 30 fps, H.264 High, yuv420p, BT.709, faststart.
+- Audio: AAC 48 kHz, sekitar -14 LUFS (loudnorm dua lintasan).
+
+Pilihan `rakit.mjs`:
+- `--musik` diulang kalau pendek, dan diredam otomatis saat narasi bicara.
+- `--sfx` adalah satu file sepanjang video, ikut diredam.
+- `--tanpa-subtitle` tidak membakar subtitle.
+- `--versi N` memaksa nomor versi.
+
+Di akhir, `rakit.mjs` memeriksa hasilnya dengan ffprobe dan menulis OK/X per syarat.
+
+## Pratinjau vs final
+| | Pratinjau | Final |
+|---|---|---|
+| `--lebar` | 720 (atau 360 untuk cek gerak cepat) | 1080 |
+| `--sampel` | 6-8 (360: 2) | 16-24 |
+| Kecepatan (RTX 3070) | 720/16: ±20 frame/dtk; 360/2: ±70 frame/dtk | 1080/24: ±6,4 frame/dtk (klip 20 dtk ≈ 1,5 menit) |
+
+`--sampel` = jumlah render per frame yang dirata-rata. Hasilnya: tepi halus, motion blur, kedalaman ruang
+(DOF), bayangan lembut. Lebar harus kelipatan 9.
+
+Kalau GPU tidak terpakai, render jatuh ke SwiftShader (CPU), sekitar 300x lebih lambat (0,15 frame/dtk di
+360/4). Akhir log menyebut `GPU` atau `SwiftShader`.
+
+## API kit
+Adegan mengekspor `{ judul, durasi, render?, async bangun(S, { timing }) }`. `bangun` mengembalikan
+`{ update(t), overlay(ctx, t, W, H) }`. `S` berisi `THREE`, `scene`, `camera`, `W`, `H`, dan lainnya
+(`kit/panggung.js`, `RENDER_BAKU`). Semua gerak harus fungsi murni dari `t`, supaya setiap frame bisa
+dirender sendiri-sendiri.
+
+**Dasar**
+- `waktu.js`:
+  - Kurva: `segmen(t, a, b, kurva.halus)`, `selubung(t, masuk, keluar)`.
+  - Keyframe: `trek(keys)` (berhenti di tiap key) dan `jalur(keys)` (mengalir melewati key).
+  - Ketukan: `ketukan(timing, cadangan)`.
+  - Acak tetap: `acak`, `hash`, `derau`.
+- `studio.js`:
+  - `pasangStudio(S, { pusat })`: latar cyclorama, lampu kunci/tepi/isi, pantulan lingkungan.
+  - `.redup(k)` menggelapkan latar, misalnya saat X-ray.
+- `bahan.js`:
+  - Logam: `bajaSikat`, `bajaPoles`, `aluminium`, `kuningan`.
+  - Lain: `karet`, `plastikMatte(warna)`, `plastikMengilap(warna)`, `kaca`, `air`, `pijar(warna, kuat)`.
+- `bentuk.js`:
+  - `lathe([[r, y, fillet], ...])`: benda putar dengan sudut membulat.
+  - `kotakBulat(w, h, d, r)`, `juring(r1, r2, a0, a1, y0, tebal)`.
+  - `pasang(induk, geo, bahan, pos, nama)`.
+- `kamera.js`:
+  - `jalurKamera([[t, pos, sasaran, fov], ...])`, `orbit({...})`.
+  - `rangkaianShot([{ mulai, kamera }])`: potong keras antar shot.
+  - `terapkan(S.camera, k, { bukaan })`.
+- `label.js` (selalu di dalam zona aman: 14% atas dan 22% bawah dihindari):
+  - `label(ctx, S, { teks, jangkar, di, ke: [x, y], t, masuk, keluar })`.
+  - `judul(ctx, S, { baris, aksenBaris, t, masuk, keluar })`.
+  - `meter(ctx, S, { x, y, baris: [{ nama, nilai, teks }] })`.
+
+**Lima teknik**
+1. **PBR fotoreal**: bahan dari `bahan.js` dan `pasangStudio`. Tone mapping, bloom, vinyet, dan grain diatur `RENDER_BAKU` (bisa ditimpa lewat `render: {...}` di adegan).
+2. **X-ray**: `const x = buatXray(cangkang, { warna })`, lalu `x.atur(p)` dengan `p` 0..1.
+   - Cangkang memudar jadi hantu fresnel; isi tetap padat.
+   - Buat **sebelum** `buatPotong`. Jangan tumpuk waktunya dengan potongan.
+3. **Exploded view**: `const b = buatMeledak([{ objek, arah, jarak, urutan, putar }], { jeda, lama })`, lalu `b.atur(t, tBuka, tTutup)`.
+   - Bagian lepas berurutan di sumbu rakitnya, tahan, lalu dipasang kembali dengan urutan terbalik.
+4. **Cutaway**: `const p = buatPotong(akar, { bidang: [{ normal, d }], warnaTepi })`.
+   - Atur dengan `p.setelD(i, d)`, `p.tepi(k)`, lalu `p.perbarui()` setiap frame.
+   - Muka potong padat dan diwarnai. Warna khusus per mesh: `mesh.userData.warnaPotong`.
+   - Bentuk harus tertutup dan tidak saling tumpang.
+5. **Mekanisme**:
+   - Aliran butir di kurva: `aliran(kurva, { jumlah, kecepatan })`.
+   - Partikel bebas: `partikel({ posisi(i, t, o) })`.
+   - Uap: `uap({ asal, arah, hidup, ukuran, alfa })`.
+   - Api kompor: `api({...})`. Pendar panas: `cahayaPanas(bahan, warna)`.
+
+`contoh\adegan.js` memakai semuanya dan menjadi contoh terlengkap.
+
+## Klip contoh (presto, 19,5 dtk, tanpa suara)
+Subtitle diberi tanda `[CONTOH]`. SFX-nya sintetis.
+
+```powershell
+node produksi\render.mjs produksi\contoh --lebar 720 --sampel 16 --keluar D:\Unlayer\contoh\frames-720
+node produksi\contoh\rakit-contoh.mjs          # -> D:\Unlayer\contoh\UNL-000_vNN.mp4
+```
+
+## Uji
+`node --test produksi/uji/` menguji:
+- easing, garis waktu, dan ketukan;
+- CSV dan WAV;
+- susunan `timing.json`;
+- pemotongan subtitle;
+- permintaan TTS terhadap server Gemini tiruan (env/parameter `GEMINI_API_BASE`, tanpa internet);
+- susunan perintah ffmpeg.

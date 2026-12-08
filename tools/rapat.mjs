@@ -1,4 +1,4 @@
-// Mode rapat di Kantor 3D: karakter peserta berjalan ke Ruang Rapat dan duduk di sana
+// Mode rapat di Kantor 3D: karakter peserta berjalan ke Screening Room dan duduk di sana
 // sampai rapat ditutup, lalu kembali ke mejanya.
 //
 //   node tools/rapat.mjs mulai --topik "Kickoff Kedai Kopi" [--peserta pak-asep,kokom,ujang] [--menit 60]
@@ -43,7 +43,7 @@ if (perintah === 'mulai') {
   const data = {
     aktif: true,
     topik,
-    ruang: 'Ruang Rapat',
+    ruang: 'Screening Room',
     pemimpin: 'pak-asep',
     peserta: peserta.map(k => k.id),
     mulai: new Date().toISOString(),
@@ -51,7 +51,7 @@ if (perintah === 'mulai') {
   }
   fs.mkdirSync(path.dirname(FILE), { recursive: true })
   fs.writeFileSync(FILE, JSON.stringify(data, null, 2))
-  console.log(`Rapat "${topik}" dimulai (maks. ${menit} menit). Peserta menuju Ruang Rapat: ${peserta.map(k => k.nama).join(', ')}.`)
+  console.log(`Rapat "${topik}" dimulai (maks. ${menit} menit). Peserta menuju Screening Room: ${peserta.map(k => k.nama).join(', ')}.`)
 } else if (perintah === 'selesai') {
   const lama = baca()
   fs.mkdirSync(path.dirname(FILE), { recursive: true })

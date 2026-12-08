@@ -18,6 +18,10 @@ test('denah: semua kursi, futon, kursi rapat, dan tempat santai bisa didatangi',
   for (const f of FURNITUR) assert.ok(TAPAK[f.j], `tapak ${f.j}`)
 })
 
+test('denah: prop studio tidak menutup pintu timur Edit Bay dan lorong Render Corner', () => {
+  for (const ubin of [[21, 13], [21, 16], [21, 17], [20, 12], [18, 13], [21, 21]]) assert.ok(cariJalan(peta, AWAL, ubin), `ubin ${ubin} tidak bisa didatangi`)
+})
+
 const keadaan = (status = {}, rapat = null) => ({ rapat, karyawan: ['pak-asep', 'kokom', 'ujang'].map(id => ({ id, nama: id, hadir: true, status: status[id] ?? 'idle' })) })
 const maju = (sim, detik) => { for (let i = 0; i < detik * 20; i++) sim.langkah(0.05) }
 

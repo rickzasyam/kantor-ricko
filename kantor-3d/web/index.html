@@ -1,38 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tema="gelap">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kantor Ricko</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b9573f'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='%23fbf6ec' font-family='Georgia,serif'%3EK%3C/text%3E%3C/svg%3E">
+  <meta name="color-scheme" content="dark light">
+  <title>Unlayer Studio</title>
+  <!-- tanda sementara (kubus berlapis) sampai file logo final ada; geometri sama dengan logo() di erp/ui.js -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317140f'/%3E%3Cg transform='translate(16 16) scale(.84) translate(-16 -16)'%3E%3Cpath fill='%23f3eee7' d='M16 15L27 20.5L16 26L5 20.5Z'/%3E%3Cpath fill='%23aaa298' d='M5 20.5L16 26L16 30L5 24.5Z'/%3E%3Cpath fill='%236f675e' d='M27 20.5L16 26L16 30L27 24.5Z'/%3E%3Cpath fill='%23f3eee7' d='M16 8.5L27 14L16 19.5L5 14Z'/%3E%3Cpath fill='%23aaa298' d='M5 14L16 19.5L16 23.5L5 18Z'/%3E%3Cpath fill='%236f675e' d='M27 14L16 19.5L16 23.5L27 18Z'/%3E%3Cpath fill='%23f3eee7' d='M16 2L27 7.5L16 13L5 7.5Z'/%3E%3Cpath fill='%23aaa298' d='M5 7.5L16 13L16 17L5 11.5Z'/%3E%3Cpath fill='%236f675e' d='M27 7.5L16 13L16 17L27 11.5Z'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="./web/gaya.css">
+  <script>
+    // tema & sidebar dipasang sebelum halaman tergambar, supaya tidak berkedip
+    try {
+      document.documentElement.dataset.tema = localStorage.getItem('erp-tema') === 'terang' ? 'terang' : 'gelap'
+      if (localStorage.getItem('erp-sisi') === 'ciut') document.documentElement.classList.add('sisi-ciut')
+    } catch {}
+  </script>
 </head>
 <body>
-  <canvas id="kanvas" aria-label="Kantor Ricko 3D office"></canvas>
-  <div id="lapis" aria-hidden="true"></div>
-
-  <header id="merek" class="kartu">
-    <span class="cap">K</span>
-    <div><h1>Kantor Ricko</h1><p id="jam"></p></div>
-  </header>
-
-  <div id="rapat" class="kartu" hidden></div>
-  <aside id="kuota" class="kartu" hidden></aside>
-  <nav id="dok" aria-label="Staff"></nav>
-
-  <div id="alat" class="kartu">
-    <button data-aksi="kiri" title="Rotate left (Q)">&#x27F2;</button>
-    <button data-aksi="kanan" title="Rotate right (E)">&#x27F3;</button>
-    <button data-aksi="jauh" title="Zoom out">&minus;</button>
-    <button data-aksi="dekat" title="Zoom in">+</button>
-    <button data-aksi="setel" title="Reset view (double-click the office)">Reset</button>
-    <button data-aksi="staff" class="utama" title="Staff: AI model and job desk">Staff</button>
+  <a class="lewati" href="#isi">Skip to content</a>
+  <div class="aplikasi">
+    <aside class="sisi" aria-label="Sidebar">
+      <div class="merek">
+        <a href="#/home" class="merek-tautan" aria-label="Unlayer Studio, home"><span id="logo"></span><b>Unlayer</b></a>
+        <button type="button" id="ciutkan" class="tombol ikon-saja hantu" aria-label="Collapse sidebar" aria-expanded="true" data-tip="Collapse sidebar"></button>
+      </div>
+      <nav id="nav" aria-label="Main"></nav>
+      <div id="ruang-kerja"></div>
+    </aside>
+    <div class="utama">
+      <header class="atas">
+        <div class="atas-judul"><h1 id="judul">Home</h1><span id="subjudul"></span></div>
+        <button type="button" id="btn-cari" class="cari-pemicu" aria-haspopup="dialog" aria-keyshortcuts="Control+K"></button>
+        <span id="sambung" class="sambung" role="status"></span>
+        <a id="perlu" class="perlu" href="#/home" hidden></a>
+      </header>
+      <main id="isi" tabindex="-1">
+        <section id="hal-office" class="hal-kantor" aria-label="3D office" hidden>
+          <div class="kantor-3d">
+            <canvas id="kanvas" tabindex="0" aria-label="3D office. Drag to pan, right-drag or Q and E to rotate, scroll to zoom. Click a person to open them in Team."></canvas>
+            <div id="lapis" aria-hidden="true"></div>
+          </div>
+          <div id="kantor-kontrol"></div>
+        </section>
+        <div id="halaman"></div>
+      </main>
+    </div>
   </div>
-
-  <div id="putus" class="kartu" hidden>Reconnecting to the office&hellip;</div>
-  <div id="staff" hidden></div>
+  <div id="toast" class="toast-wadah" role="status" aria-live="polite"></div>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
 
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
-  <script type="module" src="./web/utama.js"></script>
+  <script type="module" src="./web/erp/app.js"></script>
 </body>
 </html>

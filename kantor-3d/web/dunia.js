@@ -5,7 +5,7 @@
 // bertekstur, pendar lampu satu Points + satu InstancedMesh. Yang bergerak tiap frame hanya
 // karakter, air kolam, dan uap.
 import * as T from '../vendor/three.module.js'
-import { COLS, ROWS, UBIN, FURNITUR, HIASAN, PAPAN, RUANG, KOLAM, bangunPeta } from './denah.js'
+import { COLS, ROWS, UBIN, FURNITUR, HIASAN, PAPAN, RUANG, KOLAM, LAYAR_BIOSKOP, bangunPeta } from './denah.js'
 import { Rakit, MODEL, HIAS, W } from './model.js'
 
 const TINGGI_DINDING = 1.3, TEBAL = 0.3     // dinding menjorok 0,3 ubin dari tepi ubinnya (tebal 0,4)
@@ -118,6 +118,50 @@ function papanNama(teks) {
   return tex
 }
 
+/** Layar besar Screening Room: potongan "exploded view" panggang roti, gaya buku manual hangat (statis). */
+function gambarLayarBioskop() {
+  const kv = document.createElement('canvas'); kv.width = 1024; kv.height = 288
+  const g = kv.getContext('2d'), tinta = '#3d3733'
+  g.fillStyle = '#f6ecd6'; g.fillRect(0, 0, 1024, 288)
+  g.fillStyle = 'rgba(160,130,90,0.12)'; for (let x = 0; x < 1024; x += 32) g.fillRect(x, 0, 1, 288)
+  g.fillStyle = tinta; g.textBaseline = 'alphabetic'
+  g.font = '700 22px Georgia, serif'; g.fillText('HOW IT WORKS', 36, 56)
+  g.font = '600 44px Georgia, serif'; g.fillText('The Toaster', 36, 108)
+  g.font = '16px Georgia, serif'; g.fillStyle = '#857d70'; g.fillText('EP 07  -  EXPLODED VIEW', 36, 138)
+  g.fillStyle = '#a3b086'; g.fillRect(36, 154, 90, 6)
+  // bagian-bagian terpisah sepanjang sumbu putus-putus
+  g.strokeStyle = '#857d70'; g.setLineDash([8, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(300, 150); g.lineTo(990, 150); g.stroke(); g.setLineDash([])
+  const bagian = [['Cover', 310, 70, 90, '#e5d8c1'], ['Slot frame', 420, 110, 80, '#a3b086'], ['Heating coils', 540, 95, 100, '#c08766'], ['Body', 665, 100, 130, '#7f8f66'], ['Crumb tray', 800, 60, 90, '#5f6f95'], ['Base', 905, 55, 70, '#b98f5e']]
+  bagian.forEach(([nama, x, w, h, warna], i) => {
+    const y = 150 - h / 2 + (i % 2 ? 6 : -6)
+    g.fillStyle = warna; g.strokeStyle = tinta; g.lineWidth = 3
+    g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); g.stroke()
+    g.strokeStyle = 'rgba(61,55,51,0.35)'; g.lineWidth = 2
+    for (let r = 0; r < 3; r++) { g.beginPath(); g.moveTo(x + 10, y + 16 + r * 14); g.lineTo(x + w - 10, y + 16 + r * 14); g.stroke() }
+    g.fillStyle = tinta; g.beginPath(); g.arc(x + w / 2, i % 2 ? 236 : 62, 4, 0, 7); g.fill()
+    g.strokeStyle = tinta; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + w / 2, i % 2 ? 236 : 62); g.lineTo(x + w / 2, i % 2 ? y + h : y); g.stroke()
+    g.font = '600 15px Georgia, serif'; g.textAlign = 'center'; g.fillText(`${i + 1}  ${nama}`, x + w / 2, i % 2 ? 258 : 48)
+  })
+  g.textAlign = 'left'
+  const tex = new T.CanvasTexture(kv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4
+  return tex
+}
+
+/** Papan merek "UNLAYER": tiga lapisan bergeser (ikon exploded view) + huruf. */
+function gambarMerek() {
+  const kv = document.createElement('canvas'); kv.width = 1024; kv.height = 192
+  const g = kv.getContext('2d')
+  g.fillStyle = '#f1e8d8'; g.fillRect(0, 0, 1024, 192)
+  g.strokeStyle = '#b98f5e'; g.lineWidth = 8; g.strokeRect(8, 8, 1008, 176)
+  const lap = [['#a3b086', 0], ['#cda85f', 12], ['#c08766', 24]]
+  lap.forEach(([c, d], i) => { g.fillStyle = c; g.beginPath(); g.roundRect(120 + d, 52 + i * 24 - 6, 84, 34, 8); g.fill(); g.strokeStyle = '#3d3733'; g.lineWidth = 3; g.stroke() })
+  g.fillStyle = '#3d3733'; g.font = '700 104px Georgia, "Yu Mincho", serif'; g.textBaseline = 'middle'
+  g.fillText('UNLAYER', 250, 88, 640)
+  g.font = '22px Georgia, serif'; g.fillStyle = '#857d70'; g.textAlign = 'right'; g.fillText('HOW IT WORKS - IN 3D', 944, 160)
+  const tex = new T.CanvasTexture(kv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4
+  return tex
+}
+
 export function buatDunia(kanvas) {
   const peta = bangunPeta()
   const renderer = new T.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
@@ -151,7 +195,7 @@ export function buatDunia(kanvas) {
   }
   for (const f of FURNITUR) {
     if (!MODEL[f.j]) throw new Error(`model belum ada: ${f.j}`)
-    MODEL[f.j](k.taruh(f.x, f.z, f.r ?? 0, f.j === 'kapibara' ? -0.02 : 0), f)
+    MODEL[f.j](k.taruh(f.x, f.z, f.r ?? 0, f.y ?? (f.j === 'kapibara' ? -0.02 : 0)), f)
   }
   const mukaDinding = d => d + 1 - TEBAL + 0.005
   for (const h of HIASAN) {
@@ -169,27 +213,37 @@ export function buatDunia(kanvas) {
   }
   k.taruh(KOLAM.x - KOLAM.rx - 0.2, KOLAM.z - 0.6, 0.5).silinder(0.05, 0.9, W.bambu, 0, 0, 0, { rz: -0.5 }).silinder(0.04, 0.5, W.bambu, 0.3, 0.72, 0, { rz: -1.5 })   // pancuran bambu
 
+  // papan merek UNLAYER berdiri di atas dinding utara, di atas Screening Room
+  k.taruh(0, 0)
+  for (const x of [26.9, 31.1]) k.kotak(0.12, 0.35, 0.12, W.oakGelap, x, 1.3, 1.5)
+  k.kotak(5.0, 1.0, 0.1, W.oakGelap, 29, 1.5, 1.5)
+
   const padat = new T.Mesh(k.gabung(k.padat), new T.MeshLambertMaterial({ vertexColors: true }))
   padat.castShadow = padat.receiveShadow = true
   const bahanPijar = new T.MeshBasicMaterial({ vertexColors: true })
   const pijar = new T.Mesh(k.gabung(k.pijar), bahanPijar)
   scene.add(padat, pijar)
 
-  // papan nama ruangan
-  for (const [id, x, d] of PAPAN) {
-    const teks = RUANG.find(r => r.id === id).papan, w = 0.5 + teks.length * 0.17
+  // papan nama ruangan + papan tambahan (Render Corner, Voice Booth)
+  for (const p of PAPAN) {
+    const teks = p.teks ?? RUANG.find(r => r.id === p.id).papan, w = p.lebar ?? 0.4 + teks.length * 0.15
     const m = new T.Mesh(new T.PlaneGeometry(w, 0.36), new T.MeshLambertMaterial({ map: papanNama(teks) }))
-    m.position.set(x, 0.92, mukaDinding(d) + 0.03)
+    m.position.set(p.x, p.y ?? 0.92, p.z ?? mukaDinding(p.d) + 0.03)
     scene.add(m)
   }
+  const merek = new T.Mesh(new T.PlaneGeometry(4.8, 0.9), new T.MeshBasicMaterial({ map: gambarMerek() }))
+  merek.position.set(29, 2.0, 1.56)
+  const layarBesar = new T.Mesh(new T.PlaneGeometry(3.3, 0.93), new T.MeshBasicMaterial({ map: gambarLayarBioskop() }))
+  layarBesar.position.set(LAYAR_BIOSKOP.x, 0.75, mukaDinding(LAYAR_BIOSKOP.d) + 0.065)
+  scene.add(merek, layarBesar)
 
   // layar monitor meja kerja: menyala saat pemiliknya bekerja
   const layar = new Map()
   for (const l of k.layar) {
-    const m = new T.Mesh(new T.PlaneGeometry(0.72, 0.42), new T.MeshBasicMaterial({ color: '#27221f' }))
+    const m = new T.Mesh(new T.PlaneGeometry(l.w, l.h), new T.MeshBasicMaterial({ color: '#27221f' }))
     m.position.set(l.x, l.y, l.z + 0.012)
     scene.add(m)
-    layar.set(l.meja, m)
+    layar.set(l.meja, [...(layar.get(l.meja) ?? []), m])
   }
 
   // --- kolam onsen: air beriak + uap ---
@@ -253,12 +307,16 @@ export function buatDunia(kanvas) {
     const lebar = kanvas.clientWidth || 1, tinggi = kanvas.clientHeight || 1
     kam.jarakTuju = Math.max((COLS + 4) / (2 * tan * (lebar / tinggi)), (ROWS + 10) * Math.sin(kam.pitch) / (2 * tan))
   }
+  let terukur = false
   function ukur() {
-    const lebar = kanvas.clientWidth || 1, tinggi = kanvas.clientHeight || 1
+    const lebar = kanvas.clientWidth, tinggi = kanvas.clientHeight
+    if (!lebar || !tinggi) return   // kanvas tersembunyi (halaman ERP lain): diukur lagi saat terlihat
     renderer.setSize(lebar, tinggi, false)
     kamera.aspect = lebar / tinggi
     kamera.updateProjectionMatrix()
     if (kam.otomatis) muat()      // selama belum di-zoom sendiri, seluruh kantor selalu pas di layar
+    if (!terukur && kam.otomatis) kam.jarak = kam.jarakTuju   // ukuran nyata pertama: langsung pas, tanpa animasi zoom
+    terukur = true
   }
   function setel() { kam.tx = COLS / 2; kam.tz = ROWS / 2 + 1; kam.yawTuju = 0; kam.otomatis = true; muat() }
   ukur(); setel(); kam.jarak = kam.jarakTuju
@@ -279,7 +337,7 @@ export function buatDunia(kanvas) {
   kanvas.addEventListener('contextmenu', e => e.preventDefault())
   kanvas.addEventListener('wheel', e => { e.preventDefault(); kam.otomatis = false; kam.jarakTuju = Math.max(9, Math.min(130, kam.jarakTuju * Math.exp(e.deltaY * 0.0012))) }, { passive: false })
   kanvas.addEventListener('dblclick', setel)
-  window.addEventListener('resize', ukur)
+  new ResizeObserver(() => ukur()).observe(kanvas)   // kanvas mengikuti wadahnya (area isi ERP), bukan jendela
 
   const v = new T.Vector3()
   const dunia = {
@@ -289,7 +347,7 @@ export function buatDunia(kanvas) {
     setel,
     /** Arahkan kamera ke satu titik (dipakai saat karyawan dipilih). */
     sorot(x, z) { kam.tx = x; kam.tz = z; kam.otomatis = false; kam.jarakTuju = Math.min(kam.jarakTuju, 26) },
-    aturLayar(meja, nyala) { const m = layar.get(meja); if (m) m.material.color.set(nyala ? W.layar : '#27221f') },
+    aturLayar(meja, nyala) { for (const m of layar.get(meja) ?? []) m.material.color.set(nyala ? W.layar : '#27221f') },
     /** Titik dunia -> piksel CSS di kanvas (null kalau di belakang kamera). */
     proyeksi(x, y, z) {
       v.set(x, y, z).project(kamera)

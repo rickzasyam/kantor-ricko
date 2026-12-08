@@ -1,8 +1,9 @@
 [
-  { "id": "pak-asep", "nama": "Pak Asep", "role": "PM & Admin",                  "jabatan": "Manager",              "channel": ["lobby", "laporan-harian", "keuangan", "proyek-*"] },
-  { "id": "kokom",    "nama": "Kokom",    "role": "Akuntan Senior",              "jabatan": "Accountant",             "channel": ["lobby", "keuangan", "proyek-*"] },
-  { "id": "ujang",    "nama": "Ujang",    "role": "Spreadsheet & Automation",    "jabatan": "Spreadsheet Engineer", "channel": ["lobby", "proyek-*"] },
-  { "id": "joko",     "nama": "Joko",     "role": "Full-stack Developer",        "jabatan": "Developer",            "channel": ["lobby", "proyek-*"] },
-  { "id": "neneng",   "nama": "Neneng",   "role": "Data Analyst & QA",           "jabatan": "Data Analyst & QA",    "channel": ["lobby", "keuangan", "proyek-*"] },
-  { "id": "ayu",      "nama": "Ayu",      "role": "Designer",                    "jabatan": "Designer",             "channel": ["lobby", "proyek-*"] }
+  { "id": "pak-asep", "nama": "Pak Asep", "role": "Producer & Koordinator Produksi", "jabatan": "Producer",                    "channel": ["lobby", "produksi", "laporan-harian", "keuangan", "proyek-*"],
+    "perintahAwal": "Mulai shift: jalankan penjaga Task Control di latar belakang (lihat bagian Task Control di job description-mu), lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord." },
+  { "id": "kokom",    "nama": "Kokom",    "role": "Penulis Naskah & Monetisasi",     "jabatan": "Scriptwriter & Monetization", "channel": ["lobby", "produksi", "keuangan", "proyek-*"] },
+  { "id": "ujang",    "nama": "Ujang",    "role": "Developer & Distribusi",          "jabatan": "Developer & Distribution",    "channel": ["lobby", "produksi", "proyek-*"] },
+  { "id": "joko",     "nama": "Joko",     "role": "3D Technical Artist",             "jabatan": "3D Technical Artist",         "channel": ["lobby", "produksi", "proyek-*"] },
+  { "id": "neneng",   "nama": "Neneng",   "role": "Riset, Fact-check & QC",          "jabatan": "Research & QC",               "channel": ["lobby", "produksi", "keuangan", "proyek-*"] },
+  { "id": "ayu",      "nama": "Ayu",      "role": "Art Director & Storyboard",       "jabatan": "Art Director",                "channel": ["lobby", "produksi", "proyek-*"] }
 ]

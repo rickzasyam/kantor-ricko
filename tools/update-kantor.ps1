@@ -27,7 +27,9 @@ foreach ($f in $hasilBangun) {
   if (git ls-files -- $f) { git checkout -- $f 2>$null }
 }
 
-$lokal = @(git status --porcelain | Where-Object { $_ })
+# File baru yang tidak dilacak git (mis. folder bahan Pak Ricko) tidak menghalangi pull --ff-only;
+# git sendiri menolak kalau ada file baru yang bentrok. Yang dicek hanya file repo yang diubah.
+$lokal = @(git status --porcelain --untracked-files=no | Where-Object { $_ })
 if ($lokal.Count) {
   Write-Warning 'Ada perubahan lokal yang belum di-commit. Update dibatalkan supaya tidak bentrok.'
   git status --short

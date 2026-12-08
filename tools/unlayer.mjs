@@ -1,0 +1,147 @@
+// CLI Task Control Unlayer untuk karyawan (dan Pak Ricko). Karyawan memanggilnya dari
+// karyawan/<id> sebagai: node ../../tools/unlayer.mjs <perintah>
+// Semua aturan ada di kantor-3d/studio.mjs; file ini hanya membaca argumen dan mencetak.
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const S = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', 'studio.mjs')).href)
+
+const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
+  daftar [--semua]
+  lihat <ID>
+  baru --judul "<t>" [--topik "<satu baris>"] [--pic <id>] [--tenggat YYYY-MM-DD]
+  tahap <ID> <tahap> [--pic <id>] [--versi vNN] [--catatan "<t>"]     tahap: ${S.TAHAP.map(t => t.id).join(' | ')}
+  minta-oke <ID> <gerbang> --versi vNN [--file <path>] [--catatan "<t>"]   gerbang: ${S.GERBANG.join(' | ')}
+  putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan "<t>"]
+  oke <ID> <gerbang>                       cetak versi yang disetujui, atau BELUM (exit 1)
+  tayang <ID> <kanal> --status <s> [--url <u>] [--waktu <iso>] [--catatan "<t>"]   kanal: ${S.KANAL.join(' | ')}
+  metrik <ID> <kanal> --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N]
+  catat <ID> "<pesan>"
+  jadwal | jadwal tambah --karyawan <id> --nama "<t>" --hari 1,5 --jam HH:MM --perintah "<t>" | jadwal hapus <n> | jadwal aktif <n> ya|tidak
+  siapkan
+  tunggu [--maks-jam 12]
+Opsi umum: --oleh <id> (bawaan: nama folder karyawan, atau ricko)`
+
+class Pakai extends Error {}
+
+// "--x nilai" menjadi opsi, sisanya posisional
+function urai(argumen) {
+  const opsi = {}, pos = []
+  for (let i = 0; i < argumen.length; i++) {
+    if (argumen[i].startsWith('--')) {
+      const k = argumen[i].slice(2)
+      if (i + 1 >= argumen.length) throw new Pakai(`Opsi --${k} butuh nilai.`)
+      opsi[k] = argumen[++i]
+    } else pos.push(argumen[i])
+  }
+  return { opsi, pos }
+}
+const butuh = (cond, pesan) => { if (!cond) throw new Pakai(pesan) }
+const tabel = (baris, kolom) => {
+  const lebar = kolom.map((k, i) => Math.max(k.length, ...baris.map(b => String(b[i]).length)))
+  return [kolom, ...baris].map(b => b.map((c, i) => String(c).padEnd(lebar[i])).join('  ').trimEnd()).join('\n')
+}
+const tgl = t => t ? t.slice(0, 16).replace('T', ' ') : '-'
+const HARI = ['', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
+
+async function jalankan() {
+  const [perintah, ...sisa] = process.argv.slice(2)
+  if (!perintah || perintah === 'bantuan' || perintah === '--help') { console.log(PAKAI); return perintah ? 0 : 2 }
+  const semua = sisa.includes('--semua'), { opsi, pos } = urai(sisa.filter(a => a !== '--semua')), oleh = opsi.oleh
+  const db = S.buka()
+  try {
+    switch (perintah) {
+      case 'daftar': {
+        const e = S.daftarEpisode(db, semua)
+        console.log(e.length ? tabel(e.map(x => [x.id, x.judul, x.tahap, x.pic || '-', x.versi || '-', x.tenggat || '-', x.menunggu ? `${x.menunggu} menunggu` : '-']), ['ID', 'JUDUL', 'TAHAP', 'PIC', 'VERSI', 'TENGGAT', 'OKE']) : 'Belum ada episode aktif.')
+        return 0
+      }
+      case 'lihat': {
+        butuh(pos[0], 'lihat <ID>')
+        const r = S.lihat(db, pos[0]), e = r.episode
+        console.log(`${e.id}  ${e.judul}\nTahap: ${e.tahap}   PIC: ${e.pic || '-'}   Versi: ${e.versi || '-'}   Tenggat: ${e.tenggat || '-'}\nTopik: ${e.topik || '-'}\nFolder: ${e.folder || '-'}\nCatatan: ${e.catatan || '-'}`)
+        console.log('\nPersetujuan:' + (r.persetujuan.length ? '\n' + r.persetujuan.map(p => `  #${p.id} ${p.gerbang} ${p.versi} [${p.status}] diminta ${p.diminta_oleh} ${tgl(p.diminta)}${p.file ? ' file ' + p.file : ''}${p.catatan_putus ? ' catatan: ' + p.catatan_putus : ''}`).join('\n') : ' -'))
+        console.log('Tayang:' + (r.tayang.length ? '\n' + r.tayang.map(t => `  ${t.kanal}: ${t.status}${t.url ? ' ' + t.url : ''}${t.waktu ? ' (' + tgl(t.waktu) + ')' : ''}`).join('\n') : ' -'))
+        console.log('Log terakhir:' + (r.log.length ? '\n' + r.log.map(l => `  ${tgl(l.waktu)} ${l.oleh}: ${l.pesan}`).join('\n') : ' -'))
+        return 0
+      }
+      case 'baru': {
+        butuh(opsi.judul, 'baru --judul "<t>" [--topik ..] [--pic ..] [--tenggat ..]')
+        const r = S.baru(db, { judul: opsi.judul, topik: opsi.topik, pic: opsi.pic, tenggat: opsi.tenggat, oleh })
+        console.log(`${r.id}\nFolder: ${r.folder}\nMedia: ${r.media}`)
+        if (r.peringatan) console.error('Peringatan: ' + r.peringatan)
+        return 0
+      }
+      case 'tahap':
+        butuh(pos.length === 2, 'tahap <ID> <tahap> [--pic ..] [--versi ..] [--catatan ..]')
+        S.setTahap(db, pos[0], pos[1], { pic: opsi.pic, versi: opsi.versi, catatan: opsi.catatan, oleh })
+        console.log(`${S.idEpisode(pos[0])} sekarang di tahap ${pos[1]}.`)
+        return 0
+      case 'minta-oke':
+        butuh(pos.length === 2 && opsi.versi, 'minta-oke <ID> <gerbang> --versi vNN [--file ..] [--catatan ..]')
+        S.mintaOke(db, pos[0], pos[1], { versi: opsi.versi, file: opsi.file, catatan: opsi.catatan, oleh })
+        console.log(`Permintaan ${pos[1]} ${opsi.versi} untuk ${S.idEpisode(pos[0])} dicatat. Kabari Pak Ricko di Discord, lalu tunggu keputusannya.`)
+        return 0
+      case 'putus': {
+        butuh(pos.length === 3 && opsi.versi, 'putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan ..]')
+        const t = S.putus(db, pos[0], pos[1], opsi.versi, pos[2], { catatan: opsi.catatan, oleh })
+        console.log(`Tercatat: ${pos[1]} ${opsi.versi} = ${pos[2].toUpperCase()}.${t ? ' Tahap pindah ke ' + t + '.' : ''}`)
+        return 0
+      }
+      case 'oke': {
+        butuh(pos.length === 2, 'oke <ID> <gerbang>')
+        const v = S.oke(db, pos[0], pos[1])
+        console.log(v ?? 'BELUM')
+        return v ? 0 : 1
+      }
+      case 'tayang':
+        butuh(pos.length === 2 && opsi.status, 'tayang <ID> <kanal> --status <s> [--url ..] [--waktu ..] [--catatan ..]')
+        S.setTayang(db, pos[0], pos[1], { status: opsi.status, url: opsi.url, waktu: opsi.waktu, catatan: opsi.catatan, oleh })
+        console.log(`${S.idEpisode(pos[0])} ${pos[1]}: ${opsi.status}.`)
+        return 0
+      case 'metrik': {
+        butuh(pos.length === 2, 'metrik <ID> <kanal> --tayangan N [...]')
+        S.catatMetrik(db, pos[0], pos[1], opsi, oleh)
+        console.log('Metrik dicatat.')
+        return 0
+      }
+      case 'catat':
+        butuh(pos.length >= 2, 'catat <ID> "<pesan>"')
+        S.catat(db, pos[0], pos.slice(1).join(' '), oleh)
+        console.log('Dicatat.')
+        return 0
+      case 'jadwal': {
+        const [sub, n, nilai] = pos
+        if (!sub) {
+          const j = S.daftarJadwal(db)
+          console.log(j.length ? tabel(j.map(x => [x.id, x.karyawan, x.nama, x.hari ? x.hari.split(',').map(h => HARI[h]).join(',') : 'tiap hari', x.jam, tgl(x.terakhir), x.aktif ? 'ya' : 'tidak']), ['#', 'KARYAWAN', 'NAMA', 'HARI', 'JAM', 'TERAKHIR', 'AKTIF']) : 'Belum ada jadwal.')
+        } else if (sub === 'tambah') {
+          butuh(opsi.karyawan && opsi.nama && opsi.jam && opsi.perintah, 'jadwal tambah --karyawan <id> --nama "<t>" [--hari 1,5] --jam HH:MM --perintah "<t>"')
+          console.log(`Jadwal #${S.tambahJadwal(db, { ...opsi, oleh })} ditambahkan.`)
+        } else if (sub === 'hapus') { butuh(n, 'jadwal hapus <n>'); S.hapusJadwal(db, n, oleh); console.log('Jadwal dihapus.') }
+        else if (sub === 'aktif') { butuh(n && ['ya', 'tidak'].includes(nilai), 'jadwal aktif <n> ya|tidak'); S.aktifkanJadwal(db, n, nilai === 'ya', oleh); console.log(`Jadwal #${n} ${nilai === 'ya' ? 'aktif' : 'dimatikan'}.`) }
+        else throw new Pakai('Sub-perintah jadwal tidak dikenal.')
+        return 0
+      }
+      case 'siapkan': {
+        const h = S.siapkan(db)
+        console.log(h.length ? h.join('\n') : 'Sudah siap (tidak ada yang perlu diubah).')
+        return 0
+      }
+      case 'tunggu': {
+        const jam = opsi['maks-jam'] === undefined ? 12 : Number(opsi['maks-jam'])
+        butuh(jam > 0 && Number.isFinite(jam), 'tunggu [--maks-jam 12]')
+        const teks = await S.tunggu(db, { maksJam: jam })
+        if (teks) console.log(teks)
+        return 0
+      }
+      default: throw new Pakai(`Perintah tidak dikenal: ${perintah}`)
+    }
+  } catch (e) {
+    if (e instanceof Pakai) { console.error(e.message + '\n\n' + PAKAI); return 2 }
+    console.error('Gagal: ' + e.message)
+    return 1
+  } finally { try { db.close() } catch {} }
+}
+
+process.exitCode = await jalankan()

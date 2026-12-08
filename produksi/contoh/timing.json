@@ -1,0 +1,43 @@
+{
+ "catatan": "CONTOH / PLACEHOLDER: timing ini ditulis tangan untuk klip uji (tanpa suara). Episode asli memakai audio/timing.json hasil suara.mjs.",
+ "versi": 1,
+ "durasi": 19.5,
+ "ketukan": [
+  {
+   "id": "B01",
+   "teks": "[CONTOH] Kenapa presto bisa masak lebih cepat?",
+   "mulai": 0.15,
+   "selesai": 2.2
+  },
+  {
+   "id": "B02",
+   "teks": "[CONTOH] Tutupnya terkunci, dan karet merapatkan celahnya.",
+   "mulai": 2.45,
+   "selesai": 6.6
+  },
+  {
+   "id": "B03",
+   "teks": "[CONTOH] Di dalam, air dipanaskan seperti biasa.",
+   "mulai": 6.85,
+   "selesai": 9
+  },
+  {
+   "id": "B04",
+   "teks": "[CONTOH] Tapi uapnya tidak bisa keluar.",
+   "mulai": 9.2,
+   "selesai": 12.7
+  },
+  {
+   "id": "B05",
+   "teks": "[CONTOH] Tekanan naik, dan titik didih air ikut naik.",
+   "mulai": 12.9,
+   "selesai": 16
+  },
+  {
+   "id": "B06",
+   "teks": "[CONTOH] Sampai uap cukup kuat mengangkat pemberat.",
+   "mulai": 16.2,
+   "selesai": 19.3
+  }
+ ]
+}
