@@ -330,6 +330,8 @@ export function ringkasan(db) {
     episode: db.prepare('SELECT * FROM episode ORDER BY id').all(),
     persetujuan: [...menunggu, ...putusan],
     tayang: db.prepare('SELECT * FROM tayang ORDER BY episode, kanal').all(),
+    // baris terbaru per (episode, kanal)
+    metrik: db.prepare('SELECT episode, kanal, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi FROM metrik WHERE id IN (SELECT MAX(id) FROM metrik GROUP BY episode, kanal) ORDER BY episode, kanal').all(),
     jadwal: daftarJadwal(db),
     log: db.prepare('SELECT * FROM log ORDER BY id DESC LIMIT 40').all(),
     menunggu: menunggu.length,

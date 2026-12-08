@@ -60,7 +60,7 @@ if (perintah === 'siapkan') {
   process.env.KANTOR_DIR = DIR; process.env.UNLAYER_DRIVE = path.join(HOME, 'Unlayer'); process.env.UNLAYER_MEDIA = path.join(HOME, 'UnlayerMedia')
   const S = await import('../studio.mjs'), db = S.buka()
   S.siapkan(db)
-  const e1 = S.baru(db, { judul: 'Moka Pot', topik: 'Cara kerja moka pot', pic: 'pak-asep', tenggat: '2026-07-10', oleh: 'pak-asep' }).id
+  const ep1 = S.baru(db, { judul: 'Moka Pot', topik: 'Cara kerja moka pot', pic: 'pak-asep', tenggat: '2026-07-10', oleh: 'pak-asep' }), e1 = ep1.id
   S.setTahap(db, e1, 'qc', { versi: 'v04', oleh: 'pak-asep' })
   S.mintaOke(db, e1, 'final', { versi: 'v04', file: String.raw`D:\Unlayer\UNL-001\renders\final_v04.mp4`, catatan: 'Render final 1080, subtitle sudah dicek.', oleh: 'pak-asep' })
   const e2 = S.baru(db, { judul: 'Aeropress', topik: 'Kenapa aeropress menekan', pic: 'ayu', tenggat: '2026-07-17', oleh: 'pak-asep' }).id
@@ -75,7 +75,25 @@ if (perintah === 'siapkan') {
   S.setTayang(db, e4, 'tiktok', { status: 'tayang', url: 'https://www.tiktok.com/@unlayer/video/1', oleh: 'neneng' })
   S.setTayang(db, e4, 'instagram', { status: 'dijadwalkan', waktu: '2026-07-02T19:00', oleh: 'neneng' })
   S.setTayang(db, e4, 'youtube', { status: 'gagal', catatan: 'Upload ditolak', oleh: 'neneng' })
+  S.catatMetrik(db, e4, 'tiktok', { tayangan: 900, suka: 60, komentar: 4, bagikan: 3, simpan: 8, klik: 20, komisi: 0 }, 'neneng')
+  S.catatMetrik(db, e4, 'tiktok', { tayangan: 12400, suka: 830, komentar: 41, bagikan: 57, simpan: 120, klik: 310, komisi: 18.5 }, 'neneng')
+  S.catatMetrik(db, e4, 'instagram', { tayangan: 3100, suka: 210, komentar: 9, bagikan: 14, simpan: 33, klik: 40, komisi: 2.25 }, 'neneng')
   db.close()
+  // dokumen, aset CC BY, dan render contoh (tidak ada rahasia sungguhan di sini)
+  const tulisDoc = (f, isi) => fs.writeFileSync(path.join(ep1.folder, f), isi)
+  tulisDoc('brief.md', '# Brief: Moka Pot\n\nHow a moka pot pushes coffee up with steam pressure. 60 seconds, calm narration.\n')
+  tulisDoc('script.md', '# Script v04\n\n1. Water heats at the bottom.\n2. Steam pressure pushes water up through the grounds.\n3. Coffee collects on top.\n')
+  tulisDoc('review.md', '# Review\n\nPacing OK. Subtitle checked. Waiting for final approval.\n')
+  tulisDoc('assets.csv', 'aset,jenis,kreator,sumber_url,lisensi,dipakai_di,perubahan,catatan\n' +
+    'Moka pot photo,gambar,Jane Doe,https://commons.wikimedia.org/wiki/File:Example1.jpg,CC BY 4.0,scene 1,crop,Credit in description\n' +
+    '"Steam, close up",video,John Roe,https://commons.wikimedia.org/wiki/File:Example2.webm,CC BY 3.0,scene 2,,\n' +
+    'Soft piano loop,musik,Studio Sample,https://example.org/piano,CC BY 4.0,outro,trim,"Needs credit, see description"\n')
+  const contoh = String.raw`D:\Unlayer\contoh\UNL-000_v01.mp4`
+  if (fs.existsSync(contoh)) fs.copyFileSync(contoh, path.join(ep1.folder, 'renders', 'UNL-001_v04.mp4'))
+  // akun kanal contoh lewat modul sungguhan (rahasia tidak diisi)
+  const K = await import('../kanal.mjs')
+  K.ubahKanal('tiktok', { status: 'akun', akun: { handle: '@unlayer.studio', url: 'https://www.tiktok.com/@unlayer.studio', catatan: 'Created for the pilot' } })
+  K.ubahKanal('youtube', { status: 'belum' })
   console.log('Database Studio contoh terisi di ' + DIR)
 } else {
   console.log('Pemakaian: siapkan | status <id> <idle|busy|waiting> | kuota <persen> | interkom <dari> <ke> "<teks>" | rapat <mulai|selesai> | studio')

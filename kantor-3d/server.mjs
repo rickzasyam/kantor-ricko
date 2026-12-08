@@ -33,6 +33,8 @@ const VENDOR = path.join(HERE, 'node_modules', 'three', 'build')
 // Studio bersifat tambahan: kalau SQLite/DB bermasalah, sisa kantor tetap jalan.
 let studio = null
 try { studio = await import('./studio.mjs') } catch (e) { console.error('Studio tidak aktif:', e.message) }
+import * as kanal from './kanal.mjs'
+import { pindaiKonten, sajikanBerkas } from './konten.mjs'
 const POLA_MODEL = /^[A-Za-z0-9._\[\]-]{1,80}$/
 const JENDELA_KONTEKS = 200_000   // sama dengan CLAUDE_CODE_AUTO_COMPACT_WINDOW di kantor-settings.json
 
@@ -266,6 +268,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
       siar('studio', studio.ringkasan(d))
     } catch { try { db.close() } catch {}; db = null }
   }
+  const tayangKanal = () => { try { return dbStudio()?.prepare('SELECT * FROM tayang').all() ?? [] } catch { return [] } }
   const POLA_ID = /^UNL-\d{3,6}$/
   const putusStudio = b => {
     const d = dbStudio()
@@ -312,6 +315,18 @@ export async function mulaiServer({ port = 3737 } = {}) {
       if (req.method === 'POST' && jalur === '/api/studio/putus') return json(res, ...putusStudio(await bacaBadan(req)))
       const mj = /^\/api\/studio\/jadwal\/(\d{1,9})$/.exec(jalur)
       if (req.method === 'POST' && mj) return json(res, ...jadwalStudio(Number(mj[1]), await bacaBadan(req)))
+      if (req.method === 'GET' && jalur === '/api/berkas') return sajikanBerkas(req, res, url.searchParams.get('path'))
+      if (req.method === 'GET' && jalur === '/api/konten') { const d = dbStudio(); return json(res, 200, pindaiKonten(d ? d.prepare('SELECT id, judul, tahap, folder FROM episode ORDER BY id').all() : [])) }
+      if (req.method === 'GET' && jalur === '/api/kanal') return json(res, 200, { kanal: kanal.daftarKanal(tayangKanal()) })
+      if (req.method === 'GET' && jalur === '/api/integrasi') return json(res, 200, kanal.daftarIntegrasi())
+      const mk = /^\/api\/(kanal|integrasi)\/([a-z0-9-]{1,40})$/.exec(jalur)
+      if (req.method === 'POST' && mk) {   // galat memuat pesan Inggris tanpa nilai rahasia
+        let b; try { b = await bacaBadan(req) } catch { return json(res, 400, { galat: 'Invalid JSON' }) }
+        try {
+          if (mk[1] === 'integrasi') return json(res, 200, kanal.ubahIntegrasi(mk[2], b))
+          const hasil = kanal.ubahKanal(mk[2], b, tayangKanal()); siar('kanal', {}); return json(res, 200, hasil)
+        } catch (e) { return json(res, /^Unknown (channel|integration)$/.test(e.message) ? 404 : 400, { galat: e.message }) }
+      }
       if (req.method === 'GET' && jalur === '/api/karyawan') return json(res, 200, pengaturanStaff())
       const m = /^\/api\/karyawan\/([a-z0-9-]+)(\/buka-ulang)?$/.exec(jalur)
       if (req.method === 'POST' && m) {
