@@ -5,6 +5,9 @@ description: Menyusun slate 5 ide episode Unlayer How It Works dengan rubrik sko
 
 # Slate ide mingguan
 
+## Format editorial
+Unlayer punya lima format: **How It Works**, **Hidden Facts**, **Extreme Comparison**, **What If**, dan **Deep Dive**. Selama pilot, semua ide adalah **How It Works** tentang benda rumah tangga. Hidden Facts dan Extreme Comparison boleh diusulkan setelah pilot selesai (sebut formatnya di kartu ide). What If dan Deep Dive menunggu keputusan Pak Ricko karena butuh bukti dan biaya tersendiri.
+
 ## Kartu ide (satu per ide)
 - **Pertanyaan penonton** dalam bahasa sehari-hari ("Kenapa panci presto masak lebih cepat?").
 - **Mekanisme yang akan terlihat**: satu kalimat adegan kunci (mis. "cutaway tutup panci, uap mengangkat pemberat katup").

@@ -1,6 +1,6 @@
 ---
 name: unlayer-qc
-description: Rubrik QC 100 poin Unlayer (lulus ≥ 90) dan format review.md untuk previz, preview, dan video final How It Works. Pakai saat memeriksa video, naskah, atau paket tayang sebelum minta oke Pak Ricko.
+description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2) dan format review.md untuk previz, preview, dan video final How It Works. Pakai saat memeriksa video, naskah, atau paket tayang sebelum minta oke Pak Ricko.
 ---
 
 # QC Unlayer
@@ -13,27 +13,31 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 90) dan format review.md untu
 5. Cocokkan setiap klaim di layar/narasi dengan `facts.md`; cocokkan produk/CTA dengan kartu produk.
 6. Bandingkan dengan versi sebelumnya di timestamp yang sama (apakah temuan lama sudah beres, ada yang rusak baru?).
 
-## Rubrik (100 poin)
+## Rubrik (100 poin, bobot dari scorecard Production Brief V2)
 | Bagian | Poin | Yang dinilai |
 |---|---:|---|
-| Fakta & produk | 20 | Klaim inti terbukti; model/varian/listing cocok atau dilabeli ilustrasi; disclosure ada |
-| Kejelasan mekanisme | 20 | Penonton paham sebab-akibatnya; setiap fenomena yang disebut terlihat; satu ide per shot |
-| Hook & cerita | 15 | Hook ≤ 2–3 dtk; alur pertanyaan → dalam → mekanisme → jawaban; tidak ada bagian mubazir |
-| Kualitas visual & gaya | 15 | Sesuai skill `unlayer-gaya-animasi`: material nyata, cahaya, teknik benar, tidak ada larangan yang dilanggar |
-| Gerak & timing | 10 | Sinkron ke kata pemicu; ada jeda baca; kamera termotivasi dan halus |
-| Audio | 10 | Pengucapan tepat, level stabil (±-14 LUFS), tanpa clipping; musik/SFX tidak menutupi narasi |
-| Keterbacaan HP | 5 | Teks besar, di safe area (bukan 14% atas / 22% bawah), subtitle ≤ 2 baris |
-| Teknis & hak aset | 5 | Spesifikasi file benar; tidak ada frame rusak/kedip; `assets.csv` lengkap dan lisensinya jelas |
+| Cerita & daya tarik | 15 | Hook ≤ 2–3 dtk; alur pertanyaan → dalam → mekanisme → jawaban; tiap shot memberi info baru; tidak ada bagian mubazir |
+| Akurasi & kejelasan ilmiah | 15 | Klaim cocok dengan `facts.md`; penonton paham sebab-akibatnya; setiap fenomena yang disebut terlihat |
+| Kualitas model 3D | 10 | Bentuk dan proporsi benar, detail cukup dilihat dari dekat, material tidak seperti plastik mainan |
+| Lingkungan & kehidupan dunia | 10 | Benda hidup di dunia yang meyakinkan (bukan studio kosong sepanjang video); dunia tidak beku |
+| Interaksi manusia | 10 | Tangan/tokoh meyakinkan, kontak tepat, tidak tembus/melayang, gerak dengan antisipasi |
+| Animasi & visualisasi proses fisik | 15 | Lima teknik dipakai tepat; aliran/panas/tekanan sesuai fisika; gerak sekunder ada |
+| Sinematografi & transisi | 10 | Kamera termotivasi dan halus; perpindahan skala disengaja; sinkron ke kata pemicu |
+| Cahaya, material & art direction | 5 | Sesuai skill `unlayer-gaya-animasi`; tidak ada larangan yang dilanggar |
+| Sinkron audio & desain suara | 5 | Pengucapan tepat, level stabil (±-14 LUFS), tanpa clipping; musik/SFX tidak menutupi narasi |
+| Keterbacaan HP & siap tayang | 5 | Teks besar di safe area (bukan 14% atas / 22% bawah), subtitle ≤ 2 baris; spesifikasi file benar |
 
-**Lulus = skor ≥ 90 dan tidak ada temuan kritis.** Temuan kritis (otomatis tidak lulus): klaim inti salah, render rusak, listing/tautan menyesatkan, lisensi aset belum jelas.
+Nilai berdasarkan bukti visual yang sebenarnya (frame, timestamp), jangan menaikkan skor supaya lolos. Kalau sebuah adegan gagal, tulis kenapa dan usulan perbaikannya.
+
+**Lulus = skor ≥ 85 (target 8,5/10 di Production Brief V2) dan tidak ada temuan kritis.** Temuan kritis (otomatis tidak lulus, berapa pun skornya): klaim inti salah, render rusak/berkedip, model/varian/listing produk tidak cocok tanpa label "contoh sejenis", disclosure afiliasi tidak ada, lisensi aset di `assets.csv` belum jelas.
 
 ## review.md
 ```
 # Review UNL-NNN vNN — <tanggal>
-Skor: 87/100 — PERLU PERBAIKAN
+Skor: 82/100 — PERLU PERBAIKAN
 | Bagian | Skor | Catatan |
 |---|---|---|
-| Fakta & produk | 20/20 | |
+| Cerita & daya tarik | 13/15 | Hook baru jelas di detik ke-4 |
 | ... | | |
 
 ## Temuan

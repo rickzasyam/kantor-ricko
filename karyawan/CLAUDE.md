@@ -73,7 +73,7 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 | 3 | `naskah` | Naskah ucap 30–45 detik + beat; kandidat produk afiliasi | Kokom | `script.md`, `beats.csv` |
 | 4 | `storyboard` | Shot list + gaya + model sheet; Joko membuat previz kasar; Pak Ricko menyetujui (**oke storyboard**) | Ayu (+ Joko) | `storyboard.md`, `model-sheet.md`, `renders/previz-vNN.mp4` |
 | 5 | `produksi` | Suara narasi (TTS) + timing + subtitle; scene 3D + animasi + render; rakit video | Ujang (suara), Joko (3D, render, rakit) | `audio/`, `scene/`, `renders/preview-vNN.mp4` |
-| 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; skor ≥ 90/100 | Neneng | `review.md` |
+| 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; skor ≥ 85/100 | Neneng | `review.md` |
 | 7 | `siap` | Paket tayang (caption, cover, tautan, disclosure); Pak Ricko menyetujui versi final (**oke final**) | Pak Asep + Ujang + Kokom | `publish.md`, `renders/UNL-NNN_vNN.mp4` |
 | 8 | `tayang` | Unggah ke 4 kanal, cek posting, catat URL | Ujang | Task Control |
 | 9 | `evaluasi` | Metrik 24 jam & 7 hari, komisi, satu pelajaran untuk episode berikutnya | Neneng, Kokom | `metrics.csv` |

@@ -217,7 +217,7 @@ Rencana bisnis lengkap: `G:\My Drive\Coding\Unlayer\UNLAYER - Master Plan v1.3.m
 | Storyboard + previz | Ayu + Joko | `storyboard.md`, previz → oke storyboard |
 | Suara narasi + subtitle | Ujang | `audio/narasi.wav`, `timing.json` |
 | Scene 3D, render, rakit | Joko | `renders/UNL-NNN_vNN.mp4` |
-| QC 100 poin (lulus ≥ 90) | Neneng | `review.md` |
+| QC 100 poin (lulus ≥ 85) | Neneng | `review.md` |
 | Paket tayang → oke final → unggah 4 kanal | Pak Asep, Kokom, Ujang | `publish.md`, URL di Task Control |
 | Metrik 24 jam & 7 hari, evaluasi | Neneng, Kokom | `metrics.csv` |
 

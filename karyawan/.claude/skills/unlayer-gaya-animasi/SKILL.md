@@ -11,12 +11,18 @@ Kode untuk semua teknik di bawah ada di kit `produksi/kit/` (lihat `produksi/REA
 
 ## Visual DNA
 - **Kesan**: premium, tenang, bersih, dapat dipercaya — seperti visualisasi produk kelas atas, bukan kartun.
-- **Latar**: studio netral hangat (krem/abu hangat), gradasi lembut, tanpa benda pengalih. Lingkungan nyata (dapur, kompor, tangan) boleh di pembuka/penutup untuk konteks, lalu masuk ke studio/potongan.
+- **Latar**: benda utama hidup di **dunia yang meyakinkan** (mis. dapur yang hangat, modern, rapi), bukan di latar studio kosong sepanjang video. Latar netral hanya untuk shot mekanisme (X-ray, potongan, simulasi), lalu kembali ke dunia nyata. Lihat bagian "Dunia & manusia".
 - **Cahaya**: key lembut + fill + rim tipis untuk memisahkan siluet; pantulan lingkungan (PMREM); tone mapping filmis; bayangan kontak halus.
 - **Material** harus bisa dibedakan dan terasa nyata: stainless disikat/dipoles, aluminium, kaca, karet, plastik matte/glossy, air, uap. **Tidak boleh terlihat seperti plastik mainan.**
 - **Warna aksen**: satu warna aksen per episode untuk komponen yang sedang dibahas. Arti warna konsisten di seluruh seri: oranye-merah = panas/energi, biru = dingin/air, kuning = tekanan/gaya, hijau = aman/berhasil. Jangan mengandalkan warna saja: tambah label, kontras bentuk, atau sorotan.
 - **Tipografi**: label pendek (maks ±3 kata), besar, bahasa Indonesia, berjangkar ke komponen dengan garis penunjuk. Subtitle tebal, maks 2 baris.
 - **Safe area 9:16**: jauhi 14% atas dan 22% bawah layar (antarmuka TikTok/Reels/Shorts), serta tepi kanan tempat tombol. Teks penting di tengah.
+
+## Dunia & manusia (dari Production Brief V2 yang disetujui Pak Ricko)
+- **Perjalanan skala tiap episode**: dunia nyata → interaksi manusia sehari-hari → mekanisme tersembunyi → visual ilmiah/mikro (bila perlu) → kembali ke dunia nyata → hasil yang memuaskan. Perpindahan skala harus terasa disengaja (match cut, push-in ke dalam benda, transisi skala).
+- **Lingkungan**: set yang dirancang, tidak berantakan, dan mendukung benda utama. Dunia tidak boleh beku: api bergoyang, uap, bayangan bergerak, cairan, gerak sekunder akibat sentuhan. Jangan ada gerak diam yang mengalihkan perhatian dari penjelasan.
+- **Manusia sebagai pendukung** (tangan, lengan, setengah badan, atau tokoh utuh bila komposisinya lebih kuat), bukan subjek utama. Aksinya mengikuti narasi (mengisi, merakit, menyalakan kompor, menuang). Anatomi dan pegangan harus meyakinkan, kontak dengan benda tepat, tidak tembus atau melayang, gerak dengan antisipasi dan follow-through. Manusia bergaya (stylized) yang digarap rapi lebih baik daripada fotorealistis yang gagal.
+- Kit `produksi/kit/` belum punya set dapur dan rig tangan atau karakter. Untuk episode pertama Joko membangunnya di scene episode. Bagian yang terbukti bagus diusulkan masuk kit lewat Pull Request (Ujang).
 
 ## Lima teknik khas
 | Teknik | Kapan dipakai | Standar |
@@ -27,7 +33,7 @@ Kode untuk semua teknik di bawah ada di kit `produksi/kit/` (lihat `produksi/REA
 | **4. Cutaway** | Melihat mekanisme di dalam yang tertutup | Bidang potong bergerak menyapu objek; permukaan potongan **padat dan diberi tutup** (tidak bolong), sedikit lebih gelap/berwarna; sudut potong dipilih supaya bagian kunci terlihat. |
 | **5. Simulasi mekanisme** | Menjelaskan sebab-akibat: aliran, tekanan, panas, gerak | Partikel/aliran mengikuti jalur fisik yang benar; panas sebagai pendar oranye yang merambat; tekanan sebagai indikator yang naik bersamaan dengan efeknya. Komponen dan indikator yang bergantung pada mekanisme yang sama digerakkan dari **satu sumber state/persamaan waktu**. Kalau diperlambat dan itu penting, beri penanda ("diperlambat"). |
 
-Satu shot biasanya memakai satu teknik utama. Urutan cerita yang khas: realistis (hook) → X-ray atau cutaway (masuk ke dalam) → exploded (susunan, bila perlu) → simulasi (mekanisme) → realistis (jawaban/penutup).
+Satu shot biasanya memakai satu teknik utama. Urutan cerita yang khas: realistis di dunia nyata + manusia (hook) → X-ray atau cutaway (masuk ke dalam) → exploded (susunan, bila perlu) → simulasi (mekanisme, termasuk skala mikro) → kembali ke dunia nyata (jawaban, hasil yang memuaskan). Pilih teknik karena memperjelas, bukan karena keren: setiap shot harus memberi informasi baru, menambah rasa penasaran, atau memajukan proses.
 
 ## Aturan menyutradarai (directing)
 1. **Hook dalam 2 detik pertama**: tunjukkan benda + kejanggalan/pertanyaan, atau langsung aksi mekanis yang menarik. Jangan pembuka logo.
