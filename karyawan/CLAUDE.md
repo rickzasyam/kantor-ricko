@@ -58,6 +58,7 @@ Untuk mengirim ke Discord, pakai tool `reply` dengan `chat_id` dari tabel di baw
 | #keuangan | `1558517238338953237` | Pak Asep, Kokom, Neneng |
 | #laporan-harian | `1558517302344024234` | Pak Asep |
 | #ruang-rapat | `1558517340235239514` | (log interkom otomatis) |
+| #produksi | `1579857356794105957` | Pak Asep, Kokom, Ujang, Joko, Neneng, Ayu |
 <!-- CHANNEL-DISCORD:SELESAI -->
 
 Permintaan Pak Ricko atau Bu Ghina yang diteruskan rekan lewat interkom (misalnya "sapa Pak Ricko di #lobby") boleh langsung kamu kerjakan, termasuk membalas di Discord.
