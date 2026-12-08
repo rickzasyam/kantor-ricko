@@ -1,5 +1,9 @@
-// Titik masuk tampilan Kantor Ricko 3D: menyambung ke server (Server-Sent Events), menjalankan
-// simulasi perilaku, menggerakkan karakter 3D, dan memperbarui antarmuka tiap frame.
+// Kantor 3D di halaman Office ERP: menjalankan simulasi perilaku, menggerakkan karakter 3D, dan
+// memperbarui label tiap frame. Data datang dari koneksi bersama ERP (erp/data.js), bukan koneksi sendiri.
+// Dimuat oleh erp/app.js; kalau WebGL gagal, halaman lain tetap jalan.
+//
+// Hemat untuk PC sederhana: gambar 3D hanya saat halaman Office terlihat (tampilkan(true)) dan tab
+// tidak tersembunyi; simulasi yang murah tetap jalan supaya posisi karakter wajar saat dibuka lagi.
 //
 // Uji dari console browser (window.__kantor):
 //   __kantor.interkom({ dari: 'ujang', ke: 'kokom', teks: 'Teh, minta aturan lembur' })
@@ -10,15 +14,16 @@ import { Simulasi } from './simulasi.js'
 import { buatTokoh, gerakkan, muatModel } from './tokoh.js'
 import { buatAntarmuka, kuotaHabis } from './antarmuka.js'
 import { KURSI } from './denah.js'
+import { toko, dengar } from './erp/data.js'
 
 await muatModel()
 
-const token = new URLSearchParams(location.search).get('token') || ''
-const dunia = buatDunia(document.getElementById('kanvas'))
+const kanvas = document.getElementById('kanvas')
+const dunia = buatDunia(kanvas)
 const sim = new Simulasi(dunia.peta)
-const ui = buatAntarmuka({ token, dunia, sim })
+const ui = buatAntarmuka({ dunia, sim })
 const tokoh = new Map()
-let keadaan = { karyawan: [], kuota: null, rapat: null }, paksaTidur = false
+let keadaan = { karyawan: [], kuota: null, rapat: null }, paksaTidur = false, tampil = false
 
 function terima(k) {
   keadaan = k
@@ -26,21 +31,21 @@ function terima(k) {
   sim.setel(k, paksaTidur || !!kuotaHabis(k.kuota))
   ui.terima(k)
 }
+terima(toko.keadaan)   // keadaan yang sudah tiba sebelum model 3D selesai dimuat
+dengar('state', terima)
+dengar('interkom', p => sim.interkom(p))
 
-const es = new EventSource('/api/events?token=' + encodeURIComponent(token))
-es.addEventListener('state', e => { ui.putus(false); terima(JSON.parse(e.data)) })
-es.addEventListener('interkom', e => sim.interkom(JSON.parse(e.data)))
-es.onerror = () => ui.putus(true)
-
-// Klik karakter = buka panel Staff-nya.
+// Klik karakter = buka karyawan itu di halaman Team.
 dunia.padaKlik = (x, y) => {
+  const r = kanvas.getBoundingClientRect()
+  x -= r.left; y -= r.top          // padaKlik memberi koordinat jendela, proyeksi memberi koordinat kanvas
   let terdekat = null
   for (const o of sim.orang.values()) {
     const p = dunia.proyeksi(o.x, 0.9, o.z)
     const jarak = p ? Math.hypot(p.x - x, p.y - y) : Infinity
     if (jarak < 46 && (!terdekat || jarak < terdekat.jarak)) terdekat = { o, jarak }
   }
-  if (terdekat && terdekat.o.id !== 'ricko') ui.bukaStaff(terdekat.o.id)
+  if (terdekat && terdekat.o.id !== 'ricko') location.hash = '#/team/' + terdekat.o.id
 }
 
 function selaraskan(t, dt) {
@@ -59,12 +64,23 @@ function bingkai(kini) {
   const dt = Math.min(0.1, (kini - lalu) / 1000)
   lalu = kini; waktu += dt
   sim.langkah(dt)
-  selaraskan(waktu, dt)
-  dunia.bingkai(dt, waktu)
-  ui.bingkai()
+  if (tampil && !document.hidden) {
+    selaraskan(waktu, dt)
+    dunia.bingkai(dt, waktu)
+    ui.bingkai()
+  }
   requestAnimationFrame(bingkai)
 }
 requestAnimationFrame(bingkai)
+
+/** Kendali dari halaman Office ERP. */
+export const kantor = {
+  sim, dunia,
+  tampilkan(ya) { tampil = !!ya },
+  /** Batas rasio piksel (kualitas gambar); setPixelRatio ikut mengatur ulang ukuran kanvas. */
+  kualitas(batas) { dunia.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, batas)) },
+  label: ya => ui.label(ya),
+}
 
 window.__kantor = {
   sim, dunia,

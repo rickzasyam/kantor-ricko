@@ -53,19 +53,25 @@ produksi/                   alat produksi video: kit animasi Three.js, render, s
 ```
 kantor-3d/                  tampilan kantor di browser, mandiri (satu-satunya paket: three)
   server.mjs                server kecil: sajikan halaman, baca status sesi Claude Code + kuota + rapat + interkom,
-                            siarkan ke browser, API panel Staff dan panel Studio
+                            siarkan ke browser, API web ERP (Studio, Staff, kanal, integrasi, konten, berkas)
   studio.mjs                database Task Control (SQLite) + aturannya, dipakai server dan tools/unlayer.mjs
+  kanal.mjs                 akun kanal & afiliasi + kunci API (disimpan terpisah, tidak pernah dikirim balik)
+  konten.mjs                bank konten dari folder episode + penyaji berkas aman (hanya folder Unlayer)
   web/
+    index.html, gaya.css    kerangka web ERP (tema gelap bawaan, terang lewat Settings), font Inter di font/
+    erp/                    halaman ERP: app.js (sidebar, rute, cari Ctrl+K), data.js (API + SSE), ui.js,
+                            beranda, kantor, produksi, konten, kanal, analitik, tim, pengaturan,
+                            penampil.js (putar video/baca dokumen), persetujuan.js (kartu Approve)
     denah.js                ruangan, pintu, furnitur, kursi, futon, tempat santai, peta jalan + pencari jalan
     model.js                model 3D furnitur dari bentuk dasar (tanpa berkas aset), digabung jadi 2 jaring
     tokoh.js                karakter 3D tiap karyawan + pose (jalan, mengetik, tidur, berendam, ...)
     tokoh.glb               model karyawan dari Blender (hasil model/karyawan.py)
-  model/
-    karyawan.py             skrip Blender: model 6 karyawan mirip foto profil, ekspor ke web/tokoh.glb
     dunia.js                adegan: lantai, dinding, kolam onsen, cahaya pagi/siang/sore/malam, kamera
     simulasi.js             perilaku: kerja, interkom, rapat, tidur saat kuota habis, santai
-    antarmuka.js            label & gelembung, kartu kuota, deretan staf, panel Staff
-    utama.js, index.html, gaya.css
+    antarmuka.js            label nama & gelembung di atas karakter 3D
+    utama.js                menyambung data ke dunia 3D; render dijeda saat halaman Office tidak dibuka
+  model/
+    karyawan.py             skrip Blender: model 6 karyawan mirip foto profil, ekspor ke web/tokoh.glb
   uji/
     kantor.test.mjs         uji otomatis (npm test): denah, perilaku, server, alat kantor
     kantor-tiruan.mjs       kantor tiruan untuk mencoba tampilan tanpa menyentuh kantor asli
@@ -153,7 +159,24 @@ Aturannya ada di bagian "Kerja mandiri sampai beres" di `karyawan/CLAUDE.md`.
 | Terapkan perubahan dari GitHub (setelah PR di-merge) | Update Kantor | `.\tools\update-kantor.ps1` |
 | Tambah/hapus orang yang boleh memerintah karyawan di Discord (mis. Bu Ghina) | Update Kantor | edit `tools/atasan.json` (nama + Discord user ID), lalu Update Kantor |
 
-## Tampilan Kantor 3D
+## Web Unlayer Studio (ERP) & Kantor 3D
+
+![Web Unlayer Studio](kantor-3d/pratinjau-erp.jpg)
+
+Alamat Kantor 3D sekarang berupa web ERP bertema gelap (tema terang bisa dipilih di Settings) dengan sidebar:
+
+| Halaman | Isi |
+|---|---|
+| **Home** | Yang butuh Pak Ricko (persetujuan: Approve / Request changes / Reject + catatan, buka video/dokumen di tempat; karyawan yang menunggu izin), status tim, angka penting, pipeline, aktivitas, jadwal berikutnya, kuota |
+| **Office** | Kantor 3D (di bawah) + kontrol kamera, label nama, kualitas grafis. Render 3D dijeda saat halaman lain dibuka supaya PC ringan. |
+| **Production** | Tabel episode + panel detail (tahap, persetujuan, tayang, metrik, file), matriks publishing, jadwal rutin (bisa dijeda), aktivitas |
+| **Content** | Bank konten: video hasil render (bisa diputar), ide, aset luar beserta lisensinya |
+| **Channels** | TikTok, Instagram, YouTube, Facebook, TikTok Shop, Shopee: akun, status, kunci API. Kunci disimpan di `%USERPROFILE%\.kantor-ricko\rahasia\` dan tidak pernah ditampilkan ulang (hanya 4 huruf terakhir). Unggah otomatis belum dibuat. |
+| **Analytics** | Tayangan, interaksi, dan komisi per kanal dan per episode |
+| **Team** | Status karyawan, model AI, job desk, Save & restart |
+| **Settings** | Tema, kualitas kantor, kunci Gemini/ElevenLabs, lokasi folder |
+
+Cari episode atau karyawan dengan **Ctrl+K**. Logo kubus berlapis di sidebar adalah tanda sementara sampai file logo final ada.
 
 ![Kantor Ricko 3D](kantor-3d/pratinjau-kantor.jpg)
 
@@ -172,14 +195,14 @@ Kantor virtual 3D buatan sendiri (Three.js), bergaya **kantor Jepang yang hangat
 | Onsen | kolam air panas beruap bertepi batu, kapibara, bambu, momiji, pinus, lentera batu, taman kerikil | - |
 | Mess | enam futon berwarna, satu per karyawan | (saat kuota habis) |
 
-**Kamera.** Seret untuk menggeser, roda mouse untuk zoom, seret tombol kanan atau tombol **Q** / **E** untuk memutar, klik dua kali untuk kembali ke tampilan penuh. Tombol yang sama ada di kanan bawah.
+**Kamera.** Seret untuk menggeser, roda mouse untuk zoom, seret tombol kanan atau tombol **Q** / **E** untuk memutar, klik dua kali untuk kembali ke tampilan penuh. Tombol yang sama ada di kanan atas halaman Office.
 
 **Yang terlihat.**
 
 - **Status kerja** di atas kepala tiap karyawan dalam bahasa manusia (mis. *Reading Google Sheets*), diambil dari status asli sesi Claude Code. Karyawan yang menunggu izin Pak Ricko ditandai merah **Needs approval**.
 - **Interkom:** pengirim berjalan ke rekan yang dituju, lalu muncul gelembung berisi ringkasan satu kalimat (mis. *Ujang → Kokom: Teh Kokom, minta aturan lembur...*). Percakapan lengkap tetap di Discord `#ruang-rapat`.
 - **Rapat:** peserta berkumpul di Screening Room, pemimpin rapat di kepala meja.
-- **Kuota** di kanan atas: limit 5 jam dan mingguan beserta jam reset. Begitu kuota habis, semua karyawan berjalan ke futonnya di **Mess** dan tidur sampai kuota pulih (mereka memakai satu akun, jadi tidur dan bangun bersamaan).
+- **Kuota** di kiri bawah sidebar: limit 5 jam dan mingguan beserta jam reset. Begitu kuota habis, semua karyawan berjalan ke futonnya di **Mess** dan tidur sampai kuota pulih (mereka memakai satu akun, jadi tidur dan bangun bersamaan).
 - **Saat menganggur** karyawan sesekali ke Matcha Bar, berendam di onsen, main di ruang game, olahraga atau meditasi di dojo, lalu kembali ke mejanya.
 - **Cahaya** mengikuti jam PC: pagi, siang, sore keemasan, malam dengan pendar lampu kertas dan lentera. Mencoba waktu lain: tambahkan `&waktu=malam` di alamat (atau `pagi` / `siang` / `sore`).
 
@@ -187,13 +210,13 @@ Kantor virtual 3D buatan sendiri (Three.js), bergaya **kantor Jepang yang hangat
 
 ![Tidur di Mess saat kuota habis](kantor-3d/pratinjau-mess.jpg)
 
-**Panel STAFF.** Klik tombol **Staff**, nama di deretan bawah, atau karakternya. Potret karyawan di kiri (status, ENERGY = sisa kuota 5 jam, FOCUS = sisa ruang konteks), pengaturan di kanan:
+**Halaman Team.** Buka **Team** di sidebar, nama di deretan bawah halaman Office, atau klik karakternya. Potret karyawan di kiri (status, ENERGY = sisa kuota 5 jam, FOCUS = sisa ruang konteks), pengaturan di kanan:
 
 - **AI MODEL**: pilih model tiap karyawan. Daftarnya otomatis: keluarga model (`Opus (latest)` selalu berarti Opus terbaru, dst.) ditambah model yang dikenal Claude Code di PC ini, jadi model baru dari Anthropic muncul sendiri.
 - **JOB DESK**: daftar tugas tetap tambahan (di samping job description di `karyawan/<id>/CLAUDE.md`), dibacakan ke karyawan setiap sesinya dibuka.
 - **Save** menyimpan saja; **Save & restart** juga membuka ulang karyawan itu kalau sedang menganggur. Pengaturan baru berlaku setelah karyawan dibuka ulang.
 
-![Panel Staff](kantor-3d/pratinjau-staff.jpg)
+![Halaman Team](kantor-3d/pratinjau-staff.jpg)
 
 Semua teks antarmuka berbahasa Inggris; isi obrolan karyawan apa adanya. Data tampilan (kuota, rapat, interkom, pilihan Staff) disimpan di `%USERPROFILE%\.kantor-ricko\`, di luar repo.
 
@@ -223,7 +246,7 @@ Rencana bisnis lengkap: `G:\My Drive\Coding\Unlayer\UNLAYER - Master Plan v1.3.m
 
 **Folder.** Satu folder per episode di `G:\My Drive\Coding\Unlayer\Episode NNN - <Judul>\` (dibuat otomatis, berisi template dari `unlayer/template/` + `scene/`, `audio/`, `renders/`). File berat (frame render) di `D:\Unlayer\UNL-NNN\`.
 
-**Task Control (tombol Studio).** Papan produksi di Kantor 3D: *Waiting for you* (persetujuan yang menunggu Pak Ricko: Approve / Request changes / Reject + catatan), *Pipeline* (episode per tahap), *Publishing* (status 4 kanal), *Schedule* (jadwal rutin, bisa dijeda), *Activity* (riwayat). Angka di tombol Studio = jumlah persetujuan yang menunggu. Datanya satu file SQLite: `%USERPROFILE%\.kantor-ricko\unlayer.db`.
+**Task Control (web ERP).** Persetujuan yang menunggu Pak Ricko tampil paling atas di **Home**; episode, publishing, jadwal rutin, dan riwayat di **Production**. Angka merah di sidebar = jumlah hal yang butuh Pak Ricko. Datanya satu file SQLite: `%USERPROFILE%\.kantor-ricko\unlayer.db`.
 
 Karyawan mencatat lewat terminal: `node tools/unlayer.mjs daftar | lihat | baru | tahap | minta-oke | putus | oke | tayang | metrik | catat | jadwal` (rincian di `karyawan/CLAUDE.md`, bagian Task Control).
 

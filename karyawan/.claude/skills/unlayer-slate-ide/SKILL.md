@@ -30,7 +30,7 @@ Skor tinggi tetap butuh sumber untuk klaim inti. Kalau produk tidak cocok, hapus
 ## Cara mendaftarkan
 1. Untuk tiap ide: `node ../../tools/unlayer.mjs baru --judul "<Judul pendek>" --topik "<pertanyaan penonton>" --pic pak-asep`
 2. Lalu `node ../../tools/unlayer.mjs minta-oke UNL-NNN topik --versi v01 --catatan "skor 82; produk: contoh sejenis"`
-3. Kirim ke Pak Ricko di `#produksi`: tabel 5 ide (judul, pertanyaan, skor, produk, beban) + rekomendasimu. Beliau memilih di tombol Studio (Approve/Reject) atau membalas di Discord.
+3. Kirim ke Pak Ricko di `#produksi`: tabel 5 ide (judul, pertanyaan, skor, produk, beban) + rekomendasimu. Beliau memilih di web kantor, halaman Home (Approve/Reject), atau membalas di Discord.
 4. Ide yang ditolak otomatis `batal`; ide yang disetujui otomatis masuk `riset` → Neneng mulai `facts.md`.
 
 ## Ide awal yang sudah dibahas

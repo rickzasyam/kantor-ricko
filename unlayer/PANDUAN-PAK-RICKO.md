@@ -17,10 +17,11 @@ Semua obrolan produksi episode pindah ke channel baru ini.
 
 1. Buka Pull Request "Kantor jadi studio Unlayer" di GitHub, klik **Merge pull request** → **Confirm merge**.
 2. Klik ikon **Update Kantor** di desktop. Script ini menarik perubahan, memasang ulang Kantor 3D, menyiapkan database Task Control, lalu membuka ulang karyawan yang sedang menganggur supaya aturan baru langsung berlaku.
-3. Buka Kantor 3D. Klik tombol **Studio** di bilah atas.
-   - Di *Pipeline* harus ada **UNL-001 Moka Pot**, tahap **qc**, versi **v04**.
-   - Di *Schedule* ada 3 jadwal rutin: Slate ide (Senin 09.05), Cek metrik (setiap hari 19.07), Rekap mingguan (Jumat 16.07).
-4. Tunggu 1–2 menit, lalu lihat Pak Asep. Setelah dibuka ulang, ia menyalakan "penjaga" Task Control sendiri, tanpa membalas apa pun di Discord. Penjaga inilah yang membangunkannya kalau Bapak menekan Approve di layar Studio atau kalau jadwal rutin tiba.
+3. Buka Kantor 3D. Sekarang tampilannya berupa web gelap dengan menu di kiri.
+   - Di **Production** harus ada **UNL-001 Moka Pot**, tahap **QC**, versi **v04**.
+   - Di **Production → Schedule** ada 3 jadwal rutin: Slate ide (Senin 09.05), Cek metrik (setiap hari 19.07), Rekap mingguan (Jumat 16.07).
+   - Di **Office** ada kantor 3D seperti biasa.
+4. Tunggu 1–2 menit, lalu lihat Pak Asep. Setelah dibuka ulang, ia menyalakan "penjaga" Task Control sendiri, tanpa membalas apa pun di Discord. Penjaga inilah yang membangunkannya kalau Bapak menekan Approve atau kalau jadwal rutin tiba.
 
 > Kalau ada karyawan yang sedang sibuk saat Update Kantor, ia dibuka ulang belakangan, yaitu saat Bapak klik Update Kantor lagi setelah ia selesai.
 
@@ -30,12 +31,7 @@ Suara narasi dibuat dengan Gemini TTS sampai nanti pindah ke ElevenLabs. Kunciny
 
 1. Buka **aistudio.google.com**, login dengan akun Google kantor.
 2. Klik **Get API key** → **Create API key** → pilih (atau buat) project → salin kuncinya.
-3. Dengan kunci masih tersalin, jalankan perintah ini di PowerShell. Kunci langsung disimpan ke file tanpa tampil di layar:
-
-```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.kantor-ricko" | Out-Null; (Get-Clipboard) -join '' | Set-Content -NoNewline -Encoding ascii "$env:USERPROFILE\.kantor-ricko\gemini-key.txt"
-```
-
+3. Di web Kantor buka **Settings → Integrations → Gemini TTS**, tempel kuncinya, lalu simpan. Setelah tersimpan, layar hanya menampilkan 4 huruf terakhirnya.
 4. Kabari Ujang di Discord: "kunci Gemini sudah disimpan". Ia akan mencoba satu kalimat suara. Kalau Google meminta billing atau kuotanya habis, Ujang akan bilang.
 
 **Jangan pernah** menempelkan kunci API di Discord, di chat Claude, atau di file Google Drive.
@@ -63,7 +59,7 @@ Setelah semua akun jadi, kirim **username-nya saja** (tanpa kata sandi) ke `#pro
 
 ## 6. Tugas rutin Bapak (setelah semuanya jalan)
 
-Bapak hanya memegang **3 keputusan per episode**, semuanya lewat tombol **Studio** → *Waiting for you*:
+Bapak hanya memegang **3 keputusan per episode**, semuanya di halaman **Home** (paling atas, bagian *Needs you*):
 
 | Keputusan | Kapan | Yang Bapak lihat |
 |---|---|---|
@@ -83,5 +79,5 @@ Bapak juga boleh memutuskan lewat Discord ("oke storyboard UNL-002 v02"). Pak As
 
 Yang perlu Bapak lakukan untuk memulai:
 1. Selesaikan bagian 1–3 (channel, pasang perubahan, kunci Gemini).
-2. Tulis di `#produksi`: "Neneng, QC Moka Pot v04 ya". Setelah lulus, oke final akan muncul di Studio.
+2. Tulis di `#produksi`: "Neneng, QC Moka Pot v04 ya". Setelah lulus, oke final akan muncul di Home.
 3. Senin berikutnya Pak Asep otomatis mengirim slate ide. Pilih satu untuk UNL-002.

@@ -307,12 +307,16 @@ export function buatDunia(kanvas) {
     const lebar = kanvas.clientWidth || 1, tinggi = kanvas.clientHeight || 1
     kam.jarakTuju = Math.max((COLS + 4) / (2 * tan * (lebar / tinggi)), (ROWS + 10) * Math.sin(kam.pitch) / (2 * tan))
   }
+  let terukur = false
   function ukur() {
-    const lebar = kanvas.clientWidth || 1, tinggi = kanvas.clientHeight || 1
+    const lebar = kanvas.clientWidth, tinggi = kanvas.clientHeight
+    if (!lebar || !tinggi) return   // kanvas tersembunyi (halaman ERP lain): diukur lagi saat terlihat
     renderer.setSize(lebar, tinggi, false)
     kamera.aspect = lebar / tinggi
     kamera.updateProjectionMatrix()
     if (kam.otomatis) muat()      // selama belum di-zoom sendiri, seluruh kantor selalu pas di layar
+    if (!terukur && kam.otomatis) kam.jarak = kam.jarakTuju   // ukuran nyata pertama: langsung pas, tanpa animasi zoom
+    terukur = true
   }
   function setel() { kam.tx = COLS / 2; kam.tz = ROWS / 2 + 1; kam.yawTuju = 0; kam.otomatis = true; muat() }
   ukur(); setel(); kam.jarak = kam.jarakTuju
@@ -333,7 +337,7 @@ export function buatDunia(kanvas) {
   kanvas.addEventListener('contextmenu', e => e.preventDefault())
   kanvas.addEventListener('wheel', e => { e.preventDefault(); kam.otomatis = false; kam.jarakTuju = Math.max(9, Math.min(130, kam.jarakTuju * Math.exp(e.deltaY * 0.0012))) }, { passive: false })
   kanvas.addEventListener('dblclick', setel)
-  window.addEventListener('resize', ukur)
+  new ResizeObserver(() => ukur()).observe(kanvas)   // kanvas mengikuti wadahnya (area isi ERP), bukan jendela
 
   const v = new T.Vector3()
   const dunia = {
