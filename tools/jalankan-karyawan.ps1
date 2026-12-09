@@ -70,7 +70,9 @@ if ($LogDebug) { $claudeArgs = @('--debug') + $claudeArgs }
 # Pesan pertama otomatis (kolom perintahAwal di karyawan.json), mis. Pak Asep menyalakan
 # penjaga Task Control. Tanpa pesan ini sesi diam sampai ada perintah dari Discord.
 # Teksnya tanpa tanda kutip ganda: PowerShell 5.1 salah meneruskannya ke program lain.
-if ($k.perintahAwal) { $claudeArgs += @(($k.perintahAwal -replace '"', "'")) }
+# Harus di DEPAN: --channels menerima banyak nilai, jadi teks di belakangnya ikut dianggap
+# channel dan Claude langsung keluar ("--channels entries must be tagged").
+if ($k.perintahAwal) { $claudeArgs = @(($k.perintahAwal -replace '"', "'")) + $claudeArgs }
 
 Write-Host "Menjalankan $($k.nama) ($($k.role))..." -ForegroundColor Cyan
 & claude @claudeArgs

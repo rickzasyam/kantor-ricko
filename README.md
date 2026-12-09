@@ -250,7 +250,7 @@ Rencana bisnis lengkap: `G:\My Drive\Coding\Unlayer\UNLAYER - Master Plan v1.3.m
 
 Karyawan mencatat lewat terminal: `node tools/unlayer.mjs daftar | lihat | baru | tahap | minta-oke | putus | oke | tayang | metrik | catat | jadwal` (rincian di `karyawan/CLAUDE.md`, bagian Task Control).
 
-**Penjaga & jadwal.** Pak Asep menjalankan `node tools/unlayer.mjs tunggu` di latar belakang sejak shift dimulai (pesan pertama otomatis dari `perintahAwal` di `tools/karyawan.json`). Penjaga membangunkannya saat Pak Ricko memutuskan sesuatu di layar Studio atau saat jadwal tiba (Slate ide Senin 09.05, Cek metrik harian 19.07, Rekap Jumat 16.07). Satu slot jadwal hanya dijalankan sekali walau kantor dibuka ulang; penjaga yang lebih baru otomatis menggantikan yang lama.
+**Penjaga & jadwal.** Pak Asep menjalankan `node tools/unlayer.mjs tunggu` di latar belakang sejak shift dimulai (pesan pertama otomatis dari `perintahAwal` di `tools/karyawan.json`). Penjaga membangunkannya saat Pak Ricko memutuskan sesuatu di web kantor (halaman Home) atau saat jadwal tiba (Slate ide Senin 09.05, Cek metrik harian 19.07, Rekap Jumat 16.07). Satu slot jadwal hanya dijalankan sekali walau kantor dibuka ulang; penjaga yang lebih baru otomatis menggantikan yang lama.
 
 **Alat produksi.** `produksi/` — lihat [`produksi/README.md`](produksi/README.md): kit animasi (5 teknik khas Unlayer), render frame lewat Chrome headless, suara Gemini TTS, subtitle, rakit MP4 1080×1920 30 fps.
 
