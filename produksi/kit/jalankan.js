@@ -21,8 +21,10 @@ try {
     const r = await fetch(url).catch(() => null);
     if (r && r.ok) { timing = await r.json(); break; }
   }
-  S.pasangApi(await adegan.bangun(S, { timing }));
+  const api = await adegan.bangun(S, { timing });
+  S.pasangApi(api);
   const frames = Math.round(adegan.durasi * fps);
+  window.periksa = async () => (await import('./periksa.js')).periksa(S, typeof api === 'function' ? { update: api } : api, { frames, fps, timing });
   window.renderAt = (i, n) => S.seek(Math.min(frames - 1, Math.max(0, i)) / fps, n);
   window.info = { frames, fps, durasi: adegan.durasi, judul: adegan.judul || '', gpu: infoGpu(S.renderer) };
   if (q.get('ui') === '1') pasangUi(frames, fps);

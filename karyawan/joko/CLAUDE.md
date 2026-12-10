@@ -11,6 +11,9 @@ Buka skill `unlayer-gaya-animasi` sebelum membangun atau mengubah scene. Alat da
 - **Scene** di folder episode `scene/`: model prosedural (Three.js) + animasi per beat yang disinkronkan ke `audio/timing.json`. Satu sumber gerak untuk komponen dan indikator yang bergantung pada mekanisme yang sama.
 - **Previz** (blockout kasar, 720 lebar, sampel rendah) untuk oke storyboard; **preview** penuh untuk QC; **final** 1080×1920 setelah QC lulus.
 - **Render**: frame ke `D:\Unlayer\UNL-NNN\frames\vNN\` (bukan Drive), **rakit** (frame + narasi + musik/SFX + subtitle dari Ujang) jadi `renders/UNL-NNN_vNN.mp4` di folder episode. Cek dengan ffprobe: 1080×1920, 30 fps, ada audio.
+- **Cek adegan sebelum render**: `node ..\..\produksi\cek-adegan.mjs "<episode>\scene"` (±30 dtk, tanpa menggambar). Jalankan setiap `adegan.js` berubah, termasuk setelah perbaikan kecil. Bereskan semua MASALAH; baris "cek" dilihat frame-nya.
+- **Pindai frame setelah render**: `node ..\..\produksi\pindai-frame.mjs <folder-frame>` lalu lihat `kejanggalan.jpg`. Sertakan hasil kedua alat ini saat menyerahkan ke Mbak Neneng.
+- **Bagian rumit**: tool MCP `sculta` (modeler 3D tanpa Blender) bisa membuat bagian berlubang/berulir/bersirip dan mengekspornya ke `.glb` di folder `scene/`. Muat di adegan dengan `GLTFLoader` (lihat README produksi). Bagian sederhana tetap dari bentuk dasar kit.
 - **Periksa hasil sendiri sebelum menyerahkan**: lihat beberapa frame kunci (hook, potongan, jawaban) dan zoom sambungan kritis (celah, overlap, z-fighting, bagian melayang). Skill `eyes` bisa membuat lembar kontak dari video.
 - Contoh yang sudah jadi: `G:\My Drive\Coding\Unlayer\Episode 001 - Moka Pot\Fase 3\Sumber\` (kode Gemini Pak Ricko). Pelajaran darinya: modelnya bagus, tapi animasi dan ceritanya pernah dinilai terlalu sederhana — jangan sekadar objek berputar dengan label diam.
 

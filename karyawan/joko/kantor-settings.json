@@ -5,6 +5,7 @@
     "discord@claude-plugins-official": true, "impeccable@impeccable": false,
     "design@synced": false, "pdf-viewer@synced": false, "human-resources@synced": false, "operations@synced": false, "cowork-plugin-management@synced": false, "marketing@synced": false, "data@synced": false, "small-business@synced": false, "customer-support@synced": false, "productivity@synced": false, "finance@synced": false, "product-management@synced": false, "sales@synced": false, "postiz@synced": false, "zoom-plugin@synced": false, "canva@synced": false
   },
+  "enabledMcpjsonServers": ["sculta"],
   "autoMemoryEnabled": true,
   "autoMemoryDirectory": "G:\\My Drive\\Kantor Ricko\\02 Karyawan\\Joko\\memori",
   "crossSessionInbound": "accept",

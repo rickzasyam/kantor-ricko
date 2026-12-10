@@ -1,16 +1,24 @@
 #!/usr/bin/env node
 // subtitle.mjs: audio/timing.json -> narasi.srt (untuk unggah/terjemahan) + narasi.ass (dibakar ke video oleh rakit.mjs).
-// Tiap ketukan dipecah jadi potongan beberapa kata (maks 2 baris), waktunya dibagi sebanding jumlah huruf
-// di dalam rentang ketukan yang terukur. Letak: di pita subtitle zona aman (66%-78% tinggi layar).
+// Tiap ketukan dipecah jadi potongan beberapa kata (maks 2 baris), waktunya dibagi sebanding jumlah suku kata
+// di dalam rentang ketukan yang terukur. Di dalam potongan, kata menyala satu per satu mengikuti ucapan (karaoke
+// ASS \\kf), dan kata di kolom `sorot` beats.csv berwarna kuning. Letak: pita subtitle zona aman (66%-78% tinggi).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bacaCsv } from './lib/csv.mjs';
 
 export const GAYA = {
   maksKata: 7, maksKar: 38, maksBaris: 22,   // potongan pendek supaya terbaca sekilas di layar ponsel
   ukuran: 96, font: 'Inter Unlayer', margin: 80,   // ukuran libass = tinggi ascent+descent; Inter 96 ~ huruf 1,4x label 46 px
   marginBawah: Math.round(1920 * 0.235),     // dasar teks di 76,5% tinggi: di atas zona bawah 22% (tombol aplikasi)
+  redup: '&H70FFFFFF', sorot: '&H3CD7FF',      // kata yang belum diucap: putih tembus; kata sorot: kuning (BGR)
 };
+
+// Suku kata = gugus huruf vokal; angka dibaca panjang ("dua puluh"), jadi tiap digit dihitung 2.
+// shortcut: perkiraan dari teks, bukan dari audio; kalau kata terasa meleset, ganti dengan penyelaras kata (Whisper).
+export const sukuKata = (k) => Math.max(1, (k.match(/[aiueoAIUEO]+/g) || []).length + (k.match(/\d/g) || []).length * 2);
+const polos = (k) => k.toLowerCase().replace(/[^\p{L}\p{N}-]/gu, '');
 
 // Teks narasi -> daftar potongan [{ teks, baris: [..] }]. Tag TTS seperti <short pause> dibuang.
 export function potongKalimat(teks, g = GAYA) {
@@ -56,19 +64,37 @@ function bagiBaris(kata, maks) {
 }
 
 // timing.json -> cue [{ mulai, selesai, baris }]: berurutan tanpa celah di dalam satu ketukan.
-export function buatCue(timing, g = GAYA) {
+// Tiap cue membawa daftar kata [{ teks, mulai, selesai, sorot }] untuk karaoke. sorot = { B03: 'katup uap' }.
+export function buatCue(timing, g = GAYA, sorot = {}) {
   const cue = [];
   for (const b of timing.ketukan || []) {
     const potong = potongKalimat(b.teks || '', g);
-    const bobot = potong.map((p) => p.teks.length + 4), total = bobot.reduce((a, x) => a + x, 0);
+    const sukuPotong = potong.map((p) => p.teks.split(' ').map(sukuKata));
+    const total = sukuPotong.flat().reduce((a, x) => a + x, 0) || 1, lajuSuku = (b.selesai - b.mulai) / total;
+    const disorot = new Set(String(sorot[b.id] ?? b.sorot ?? '').split(/\s+/).map(polos).filter(Boolean));
     let t = b.mulai;
     potong.forEach((p, i) => {
-      const akhir = i === potong.length - 1 ? b.selesai : t + ((b.selesai - b.mulai) * bobot[i]) / total;
-      cue.push({ mulai: t, selesai: akhir, baris: p.baris });
-      t = akhir;
+      const kata = p.teks.split(' ').map((k, j) => {
+        const mulai = t; t += sukuPotong[i][j] * lajuSuku;
+        return { teks: k, mulai, selesai: t, sorot: disorot.has(polos(k)) };
+      });
+      if (i === potong.length - 1) { t = b.selesai; kata.at(-1).selesai = t; }
+      cue.push({ mulai: kata[0].mulai, selesai: t, baris: p.baris, kata });
     });
   }
   return cue;
+}
+
+// Teks ASS satu cue: \kf per kata (sentidetik), baris kedua dimulai di kata yang sama dengan c.baris.
+function teksKaraoke(c, g) {
+  if (!c.kata) return c.baris.join('\\N');
+  const awalBaris2 = c.baris.length > 1 ? c.baris[0].split(' ').length : -1;
+  let jalan = Math.round(c.mulai * 100);
+  return c.kata.map((k, i) => {
+    const akhir = Math.round(k.selesai * 100), cs = Math.max(1, akhir - jalan); jalan += cs;
+    const isi = k.sorot ? `{\\1c${g.sorot}&}${k.teks}{\\1c&HFFFFFF&}` : k.teks;
+    return (i === awalBaris2 ? '\\N' : i ? ' ' : '') + `{\\kf${cs}}` + isi;
+  }).join('');
 }
 
 const jam = (d, pemisah, desimal) => {
@@ -92,11 +118,11 @@ YCbCr Matrix: TV.709
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Narasi,${g.font},${g.ukuran},&H00FFFFFF,&H00FFFFFF,&H00141210,&H66000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,${g.margin},${g.margin},${g.marginBawah},1
+Style: Narasi,${g.font},${g.ukuran},&H00FFFFFF,${g.redup},&H00141210,&H66000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,${g.margin},${g.margin},${g.marginBawah},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-${cue.map((c) => `Dialogue: 0,${jam(c.mulai, '.', 2)},${jam(c.selesai, '.', 2)},Narasi,,0,0,0,,${c.baris.join('\\N')}`).join('\n')}
+${cue.map((c) => `Dialogue: 0,${jam(c.mulai, '.', 2)},${jam(c.selesai, '.', 2)},Narasi,,0,0,0,,${teksKaraoke(c, g)}`).join('\n')}
 `;
 }
 
@@ -108,7 +134,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!masukan) { console.log('Pakai: node produksi/subtitle.mjs <folder-audio | timing.json> [--keluar DIR]\n  Menulis narasi.srt dan narasi.ass di folder yang sama dengan timing.json.'); process.exit(1); }
   const file = masukan.endsWith('.json') ? masukan : path.join(masukan, 'timing.json');
   if (!fs.existsSync(file)) { console.error(`GAGAL: ${file} tidak ada. Jalankan suara.mjs dulu.`); process.exit(1); }
-  const cue = buatCue(JSON.parse(fs.readFileSync(file, 'utf8')));
+  // kolom sorot dibaca langsung dari beats.csv, supaya mengubah kata kuning tidak perlu membuat suara ulang
+  const csv = path.join(path.dirname(file), '..', 'scene', 'beats.csv'), sorot = {};
+  if (fs.existsSync(csv)) for (const b of bacaCsv(fs.readFileSync(csv, 'utf8'))) if (b.sorot) sorot[b.id] = b.sorot;
+  const cue = buatCue(JSON.parse(fs.readFileSync(file, 'utf8')), GAYA, sorot);
   const keluar = keluarArg || path.dirname(file);
   fs.mkdirSync(keluar, { recursive: true });
   fs.writeFileSync(path.join(keluar, 'narasi.srt'), '\uFEFF' + keSrt(cue));

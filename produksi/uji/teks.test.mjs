@@ -73,3 +73,20 @@ test('subtitle: cue mengisi rentang ketukan tanpa celah; SRT dan ASS berformat b
   // dasar subtitle di atas zona bawah 22%
   assert.ok(GAYA.marginBawah >= 0.22 * 1920);
 });
+
+test('subtitle: kata menyala per suku kata (karaoke \\kf), kata sorot kuning, durasi kata menutup cue', () => {
+  const timing = { ketukan: [{ id: 'B01', teks: 'Katup uap terbuka di seratus 20 derajat.', mulai: 1, selesai: 4 }] };
+  const cue = buatCue(timing, GAYA, { B01: 'katup UAP' });
+  const kata = cue.flatMap((c) => c.kata);
+  assert.equal(kata.length, 7);
+  assert.equal(kata[0].mulai, 1); assert.ok(Math.abs(kata.at(-1).selesai - 4) < 1e-9);
+  assert.ok(kata.find((k) => k.teks === 'seratus').selesai - kata.find((k) => k.teks === 'seratus').mulai > kata[0].selesai - kata[0].mulai, 'kata bersuku banyak lebih lama');
+  assert.deepEqual(kata.filter((k) => k.sorot).map((k) => k.teks), ['Katup', 'uap']);
+  const ass = keAss(cue);
+  assert.match(ass, /\{\\kf\d+\}\{\\1c&H3CD7FF&\}Katup\{\\1c&HFFFFFF&\}/);
+  // jumlah \kf satu baris Dialogue = lama cue (sentidetik, toleransi pembulatan)
+  for (const [i, baris] of ass.split('\n').filter((l) => l.startsWith('Dialogue')).entries()) {
+    const total = [...baris.matchAll(/\\kf(\d+)/g)].reduce((a, m) => a + Number(m[1]), 0);
+    assert.ok(Math.abs(total - (cue[i].selesai - cue[i].mulai) * 100) <= 2, `cue ${i}: ${total}`);
+  }
+});
