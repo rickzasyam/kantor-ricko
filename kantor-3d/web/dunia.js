@@ -321,9 +321,20 @@ export function buatDunia(kanvas) {
   function setel() { kam.tx = COLS / 2; kam.tz = ROWS / 2 + 1; kam.yawTuju = 0; kam.otomatis = true; muat() }
   ukur(); setel(); kam.jarak = kam.jarakTuju
 
-  let seret = null, digeser = 0
-  kanvas.addEventListener('pointerdown', e => { seret = { x: e.clientX, y: e.clientY, putar: e.button === 2 || e.shiftKey }; digeser = 0; kanvas.setPointerCapture(e.pointerId) })
+  let seret = null, digeser = 0, cubit = 0
+  // Jari yang sedang menyentuh kanvas: dua jari = cubit untuk zoom di HP (kanvas memakai touch-action: none,
+  // jadi browser tidak memperbesar halaman sendiri).
+  const jari = new Map()
+  const renggang = () => { const [a, b] = jari.values(); return Math.hypot(a[0] - b[0], a[1] - b[1]) }
+  kanvas.addEventListener('pointerdown', e => {
+    jari.set(e.pointerId, [e.clientX, e.clientY])
+    if (jari.size === 2) { seret = null; cubit = renggang() }   // jari kedua: berhenti menggeser, mulai cubit
+    else { seret = { x: e.clientX, y: e.clientY, putar: e.button === 2 || e.shiftKey }; digeser = 0 }
+    kanvas.setPointerCapture(e.pointerId)
+  })
   kanvas.addEventListener('pointermove', e => {
+    if (jari.has(e.pointerId)) jari.set(e.pointerId, [e.clientX, e.clientY])
+    if (jari.size === 2) { const r = renggang(); if (cubit && r) dunia.zoom(cubit / r); cubit = r; return }
     if (!seret) return
     const dx = e.clientX - seret.x, dy = e.clientY - seret.y
     seret.x = e.clientX; seret.y = e.clientY; digeser += Math.abs(dx) + Math.abs(dy)
@@ -333,7 +344,8 @@ export function buatDunia(kanvas) {
     kam.tx = Math.max(0, Math.min(COLS, kam.tx + kanan * c + maju * s))
     kam.tz = Math.max(0, Math.min(ROWS, kam.tz - kanan * s + maju * c))
   })
-  kanvas.addEventListener('pointerup', e => { const klik = seret && digeser < 6; seret = null; if (klik && dunia.padaKlik) dunia.padaKlik(e.clientX, e.clientY) })
+  kanvas.addEventListener('pointerup', e => { jari.delete(e.pointerId); const klik = seret && digeser < 6; seret = null; if (klik && dunia.padaKlik) dunia.padaKlik(e.clientX, e.clientY) })
+  kanvas.addEventListener('pointercancel', e => { jari.delete(e.pointerId); seret = null })
   kanvas.addEventListener('contextmenu', e => e.preventDefault())
   kanvas.addEventListener('wheel', e => { e.preventDefault(); kam.otomatis = false; kam.jarakTuju = Math.max(9, Math.min(130, kam.jarakTuju * Math.exp(e.deltaY * 0.0012))) }, { passive: false })
   kanvas.addEventListener('dblclick', setel)

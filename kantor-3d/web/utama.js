@@ -61,7 +61,8 @@ function selaraskan(t, dt) {
 
 let lalu = performance.now(), waktu = 0
 function bingkai(kini) {
-  const dt = Math.min(0.1, (kini - lalu) / 1000)
+  // Stempel waktu rAF pertama bisa lebih awal dari performance.now() saat dimuat: jangan biarkan dt negatif.
+  const dt = Math.max(0, Math.min(0.1, (kini - lalu) / 1000))
   lalu = kini; waktu += dt
   sim.langkah(dt)
   if (tampil && !document.hidden) {
