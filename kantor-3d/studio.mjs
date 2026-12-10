@@ -255,11 +255,14 @@ export function aktifkanJadwal(db, n, ya, oleh) {
 }
 
 /** Pemasangan idempotent: jadwal bawaan + pendaftaran UNL-001 kalau foldernya sudah ada. */
+// Ide dicari tim sendiri dari riset; Pak Asep lalu memilih 5 lewat subagent Opus (aturan di karyawan/pak-asep/CLAUDE.md).
+export const RISET_IDE = 'Riset ide mingguan sesuai skill unlayer-slate-ide (bagian Riset ide): cari 8-10 kandidat dari tren, pertanyaan penonton, video yang sedang naik, produk laris, dan evaluasi minggu lalu; simpan ke folder Riset Ide; lalu interkom Pak Asep supaya ia menyusun slate 5 ide.'
+
 export function siapkan(db) {
   const hasil = []
   if (!db.prepare('SELECT COUNT(*) AS n FROM jadwal').get().n) {
     for (const [karyawan, nama, hari, jam, perintah] of [
-      ['pak-asep', 'Slate ide mingguan', '1', '09:05', 'Susun 5 ide episode How It Works beserta skornya sesuai SOP Unlayer, daftarkan tiap ide dengan baru lalu minta-oke <ID> topik, lalu kabari Pak Ricko di Discord.'],
+      ['neneng', 'Riset ide mingguan', '1', '07:05', RISET_IDE],
       ['neneng', 'Cek metrik', '', '19:07', 'Catat metrik tiap kanal untuk episode yang tayang 1, 3, atau 7 hari lalu.'],
       ['pak-asep', 'Rekap mingguan', '5', '16:07', 'Kirim rekap produksi minggu ini ke #laporan-harian.'],
     ]) db.prepare('INSERT INTO jadwal(karyawan, nama, hari, jam, perintah) VALUES (?,?,?,?,?)').run(karyawan, nama, hari, jam, perintah)
