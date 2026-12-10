@@ -10,6 +10,8 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
 2. **Putaran 1, dengan suara**: cerita, ritme, sinkronisasi kata pemicu ↔ gerak, kejelasan pengucapan.
 3. **Putaran 2, tanpa suara**: apakah gambar + subtitle saja sudah menjelaskan; label terbaca di ukuran HP.
 4. Lembar kontak / frame kunci (skill `eyes`): hook, momen potongan, jawaban; zoom sambungan kritis.
+   - Gambar diam yang bersih tidak menjamin animasinya bersih. Jalankan `node produksi\pindai-frame.mjs <video.mp4>`: setiap frame tercurigai dilihat di `kejanggalan.jpg` dan dicatat (wajar / cacat) di review.
+   - Minta Joko menyertakan hasil `cek-adegan.mjs` versi itu; temuan MASALAH yang tersisa = temuan utama.
 5. Cocokkan setiap klaim di layar/narasi dengan `facts.md`; cocokkan produk/CTA dengan kartu produk.
 6. Bandingkan dengan versi sebelumnya di timestamp yang sama (apakah temuan lama sudah beres, ada yang rusak baru?).
 

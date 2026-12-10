@@ -78,7 +78,7 @@ export function mulaiServer(folderAdegan) {
 }
 
 // Chrome headless lewat pipa CDP: pesan JSON dipisah \0 di fd 3 (tulis) dan fd 4 (baca).
-async function bukaChrome(pakaiGpu) {
+export async function bukaChrome(pakaiGpu) {
   const exe = process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
   if (!fs.existsSync(exe)) throw new Error(`Chrome tidak ditemukan di ${exe}. Set env CHROME_BIN ke chrome.exe.`);
   // profil sementara di D: (C: hampir penuh), dihapus saat selesai

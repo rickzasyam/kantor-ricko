@@ -25,13 +25,14 @@ Cuplikan pembuktian 15–20 detik: 0–3 pertanyaan, 3–7 membuka bagian dalam,
 ## beats.csv
 Header wajib (UTF-8, koma, kutip bila isinya ada koma):
 ```
-id,teks,arahan,kamera,teknik,label,sfx,klaim
-B01,"Kenapa panci presto bisa masak jauh lebih cepat?","penasaran, sedikit cepat","push-in pelan ke panci utuh",realistis,,desis pelan,
-B02,"Rahasianya ada pada uap yang terkunci di dalam.","tenang","X-ray tutup panci",x-ray,"uap terkunci",,F01
+id,teks,arahan,kamera,teknik,label,sfx,klaim,sorot
+B01,"Kenapa panci presto bisa masak jauh lebih cepat?","penasaran, sedikit cepat","push-in pelan ke panci utuh",realistis,,desis pelan,,presto
+B02,"Rahasianya ada pada uap yang terkunci di dalam.","tenang","X-ray tutup panci",x-ray,"uap terkunci",,F01,uap terkunci
 ```
 - `teks` = bentuk ucap (dibacakan TTS). `arahan` = cara membaca untuk TTS (nada, tempo, penekanan).
 - `kamera`, `teknik`, `label`, `sfx` diisi bersama Ayu (teknik: realistis / x-ray / exploded / cutaway / simulasi).
 - `klaim` = ID klaim dari `facts.md` (kosong kalau kalimat tidak memuat klaim).
+- `sorot` = 1–3 kata kunci beat itu (dipisah spasi, persis seperti di `teks`), tampil **kuning** di subtitle. Biasanya istilah atau angka yang sedang dijelaskan. Boleh kosong.
 - Timing (mulai/selesai) **tidak** ditulis manual; dihitung dari audio final oleh Ujang (`audio/timing.json`).
 
 ## script.md
@@ -40,6 +41,7 @@ Judul, pertanyaan, durasi perkiraan, naskah utuh (bentuk caption), daftar klaim 
 ## Cek sebelum menyerahkan
 - [ ] Hook ≤ 2–3 detik dan berupa pertanyaan/kejanggalan.
 - [ ] Setiap klaim punya ID di `facts.md`.
-- [ ] Dibaca keras-keras dalam durasi target (±2,7 kata/detik).
+- [ ] Dibaca keras-keras dalam durasi target (±2,7 kata/detik). Bahasa Indonesia rata-rata ±2,2 suku kata per kata, jadi hitung juga suku katanya: sasaran ±6 suku kata/detik. Narasi yang lambat (±4,5) terasa menyeret di video pendek.
+- [ ] Hindari singkatan tanpa huruf hidup ("CR-V", "PVC") di tengah kalimat penting, atau tulis bentuk ucapnya: waktu kata di subtitle diperkirakan dari jumlah suku kata.
 - [ ] Setiap beat bisa digambar (Ayu bisa menyebut teknik untuk tiap beat).
 - [ ] Bentuk ucap bebas simbol dan singkatan yang sulit dibaca TTS.

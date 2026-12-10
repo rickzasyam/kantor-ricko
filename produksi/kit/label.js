@@ -27,6 +27,7 @@ export function label(ctx, S, o) {
   if (tampak <= 0) return;
   const a = proyeksi(S.camera, o.jangkar, W, H, o.di);
   if (!a.depan) return;
+  S.catatLabel?.(o.teks);   // untuk cek-adegan.mjs
   const aksen = o.aksen || S.aksen || '#ff9a3c';
   ctx.save();
   ctx.font = `800 ${Math.round(46 * u)}px ${FONT}`;
@@ -68,6 +69,7 @@ export function judul(ctx, S, o) {
   const { W, H } = S, u = W / 1080, t = o.t;
   const tampak = selubung(t, o.masuk, o.keluar, 0.01, 0.35);
   if (tampak <= 0) return;
+  S.catatLabel?.(o.baris.join(' '));
   const ukuran = (o.ukuran || 96) * u, tinggiBaris = ukuran * 1.08, y0 = (o.y ?? 0.17) * H;
   ctx.save();
   ctx.font = `800 ${Math.round(ukuran)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -91,6 +93,7 @@ export function meter(ctx, S, o) {
   const { W, H } = S, u = W / 1080, t = o.t;
   const tampak = selubung(t, o.masuk, o.keluar, 0.45, 0.3);
   if (tampak <= 0) return;
+  S.catatLabel?.('meter: ' + o.baris.map((b) => b.nama).join(', '));
   const aksen = o.aksen || S.aksen, lebar = (o.lebar || 400) * u, tb = 118 * u, pad = 26 * u;
   const tinggi = pad * 2 + o.baris.length * tb - 18 * u;
   const x = jepit(o.x * W, ZONA.sisi * W, W * (1 - ZONA.sisi) - lebar), y = jepit(o.y * H, ZONA.atas * H, ZONA.subtitleAtas * H - tinggi);

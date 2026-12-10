@@ -44,6 +44,17 @@ Satu shot biasanya memakai satu teknik utama. Urutan cerita yang khas: realistis
 6. **Setiap fenomena fisik yang disebut narasi harus terlihat** (uap, tekanan, panas, aliran).
 7. **Klaim di layar = klaim di `facts.md`**. Angka atau fitur model tertentu hanya kalau sudah terverifikasi; selain itu tampilkan sebagai ilustrasi.
 
+## Pelajaran produksi dari kanal sejenis
+Dari tiga video "3D engineering explainer" yang dibuat kanal lain dengan cara yang sama (benda dirakit dari kode, gerak dari waktu kata):
+- **Satu kalimat narasi = satu perubahan di layar.** Benda muncul **saat disebut**, bukan sebelumnya. Istilah teknis mendapat label tepat saat diucapkan.
+- **Sebab-akibat digambar sebagai gerak**: air mengalir, permukaan naik, dinding runtuh, panah mendorong. Jangan cukup dengan label.
+- **Gerak mekanis berulang** (piston, pompa, roda gigi): satu kurva sudut untuk seluruh video (kecepatan boleh berubah per kalimat), semua bagian dihitung dari sudut itu. Mesin tidak boleh terlihat berputar mundur.
+- **Benda berputar di 30 fps** terlihat diam atau mundur kalau putaran per frame mendekati jarak antar-jari/lubang. Batasi putaran per detik, atau kurangi jari-jari dan lubang.
+- **Mengganti bagian**: bagian baru tumbuh dulu, baru bagian lama hilang. Urutan sebaliknya menyisakan lubang kosong beberapa frame.
+- **Api dan kilatan**: pakai gradasi dan transparansi; warna rata terbaca sebagai benda padat. Di frame puncaknya, kilatan harus lebih kecil dari ruang yang menampungnya.
+- **Angka di layar hanya dari tabel cek fakta.** Kalau tidak ada angka yang terverifikasi, pakai penunjuk tanpa angka (mis. jarum suhu bertanda C dan H).
+- **Bagian yang rumit** (lubang, ulir, sirip, profil bertingkat) boleh dimodelkan Joko dengan sculta (MCP), diekspor ke GLB, lalu dimuat ke adegan (lihat README produksi). Bentuk dasar tetap lebih ringan untuk bagian sederhana.
+
 ## Larangan
 - Transisi acak/dekoratif (wipe, spin, glitch, zoom blur tanpa alasan).
 - Kamera goyang, berputar terus, atau bergerak tanpa motivasi.
@@ -61,3 +72,5 @@ Satu shot biasanya memakai satu teknik utama. Urutan cerita yang khas: realistis
 - [ ] Label pendek, berjangkar, terbaca di layar HP, di dalam safe area.
 - [ ] Gerak sinkron dengan kata pemicu; ada jeda untuk membaca.
 - [ ] Tidak ada pelanggaran daftar larangan.
+- [ ] `node produksi\cek-adegan.mjs <episode>\scene` tanpa MASALAH (dijalankan setiap adegan.js berubah, sebelum render).
+- [ ] Setelah render: `node produksi\pindai-frame.mjs <folder-frame>` dan setiap frame tercurigai sudah dilihat.

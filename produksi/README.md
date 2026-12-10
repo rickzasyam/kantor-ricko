@@ -16,7 +16,9 @@ dengan FFmpeg.
 | `kit\` | modul adegan (ES module, dimuat di Chrome): panggung, bahan, bentuk, 5 teknik, kamera, label |
 | `render.mjs` | adegan → frame JPG (`00000.jpg` ...); bisa dilanjutkan kalau terhenti |
 | `suara.mjs` | `beats.csv` → narasi Gemini TTS + `audio\timing.json` (waktu terukur) |
-| `subtitle.mjs` | `timing.json` → `narasi.srt` + `narasi.ass` |
+| `subtitle.mjs` | `timing.json` → `narasi.srt` + `narasi.ass` (kata menyala satu per satu, kata `sorot` kuning) |
+| `cek-adegan.mjs` | periksa adegan **sebelum** render (±30 dtk): kedipan, loncatan, label yang tidak hilang, narasi terpotong |
+| `pindai-frame.mjs` | pindai **semua** frame setelah render (folder JPG atau MP4): frame yang berbeda sendiri + gambar bukti |
 | `rakit.mjs` | frame + narasi + musik/SFX + subtitle → `UNL-NNN_vNN.mp4` |
 | `templat\` | titik awal episode baru (`scene\adegan.js`, `scene\beats.csv`) |
 | `contoh\` | klip uji panci presto (memakai kelima teknik) |
@@ -47,7 +49,8 @@ Tanpa kunci, `suara.mjs` berhenti dengan pesan cara membuatnya, tetapi video tet
 ## Episode baru
 1. Salin `produksi\templat\` menjadi `G:\My Drive\Coding\Unlayer\Episode 002 - Kulkas\`.
 2. Isi `scene\beats.csv`, satu baris per ketukan narasi.
-   - Header: `id,teks,arahan,kamera,teknik,label,sfx,klaim`.
+   - Header: `id,teks,arahan,kamera,teknik,label,sfx,klaim,sorot`.
+   - `sorot` (boleh kosong): 1-3 kata dari `teks`, dipisah spasi, yang tampil kuning di subtitle. Diubah kapan saja; cukup jalankan `subtitle.mjs` lagi, suara tidak perlu dibuat ulang.
    - `teks` dibacakan apa adanya. `arahan` = gaya bicara untuk TTS. Kolom lain untuk sutradara dan QC.
 3. Tulis `scene\adegan.js`, dimulai dari templat. Waktu gerak diambil dari ketukan: `k('B03').mulai`.
    - Jangan pakai angka detik mati, supaya gerak tetap pas setelah suara dibuat ulang.
@@ -65,6 +68,7 @@ node produksi\render.mjs "$EP\scene" --pratinjau
 
 # 3. Render pratinjau 720 lalu rakit untuk dicek
 node produksi\render.mjs "$EP\scene" --lebar 720 --sampel 8 --keluar D:\Unlayer\UNL-002\frames-720
+node produksi\cek-adegan.mjs "$EP\scene"                 # sebelum render; ulangi setiap adegan.js berubah
 node produksi\subtitle.mjs "$EP\audio"
 node produksi\rakit.mjs "$EP" --frames D:\Unlayer\UNL-002\frames-720 --kode UNL-002
 
@@ -88,6 +92,34 @@ Pilihan `rakit.mjs`:
 - `--versi N` memaksa nomor versi.
 
 Di akhir, `rakit.mjs` memeriksa hasilnya dengan ffprobe dan menulis OK/X per syarat.
+
+Setelah render (pratinjau maupun final), pindai semua frame:
+```powershell
+node produksi\pindai-frame.mjs D:\Unlayer\UNL-002\frames-1080      # atau langsung file MP4-nya
+```
+Setiap frame tercurigai dilihat di `kejanggalan.jpg` (sebelum | frame | sesudah). Wajar: gerak kamera sangat cepat,
+partikel kecil. Cacat: benda hitam atau hilang sesaat, benda tertinggal satu frame.
+
+## Subtitle
+Potongan pendek (maks 2 baris) di pita zona aman. Di dalam potongan, kata menyala satu per satu mengikuti ucapan
+(karaoke): kata yang belum diucap putih tembus, yang sudah diucap putih penuh, kata `sorot` kuning. Waktu kata
+diperkirakan dari jumlah suku kata di dalam rentang ketukan yang terukur. Jadi tulis angka dan singkatan dalam
+bentuk ucapnya ("seratus dua puluh", bukan "120") supaya perkiraannya pas.
+
+## Bagian rumit dari sculta (tanpa Blender)
+Joko punya tool MCP `sculta` (modeler 3D ringan, versi dikunci `sculta-3d@0.4.6` di `karyawan\joko\.mcp.json`).
+Untuk bagian yang sulit dirakit dari bentuk dasar (lubang, ulir, sirip, potongan boolean), buat di sculta, ekspor ke
+`scene\nama.glb`, lalu muat di `bangun`:
+```js
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const bagian = (await new GLTFLoader().loadAsync('/adegan/nama.glb')).scene;
+bagian.traverse((o) => { if (o.isMesh) o.material = bajaSikat(); });   // pakai bahan kit supaya serasi
+benda.add(bagian);
+```
+Bahan dari sculta diganti bahan kit supaya pencahayaan seragam. File `.glb` ikut tersimpan di folder `scene\`.
+- Akhiri kode sculta dengan `| smooth(angle=35) | unwrap()` sebelum ekspor. Tanpa `unwrap` (UV), bahan bertekstur
+  (`bajaSikat`, `aluminium`) tampil putih menyala. Bahan polos (`bajaPoles`, `kuningan`, `plastik*`, `karet`) aman tanpa UV.
+- Satuan sculta meter; skala bagian ke ukuran benda lain di adegan (`bagian.scale.setScalar(...)`).
 
 ## Pratinjau vs final
 | | Pratinjau | Final |
@@ -161,7 +193,7 @@ node produksi\contoh\rakit-contoh.mjs          # -> D:\Unlayer\contoh\UNL-000_vN
 ```
 
 ## Uji
-`node --test produksi/uji/` menguji:
+`node --test produksi/uji/` menguji (selain di bawah ini: hitungan `cek-adegan`, `pindai-frame`, dan subtitle karaoke):
 - easing, garis waktu, dan ketukan;
 - CSV dan WAV;
 - susunan `timing.json`;
