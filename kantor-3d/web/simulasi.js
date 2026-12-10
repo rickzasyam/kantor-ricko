@@ -104,6 +104,8 @@ export class Simulasi {
   }
 
   langkah(dt) {
+    // Waktu mundur/NaN membuat orang yang sudah di tujuan dibagi 0/0 dan posisinya NaN selamanya (kantor kosong).
+    if (!(dt > 0)) return
     this.t += dt
     for (const o of this.orang.values()) this.gerak(o, dt)
   }

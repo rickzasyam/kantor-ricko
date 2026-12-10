@@ -41,6 +41,15 @@ test('simulasi: interkom membuat pengirim mendatangi penerima lalu kembali beker
   assert.equal(ujang.pose, 'ketik', 'kembali ke mejanya')
 })
 
+test('simulasi: langkah waktu negatif di bingkai pertama tidak merusak posisi (kantor kosong)', () => {
+  const sim = new Simulasi(peta, ['pak-asep', 'kokom', 'ujang'])
+  sim.setel(keadaan(), false)
+  sim.langkah(-0.004)
+  sim.langkah(NaN)
+  maju(sim, 1)
+  for (const o of sim.orang.values()) assert.ok(Number.isFinite(o.x) && Number.isFinite(o.z), `posisi ${o.id} rusak`)
+})
+
 test('simulasi: kuota habis = tidur di futon sendiri, kerja membangunkan', () => {
   const sim = new Simulasi(peta, ['pak-asep', 'kokom', 'ujang'])
   sim.setel(keadaan(), true)
