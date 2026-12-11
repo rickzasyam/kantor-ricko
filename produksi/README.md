@@ -19,6 +19,7 @@ dengan FFmpeg.
 | `subtitle.mjs` | `timing.json` → `narasi.srt` + `narasi.ass` (kata menyala satu per satu, kata `sorot` kuning) |
 | `cek-adegan.mjs` | periksa adegan **sebelum** render (±30 dtk): kedipan, loncatan, label yang tidak hilang, narasi terpotong |
 | `pindai-frame.mjs` | pindai **semua** frame setelah render (folder JPG atau MP4): frame yang berbeda sendiri + gambar bukti |
+| `papan-cerita.mjs` | video previz/preview → satu gambar berderet ala komik (panel bernomor) untuk kartu keputusan Pak Ricko (`ringkas-<gerbang>-vNN.png`) |
 | `rakit.mjs` | frame + narasi + musik/SFX + subtitle → `UNL-NNN_vNN.mp4` |
 | `templat\` | titik awal episode baru (`scene\adegan.js`, `scene\beats.csv`) |
 | `contoh\` | klip uji panci presto (memakai kelima teknik) |

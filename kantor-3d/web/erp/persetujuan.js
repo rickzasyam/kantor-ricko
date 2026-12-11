@@ -1,9 +1,9 @@
 // Kartu persetujuan yang menunggu Pak Ricko (dipakai Home dan detail episode di Production):
 // episode, gerbang, versi, berkas lampiran (dibuka di penampil), dokumen untuk dibaca, catatan,
 // lalu Approve / Request changes / Reject (Reject hanya untuk gerbang topik, dengan konfirmasi).
-import { h, ikon, pil, lalu, kabar, tombol, namaBerkas } from './ui.js'
-import { api, segarkanStudio, namaOrang } from './data.js'
-import { bukaBerkas, ikonBerkas } from './penampil.js'
+import { h, ikon, pil, lalu, kabar, tombol, namaBerkas, memuat } from './ui.js'
+import { api, segarkanStudio, namaOrang, urlBerkas } from './data.js'
+import { bukaBerkas, ikonBerkas, markdown } from './penampil.js'
 
 export const GERBANG = { topik: 'Topic', storyboard: 'Storyboard', final: 'Final cut' }
 export const KEPUTUSAN = { setuju: ['Approved', 'hijau'], revisi: ['Changes requested', 'amber'], tolak: ['Rejected', 'merah'], menunggu: ['Waiting on you', 'aksen'] }
@@ -24,9 +24,14 @@ export function kartuPersetujuan(p, dokumen = []) {
     h('span', 'setuju-waktu', lalu(p.diminta))))
   kartu.append(h('div', 'setuju-meta', `Requested by ${namaOrang(p.diminta_oleh)}`, p.catatan && h('q', '', p.catatan)))
 
+  const ringkas = dokumen.find(d => d.nama === `ringkas-${p.gerbang}-${p.versi}.md`)
+  if (ringkas) kartu.append(kartuRingkas(ringkas))
+
   const bacaan = (BACAAN[p.gerbang] ?? []).map(n => dokumen.find(d => d.nama === n)).filter(Boolean)
   if (p.file || bacaan.length) {
     const berkas = h('div', 'setuju-berkas')
+    // dengan kartu keputusan, dokumen lengkap hanya rujukan tim: tampil kecil di belakang label
+    if (ringkas) berkas.append(h('span', 'setuju-label', 'Team documents'))
     if (p.file) berkas.append(tombol('Open ' + namaBerkas(p.file), { ikon: ikonBerkas(p.file), kelas: 'kecil', onclick: () => bukaBerkas(p.file, `${p.episode} ${GERBANG[p.gerbang]} ${p.versi}`), tip: p.file }))
     for (const d of bacaan) berkas.append(tombol(d.nama, { ikon: 'file', kelas: 'kecil hantu', onclick: () => bukaBerkas(d.path, `${p.episode} · ${d.nama}`), tip: 'Read ' + d.nama }))
     kartu.append(berkas)
@@ -61,6 +66,24 @@ export function kartuPersetujuan(p, dokumen = []) {
       .finally(() => { sibuk.delete(p.id); segarkanStudio() })
   }
   return kartu
+}
+
+// Kartu keputusan (ringkas-<gerbang>-vNN.md) dibaca langsung di kartu, plus papan cerita
+// ringkas-<gerbang>-vNN.png kalau ada. Teks disimpan per path+waktu ubah supaya siaran SSE
+// yang menggambar ulang kartu tidak mengambil ulang berkas.
+const simpanRingkas = new Map()
+function kartuRingkas(d) {
+  const kunci = d.path + '|' + d.diubah
+  if (!simpanRingkas.has(kunci)) simpanRingkas.set(kunci, fetch(urlBerkas(d.path)).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))))
+  const wadah = h('div', 'setuju-ringkas', memuat(3))
+  simpanRingkas.get(kunci).then(teks => {
+    wadah.textContent = ''
+    const papan = h('img', { class: 'setuju-papan', src: urlBerkas(d.path.replace(/\.md$/i, '.png')), alt: 'Storyboard strip, numbered like the list below', loading: 'lazy' })
+    papan.onerror = () => papan.remove()
+    papan.onclick = () => bukaBerkas(d.path.replace(/\.md$/i, '.png'), 'Storyboard strip')
+    wadah.append(papan, markdown(teks))
+  }, () => { simpanRingkas.delete(kunci); wadah.replaceWith(h('div', 'setuju-meta', 'Decision card could not be loaded. Open it from Team documents.')) })
+  return wadah
 }
 
 /** Satu baris riwayat keputusan. */

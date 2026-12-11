@@ -170,6 +170,19 @@ export function catat(db, id, pesan, oleh) {
 
 // ---------- persetujuan ----------
 
+// Kartu keputusan: ringkasan satu layar untuk Pak Ricko, tampil langsung di kartu Approve web ERP.
+// Dokumen lengkap (storyboard, naskah, review) tetap untuk tim; Pak Ricko cukup membaca kartu ini.
+export const namaRingkas = (gerbang, versi) => `ringkas-${gerbang}-${versiSah(versi)}.md`
+
+/** Untuk CLI karyawan: tolak minta-oke yang belum menyertakan kartu keputusan di folder episode. */
+export function cekRingkas(db, id, gerbang, versi) {
+  const e = ambilEpisode(db, id)
+  pilih(gerbang, GERBANG, 'Gerbang')
+  const f = path.join(e.folder || dirDrive(), namaRingkas(gerbang, versi))
+  if (!fs.existsSync(f)) throw new Error(`Kartu keputusan untuk Pak Ricko belum ada: ${f}\nTulis dulu sesuai format "Kartu keputusan" di karyawan/CLAUDE.md, lalu ulangi minta-oke.`)
+  return f
+}
+
 export function mintaOke(db, id, gerbang, { versi, file = '', catatan = '', oleh } = {}) {
   const e = ambilEpisode(db, id)
   pilih(gerbang, GERBANG, 'Gerbang'); versi = versiSah(versi)

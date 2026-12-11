@@ -94,6 +94,22 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 | 9 | `evaluasi` | Metrik 24 jam & 7 hari, komisi, satu pelajaran untuk episode berikutnya | Neneng, Kokom | `metrics.csv` |
 
 - **Tiga oke Pak Ricko mengikat versi.** Oke untuk `storyboard v02` tidak berlaku untuk `v03`. Kalau video, caption, atau produk berubah setelah oke final, minta oke lagi.
+- **Kartu keputusan wajib di setiap minta oke** (topik, storyboard, final). Dokumen lengkap (`brief.md`, `storyboard.md`, `script.md`, `review.md`) itu untuk tim; Pak Ricko tidak perlu membacanya. Yang ia baca hanya kartu ini, yang tampil langsung di kartu Approve web ERP. Tanpa kartu, `minta-oke` ditolak. Yang meminta oke menulisnya di folder episode sebagai `ringkas-<gerbang>-vNN.md` (contoh `ringkas-storyboard-v04.md`), maksimal sekitar 15 baris, bahasa awam tanpa istilah teknis (bukan "cutaway", "push-in", "beat", "F02"):
+  ```
+  **Ceritanya (44 detik):** satu-dua kalimat, dari pembuka sampai penutup.
+
+  1. **0–3 dtk, hook:** apa yang terlihat di layar
+  2. **3–6 dtk, ...:** ...
+  (4–8 babak, satu baris per babak)
+
+  **Yang berubah dari vNN:** satu baris (hapus untuk versi pertama)
+
+  **Yang perlu Bapak putuskan:** 1–3 pertanyaan yang bisa dijawab ya/tidak
+
+  **Sudah dicek tim:** fakta, keamanan, dll. dalam satu baris
+  ```
+  Beri baris kosong di antara bagian, supaya tidak menyatu jadi satu paragraf.
+  Untuk storyboard dan final, sertakan **papan cerita** (gambar berderet ala komik, nomor panel = nomor babak): `node <repo>\produksi\papan-cerita.mjs <previz atau preview .mp4> --detik <detik tengah tiap babak, dipisah koma> --keluar "<folder episode>\ringkas-<gerbang>-vNN.png"`. Untuk topik, babaknya cukup rencana alur video tanpa gambar.
 - **Serah terima langsung ke orang berikutnya** lewat interkom, lalu kabari Pak Asep satu baris. Format pesan serah terima: `UNL-002 · v02 · preview siap review · renders/preview-v02.mp4 · Neneng · cek klaim F02 di 00:08`.
 - Lapor ke Pak Asep saat **selesai** atau **terhambat** — jangan tunggu ditanya.
 - Kalau Pak Ricko langsung memanggilmu tanpa lewat Pak Asep: kerjakan, lalu kabari Pak Asep singkat supaya Task Control tetap benar.

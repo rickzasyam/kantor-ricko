@@ -168,7 +168,7 @@ Alamat Kantor 3D sekarang berupa web ERP bertema gelap (tema terang bisa dipilih
 
 | Halaman | Isi |
 |---|---|
-| **Home** | Yang butuh Pak Ricko (persetujuan: Approve / Request changes / Reject + catatan, buka video/dokumen di tempat; karyawan yang menunggu izin), status tim, angka penting, pipeline, aktivitas, jadwal berikutnya, kuota |
+| **Home** | Yang butuh Pak Ricko (persetujuan: kartu keputusan ringkas + papan cerita langsung di kartu, Approve / Request changes / Reject + catatan, buka video/dokumen di tempat; karyawan yang menunggu izin), status tim, angka penting, pipeline, aktivitas, jadwal berikutnya, kuota |
 | **Office** | Kantor 3D (di bawah) + kontrol kamera, label nama, kualitas grafis. Render 3D dijeda saat halaman lain dibuka supaya PC ringan. |
 | **Production** | Tabel episode + panel detail (tahap, persetujuan, tayang, metrik, file), matriks publishing, jadwal rutin (bisa dijeda), aktivitas |
 | **Content** | Bank konten: video hasil render (bisa diputar), ide, aset luar beserta lisensinya |

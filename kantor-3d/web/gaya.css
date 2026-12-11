@@ -297,7 +297,11 @@ a.kpi-sel:hover { background: var(--muka-2); }
 .setuju-waktu { margin-left: auto; color: var(--teks-3); font-size: 12px; white-space: nowrap; }
 .setuju-meta { color: var(--teks-2); font-size: 12.5px; }
 .setuju-meta q, .riwayat-catatan { display: block; margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--garis-2); color: var(--teks-2); font-style: normal; quotes: none; }
-.setuju-berkas { display: flex; flex-wrap: wrap; gap: 6px; }
+.setuju-berkas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.setuju-label { color: var(--teks-3); font-size: 12px; }
+.setuju-ringkas { padding: 12px 14px; border-radius: 8px; background: var(--muka-2); }
+.setuju-ringkas .md { max-width: none; }
+.setuju-papan { display: block; max-width: 100%; max-height: 300px; margin-bottom: 12px; border-radius: 6px; cursor: zoom-in; }
 .setuju-bawah { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .setuju-bawah .masuk { flex: 1 1 220px; width: auto; }
 .setuju-aksi { display: flex; flex-wrap: wrap; gap: 6px; }
