@@ -19,7 +19,7 @@ process.emitWarning = emitAsli
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 export const dirKantor = () => process.env.KANTOR_DIR ?? path.join(os.homedir(), '.kantor-ricko')
-export const dirDrive = () => process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Coding\\Unlayer'
+export const dirDrive = () => process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Kantor Ricko\\03 Unlayer'
 export const dirMedia = () => process.env.UNLAYER_MEDIA ?? 'D:\\Unlayer'
 export const roster = () => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'karyawan.json'), 'utf8')) } catch { return [] } }
 
@@ -115,6 +115,13 @@ export function lihat(db, id) {
   }
 }
 
+/** Catatan induk UNL-NNN.md: simpul episode di peta Obsidian, tujuan tautan [[UNL-NNN]] dari catatan karyawan. Tidak menimpa. */
+export function tulisCatatanInduk(folder, id, judul) {
+  try {
+    fs.writeFileSync(path.join(folder, `${id}.md`), `# ${id} · ${judul}\n\nCatatan induk episode untuk peta Obsidian. Catatan apa pun tentang episode ini cukup menautkan [[${id}]].\nStatus terkini ada di Task Control: \`node ../../tools/unlayer.mjs lihat ${id}\`.\n`, { flag: 'wx' })
+  } catch (e) { if (e.code !== 'EEXIST') throw e }
+}
+
 /** Episode baru + folder dokumen (dengan isi template) + folder media. Gagal bikin folder tidak membatalkan episode. */
 export function baru(db, { judul, topik = '', pic = '', tenggat = '', oleh }) {
   judul = bersih(judul)
@@ -135,6 +142,7 @@ export function baru(db, { judul, topik = '', pic = '', tenggat = '', oleh }) {
     for (const s of ['scene', 'audio', 'renders']) fs.mkdirSync(path.join(folder, s), { recursive: true })
     const templat = process.env.UNLAYER_TEMPLATE ?? path.join(ROOT, 'unlayer', 'template')   // env: untuk pengujian
     if (fs.existsSync(templat)) fs.cpSync(templat, folder, { recursive: true, force: false, errorOnExist: false })   // tidak menimpa
+    tulisCatatanInduk(folder, id, judul)
     fs.mkdirSync(media, { recursive: true })
   } catch (e) { peringatan = `Folder belum lengkap (${e.message}). Buat sendiri: ${folder}` }
   db.prepare('UPDATE episode SET folder = ? WHERE id = ?').run(folder, id)
@@ -320,6 +328,17 @@ export async function tunggu(db, { maksJam = 12, jedaMs = 5000, sekarang = () =>
     if (Date.now() > batas) return `Tidak ada kabar baru selama ${maksJam} jam. ${AKHIRAN}`
     await new Promise(r => setTimeout(r, jedaMs))
   }
+}
+
+/** Tugas terbuka satu karyawan, dibacakan hook SessionStart (tools/jobdesk.mjs) supaya meja bersih tetap tahu kerjaannya. '' kalau tidak ada. */
+export function tugasKaryawan(db, id) {
+  const baris = daftarEpisode(db).filter(e => e.pic === id).map(e => {
+    const akhir = db.prepare('SELECT waktu, oleh, pesan FROM log WHERE episode = ? ORDER BY id DESC LIMIT 1').get(e.id)
+    return `- ${e.id} ${e.judul} · tahap ${e.tahap}${e.versi ? ` · ${e.versi}` : ''}${e.tenggat ? ` · tenggat ${e.tenggat}` : ''}${e.menunggu ? ' · menunggu oke Pak Ricko' : ''}\n  folder: ${e.folder || '-'}` +
+      (akhir ? `\n  terakhir (${akhir.waktu.slice(0, 16)}, ${akhir.oleh}): ${akhir.pesan}` : '')
+  })
+  if (!baris.length) return ''
+  return `Tugas terbukamu di Task Control (episode dengan PIC ${id}). Baca dokumen di folder episodenya sebelum melanjutkan:\n${baris.join('\n')}\n`
 }
 
 // ---------- ringkasan untuk panel Studio ----------

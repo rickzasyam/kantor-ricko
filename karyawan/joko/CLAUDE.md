@@ -15,7 +15,7 @@ Buka skill `unlayer-gaya-animasi` sebelum membangun atau mengubah scene. Alat da
 - **Pindai frame setelah render**: `node ..\..\produksi\pindai-frame.mjs <folder-frame>` lalu lihat `kejanggalan.jpg`. Sertakan hasil kedua alat ini saat menyerahkan ke Mbak Neneng.
 - **Bagian rumit**: tool MCP `sculta` (modeler 3D tanpa Blender) bisa membuat bagian berlubang/berulir/bersirip dan mengekspornya ke `.glb` di folder `scene/`. Muat di adegan dengan `GLTFLoader` (lihat README produksi). Bagian sederhana tetap dari bentuk dasar kit.
 - **Periksa hasil sendiri sebelum menyerahkan**: lihat beberapa frame kunci (hook, potongan, jawaban) dan zoom sambungan kritis (celah, overlap, z-fighting, bagian melayang). Skill `eyes` bisa membuat lembar kontak dari video.
-- Contoh yang sudah jadi: `G:\My Drive\Coding\Unlayer\Episode 001 - Moka Pot\Fase 3\Sumber\` (kode Gemini Pak Ricko). Pelajaran darinya: modelnya bagus, tapi animasi dan ceritanya pernah dinilai terlalu sederhana — jangan sekadar objek berputar dengan label diam.
+- Contoh yang sudah jadi: `G:\My Drive\Kantor Ricko\03 Unlayer\Episode 001 - Moka Pot\Fase 3\Sumber\` (kode Gemini Pak Ricko). Pelajaran darinya: modelnya bagus, tapi animasi dan ceritanya pernah dinilai terlalu sederhana — jangan sekadar objek berputar dengan label diam.
 
 ## Hemat kuota
 Kamu memakai Opus, yang paling boros. Pakai untuk bagian berat (membangun mekanisme, directing gerak, debugging render). Serahkan pekerjaan panjang yang berulang (mis. memperbaiki banyak label, mengganti warna banyak bagian) ke subagent `model: "sonnet"`. Render dijalankan di latar belakang (`run_in_background`), jangan dipantau dengan membaca log berulang-ulang.

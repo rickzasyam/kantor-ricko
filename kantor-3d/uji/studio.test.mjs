@@ -25,7 +25,11 @@ test('episode baru: id berurutan, folder + subfolder + template (tanpa menimpa),
   for (const s of ['scene', 'audio', 'renders']) assert.ok(fs.statSync(path.join(a.folder, s)).isDirectory(), s)
   assert.equal(fs.readFileSync(path.join(a.folder, 'sub', 'a.txt'), 'utf8'), 'a')
   assert.ok(fs.statSync(path.join(MEDIA, 'UNL-001')).isDirectory())
-  const b = S.baru(db, { judul: 'Kopi: Aeropress?', oleh: 'ricko' })
+  assert.match(fs.readFileSync(path.join(a.folder, 'UNL-001.md'), 'utf8'), /# UNL-001 · Moka Pot[\s\S]*\[\[UNL-001\]\]/)
+  fs.writeFileSync(path.join(a.folder, 'UNL-001.md'), 'diubah')
+  S.tulisCatatanInduk(a.folder, 'UNL-001', 'Moka Pot')   // catatan induk tidak ditimpa
+  assert.equal(fs.readFileSync(path.join(a.folder, 'UNL-001.md'), 'utf8'), 'diubah')
+  const b =S.baru(db, { judul: 'Kopi: Aeropress?', oleh: 'ricko' })
   assert.equal(b.id, 'UNL-002')
   assert.equal(path.basename(b.folder), 'Episode 002 - Kopi Aeropress')
   // template tidak menimpa file yang sudah ada
@@ -37,6 +41,21 @@ test('episode baru: id berurutan, folder + subfolder + template (tanpa menimpa),
   galat(() => S.baru(db, { judul: 'x', pic: 'siapa' }), /PIC/)
   galat(() => S.baru(db, { judul: 'x', tenggat: '10/07/2026' }), /Tenggat/)
   assert.equal(S.idEpisode('2'), 'UNL-002')
+  db.close()
+})
+
+test('tugas terbuka karyawan untuk meja bersih: hanya episode aktif miliknya, dengan catatan terakhir', () => {
+  const db = baruDb()
+  const a = S.baru(db, { judul: 'Termos', pic: 'neneng', tenggat: '2026-12-20', oleh: 'pak-asep' })
+  S.catat(db, a.id, 'facts.md v01 selesai', 'neneng')
+  const b = S.baru(db, { judul: 'Batal', pic: 'neneng', oleh: 'pak-asep' })
+  S.setTahap(db, b.id, 'batal', { oleh: 'pak-asep' })
+  S.baru(db, { judul: 'Punya Kokom', pic: 'kokom', oleh: 'pak-asep' })
+  const teks = S.tugasKaryawan(db, 'neneng')
+  assert.match(teks, /UNL-001 Termos · tahap ide · tenggat 2026-12-20/)
+  assert.match(teks, /facts\.md v01 selesai/)
+  assert.doesNotMatch(teks, /Batal|Kokom/)
+  assert.equal(S.tugasKaryawan(db, 'joko'), '')
   db.close()
 })
 

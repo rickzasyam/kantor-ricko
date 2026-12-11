@@ -66,7 +66,7 @@ if (perintah === 'siapkan') {
   const e2 = S.baru(db, { judul: 'Aeropress', topik: 'Kenapa aeropress menekan', pic: 'ayu', tenggat: '2026-07-17', oleh: 'pak-asep' }).id
   S.mintaOke(db, e2, 'topik', { versi: 'v01', oleh: 'pak-asep' }); S.putus(db, e2, 'topik', 'v01', 'setuju', { catatan: 'Lanjut, hook-nya bagus.', oleh: 'ricko' })
   S.setTahap(db, e2, 'storyboard', { versi: 'v02', oleh: 'ayu' })
-  S.mintaOke(db, e2, 'storyboard', { versi: 'v02', file: String.raw`G:\My Drive\Coding\Unlayer\Episode 002 - Aeropress\storyboard_v02.pdf`, oleh: 'ayu' })
+  S.mintaOke(db, e2, 'storyboard', { versi: 'v02', file: String.raw`G:\My Drive\Kantor Ricko\03 Unlayer\Episode 002 - Aeropress\storyboard_v02.pdf`, oleh: 'ayu' })
   const e3 = S.baru(db, { judul: 'Jembatan Gantung', topik: 'Kenapa jembatan tidak jatuh', oleh: 'pak-asep' }).id
   S.mintaOke(db, e3, 'topik', { versi: 'v01', catatan: 'Skor ide 8/10.', oleh: 'pak-asep' })
   const e4 = S.baru(db, { judul: 'Pressure Cooker', pic: 'neneng', oleh: 'pak-asep' }).id

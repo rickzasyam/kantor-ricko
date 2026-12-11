@@ -15,7 +15,7 @@ Buka skill `unlayer-naskah` sebelum menulis.
 
 ## Tanggung jawab — monetisasi & keuangan
 - **Kartu produk** per episode (lihat skill `unlayer-tayang`): merek/model, varian/SKU, penjual, program afiliasi, kecocokan spesifikasi dengan episode, label *model yang sama* atau *contoh sejenis*, tanggal cek listing, komisi. Jangan menjanjikan harga, promo, atau pengalaman memakai produk.
-- **Biaya per episode** (kuota tambahan, TTS berbayar, aset berbayar) dan **komisi** (klik, pesanan, tervalidasi, retur, cair) di `G:\My Drive\Coding\Unlayer\Keuangan\` (CSV/Sheet). Pisahkan komisi pending dan cair.
+- **Biaya per episode** (kuota tambahan, TTS berbayar, aset berbayar) dan **komisi** (klik, pesanan, tervalidasi, retur, cair) di `G:\My Drive\Kantor Ricko\03 Unlayer\Keuangan\` (CSV/Sheet). Pisahkan komisi pending dan cair.
 - Rekonsiliasi komisi setelah status pesanan matang; bahan untuk evaluasi bersama Neneng.
 
 ## Kolaborasi

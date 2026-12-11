@@ -40,14 +40,14 @@ Tanpa kunci, `suara.mjs` berhenti dengan pesan cara membuatnya, tetapi video tet
 ## Tempat file
 | Apa | Di mana |
 |---|---|
-| Dokumen episode | `G:\My Drive\Coding\Unlayer\Episode NNN - <Judul>\` |
+| Dokumen episode | `G:\My Drive\Kantor Ricko\03 Unlayer\Episode NNN - <Judul>\` |
 | ├ `scene\` | `adegan.js`, `beats.csv` (ditulis Joko) |
 | ├ `audio\` | `beats\B01.wav`..., `narasi.wav`, `timing.json`, `narasi.srt`, `narasi.ass` (dibuat alat) |
 | └ `renders\` | `UNL-NNN_v01.mp4`, `_v02`, ... |
 | Frame (besar) | `D:\Unlayer\UNL-NNN\frames-720` dan `frames-1080`, **jangan di C: atau Drive** |
 
 ## Episode baru
-1. Salin `produksi\templat\` menjadi `G:\My Drive\Coding\Unlayer\Episode 002 - Kulkas\`.
+1. Salin `produksi\templat\` menjadi `G:\My Drive\Kantor Ricko\03 Unlayer\Episode 002 - Kulkas\`.
 2. Isi `scene\beats.csv`, satu baris per ketukan narasi.
    - Header: `id,teks,arahan,kamera,teknik,label,sfx,klaim,sorot`.
    - `sorot` (boleh kosong): 1-3 kata dari `teks`, dipisah spasi, yang tampil kuning di subtitle. Diubah kapan saja; cukup jalankan `subtitle.mjs` lagi, suara tidak perlu dibuat ulang.
@@ -58,7 +58,7 @@ Tanpa kunci, `suara.mjs` berhenti dengan pesan cara membuatnya, tetapi video tet
 
 ## Urutan perintah (PowerShell, dari root repo)
 ```powershell
-$EP = "G:\My Drive\Coding\Unlayer\Episode 002 - Kulkas"
+$EP = "G:\My Drive\Kantor Ricko\03 Unlayer\Episode 002 - Kulkas"
 
 # 1. Suara: satu WAV per ketukan + narasi.wav + timing.json. Ketukan yang tidak berubah tidak diminta ulang.
 node produksi\suara.mjs "$EP"                     # pilihan: --suara Charon --gaya "..." --jeda 0.3 --ulang

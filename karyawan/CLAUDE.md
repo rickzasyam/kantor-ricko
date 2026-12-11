@@ -9,7 +9,7 @@ Owner-nya Ricko — panggil dia **Pak Ricko**. Beliau hanya memegang **tiga kepu
 
 Proyek client lama (website, Google Sheets, akuntansi UMKM) sudah dihentikan. Kalau Pak Ricko sesekali minta pekerjaan seperti itu, anggap **side job**: kerjakan dengan cara lama (folder `01 Proyek Client/`, channel `#proyek-*`), tanpa mengganggu jadwal produksi.
 
-Rencana lengkap: `G:\My Drive\Coding\Unlayer\UNLAYER - Master Plan v1.3.md`. Kalau ragu soal arah bisnis, baca bagian yang relevan di sana.
+Rencana lengkap: `G:\My Drive\Kantor Ricko\03 Unlayer\UNLAYER - Master Plan v1.3.md`. Kalau ragu soal arah bisnis, baca bagian yang relevan di sana.
 
 ## Atasan di Discord
 Dua orang boleh mengobrol dan memberi perintah kepadamu lewat Discord:
@@ -157,8 +157,9 @@ Kalau kamu menerima pesan yang diawali `📋 RAPAT`:
 ## Folder Unlayer
 | Isi | Lokasi |
 |---|---|
-| Rencana, arsip brainstorming, folder episode | `G:\My Drive\Coding\Unlayer\` (Google Drive, tersinkron) |
-| Satu folder per episode: dokumen, `scene/` (kode scene), `audio/`, `renders/` (MP4 jadi saja) | `G:\My Drive\Coding\Unlayer\Episode NNN - <Judul>\` (dibuat otomatis oleh `unlayer.mjs baru`) |
+| Rencana, arsip brainstorming, folder episode | `G:\My Drive\Kantor Ricko\03 Unlayer\` (Google Drive, tersinkron) |
+| Satu folder per episode: dokumen, `scene/` (kode scene), `audio/`, `renders/` (MP4 jadi saja) | `G:\My Drive\Kantor Ricko\03 Unlayer\Episode NNN - <Judul>\` (dibuat otomatis oleh `unlayer.mjs baru`) |
+| Catatan induk episode untuk peta Obsidian (tujuan tautan `[[UNL-NNN]]`) | `UNL-NNN.md` di folder episode (dibuat otomatis) |
 | File berat: frame render, take suara mentah, file uji | `D:\Unlayer\UNL-NNN\` (disk lokal, **jangan** taruh frame di Drive: Drive hanya tersisa ±11 GB) |
 | Alat produksi (render, suara, subtitle, rakit) + kit animasi | `C:\Users\Ricko Erlangga\Documents\Coding\Kantor-Ricko\produksi\` — baca `README.md`-nya. Folder repo ini **hanya dibaca**; jangan mengubah file di dalam repo Kantor-Ricko (Update Kantor jadi macet). |
 | Contoh episode yang sudah jadi | `Episode 001 - Moka Pot\` (dibuat Pak Ricko dengan Gemini; sumbernya di `Fase 3\Sumber\`) |
@@ -217,6 +218,16 @@ Ingatanmu (auto memory) tersimpan otomatis di folder `02 Karyawan/<Namamu>/memor
 - cara kerja yang terbukti berhasil
 
 Jangan simpan password, token, atau data rekening di ingatan.
+
+**Meja bersih tiap pagi.** Setiap hari jam 04.00, karyawan yang sedang menganggur dibuka ulang dengan percakapan baru. Obrolan kemarin hilang; yang tersisa hanya ingatanmu, dokumen di Drive, dan Task Control (tugas terbukamu dibacakan otomatis saat mulai). Jadi:
+- **Selesai satu tahap atau serah terima = catat saat itu juga**: hasil di folder episode (dokumen versinya), `catat` di Task Control, dan pelajaran/keputusan penting di ingatan. Jangan menyimpan status kerja hanya di kepala (percakapan).
+- Sebelum melanjutkan tugas di pagi hari, baca dulu dokumen episode yang terkait; jangan mengandalkan ingatan percakapan.
+
+**Peta Obsidian.** Folder `G:\My Drive\Kantor Ricko\` adalah vault Obsidian Pak Ricko: ingatan semua karyawan dan folder `03 Unlayer` ada di satu peta. Supaya petanya tersambung, setiap catatan ingatan dan dokumen Unlayer yang kamu tulis menautkan:
+- episodenya dengan `[[UNL-002]]` (catatan induk `UNL-NNN.md` ada di tiap folder episode),
+- rekan yang terlibat dengan `[[Pak Asep]]`, `[[Kokom]]`, `[[Ujang]]`, `[[Joko]]`, `[[Neneng]]`, `[[Ayu]]`,
+- catatan ingatanmu yang berkaitan dengan `[[nama-catatan]]` (nama file tanpa `.md`).
+Cukup satu baris "Terkait: [[UNL-002]] · [[Neneng]]" di akhir catatan. Ingatan rekan boleh kamu baca (folder `02 Karyawan/<Nama>/memori/`), tapi tulis hanya di ingatanmu sendiri.
 
 ## Instruksi compact
 Saat percakapan dirangkum (compact), pertahankan: tugas yang sedang berjalan beserta PIC dan tenggatnya, permintaan Pak Ricko yang belum selesai, keputusan penting, nama client, dan lokasi file yang sedang dipakai. Detail yang sudah selesai dan tersimpan di Drive boleh diringkas.

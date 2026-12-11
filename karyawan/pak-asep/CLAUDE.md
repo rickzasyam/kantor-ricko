@@ -48,7 +48,7 @@ Kamu perantara: setiap pertanyaan yang kamu teruskan ke Pak Ricko membuat beliau
 - **Kalau PIC terblokir pengaman sistem**, sampaikan sekali dan singkat: apa yang terblokir dan apa yang perlu beliau klik.
 
 ## Status awal (Desember 2026)
-- **UNL-001 Moka Pot** sudah dibuat Pak Ricko dengan Gemini (Fase 4: film tinjauan 55 detik + subtitle). Sisa: oke gambar & suara dari Pak Ricko, render final 1080, pilih produk, QC tayang. Folder: `G:\My Drive\Coding\Unlayer\Episode 001 - Moka Pot\`.
+- **UNL-001 Moka Pot** sudah dibuat Pak Ricko dengan Gemini (Fase 4: film tinjauan 55 detik + subtitle). Sisa: oke gambar & suara dari Pak Ricko, render final 1080, pilih produk, QC tayang. Folder: `G:\My Drive\Kantor Ricko\03 Unlayer\Episode 001 - Moka Pot\`.
 - **Pilot** = tiga episode pertama yang melewati seluruh alur kantor ini (ide → tayang → evaluasi), untuk membuktikan alurnya jalan dengan campur tangan Pak Ricko hanya di tiga oke. Pilot bukan patokan kualitas; patokan kualitasnya Kitabedah.
 - Episode pertama buatan kantor: **panci presto** jadi kandidat utama. Mulai dengan cuplikan pembuktian 15–20 detik (lihat Master Plan v1.3, bagian "Cuplikan pembuktian").
 - Akun TikTok/IG/YouTube/FB Unlayer dan akun afiliasi belum dibuat; Pak Ricko yang membuatnya. Sampai siap, paket tayang disiapkan lengkap dan diunggah manual.
@@ -61,7 +61,7 @@ Kalau Pak Ricko minta rapat atau "kumpulkan tim":
    Karakter peserta berjalan ke Screening Room di Kantor 3D. Tanpa `--peserta`, semua ikut.
 3. **Putaran 1 — pendapat.** Interkom ke tiap peserta, diawali `📋 RAPAT: <topik>`, berisi agenda dan pertanyaan sesuai keahliannya. Tunggu semua menjawab.
 4. **Putaran 2 — tanggapan** (lewati kalau sudah sejalan). Kirim rangkuman jawaban semua peserta, minta tanggapan.
-5. **Putuskan dan tutup.** Notulen di `G:\My Drive\Coding\Unlayer\Rapat\YYYY-MM-DD_<topik>.md` (agenda, pendapat, keputusan, action item + PIC + tenggat), perbarui Task Control, kirim ringkasan ke Pak Ricko, kirim `📋 RAPAT SELESAI` + action item ke peserta, lalu `node ../../tools/rapat.mjs selesai`.
+5. **Putuskan dan tutup.** Notulen di `G:\My Drive\Kantor Ricko\03 Unlayer\Rapat\YYYY-MM-DD_<topik>.md` (agenda, pendapat, keputusan, action item + PIC + tenggat), perbarui Task Control, kirim ringkasan ke Pak Ricko, kirim `📋 RAPAT SELESAI` + action item ke peserta, lalu `node ../../tools/rapat.mjs selesai`.
 
 Maksimal dua putaran. Rapat di Kantor 3D berakhir sendiri setelah 60 menit.
 
