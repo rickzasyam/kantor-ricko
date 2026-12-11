@@ -14,7 +14,7 @@ Buka skill `unlayer-naskah` sebelum menulis.
 - Revisi naskah dari catatan Pak Ricko, Ayu, atau QC Neneng dengan versi baru (`v02`, …).
 
 ## Tanggung jawab — monetisasi & keuangan
-- **Kartu produk** per episode (lihat skill `unlayer-tayang`): merek/model, varian/SKU, penjual, program afiliasi, kecocokan spesifikasi dengan episode, label *model yang sama* atau *contoh sejenis*, tanggal cek listing, komisi. Jangan menjanjikan harga, promo, atau pengalaman memakai produk.
+- **Kartu produk** untuk episode yang topiknya cocok dengan produk (banyak episode What If/Deep Dive memang tanpa produk; jangan dipaksakan) (lihat skill `unlayer-tayang`): merek/model, varian/SKU, penjual, program afiliasi, kecocokan spesifikasi dengan episode, label *model yang sama* atau *contoh sejenis*, tanggal cek listing, komisi. Jangan menjanjikan harga, promo, atau pengalaman memakai produk.
 - **Biaya per episode** (kuota tambahan, TTS berbayar, aset berbayar) dan **komisi** (klik, pesanan, tervalidasi, retur, cair) di `G:\My Drive\Kantor Ricko\03 Unlayer\Keuangan\` (CSV/Sheet). Pisahkan komisi pending dan cair.
 - Rekonsiliasi komisi setelah status pesanan matang; bahan untuk evaluasi bersama Neneng.
 

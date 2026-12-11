@@ -1,6 +1,6 @@
 ---
 name: unlayer-gaya-animasi
-description: Animation Style Skill Unlayer — bahasa visual seri How It Works (5 teknik khas, aturan kamera dan gerak, larangan). Pakai sebelum menyusun storyboard, model sheet, membangun atau mengubah scene 3D, dan saat menilai visual sebuah preview.
+description: Animation Style Skill Unlayer — bahasa visual semua format Unlayer (What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) (5 teknik khas, aturan kamera dan gerak, larangan). Pakai sebelum menyusun storyboard, model sheet, membangun atau mengubah scene 3D, dan saat menilai visual sebuah preview.
 ---
 
 # Gaya animasi Unlayer

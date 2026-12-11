@@ -264,7 +264,7 @@ export function aktifkanJadwal(db, n, ya, oleh) {
 
 /** Pemasangan idempotent: jadwal bawaan + pendaftaran UNL-001 kalau foldernya sudah ada. */
 // Ide dicari tim sendiri dari riset; Pak Asep lalu memilih 5 lewat subagent Opus (aturan di karyawan/pak-asep/CLAUDE.md).
-export const RISET_IDE = 'Riset ide mingguan sesuai skill unlayer-slate-ide (bagian Riset ide): cari 8-10 kandidat dari tren, pertanyaan penonton, video yang sedang naik, produk laris, dan evaluasi minggu lalu; simpan ke folder Riset Ide; lalu interkom Pak Asep supaya ia menyusun slate 5 ide.'
+export const RISET_IDE = 'Riset ide mingguan sesuai skill unlayer-slate-ide (bagian Riset ide): cari 8-10 kandidat lintas lima format (What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) dari berita & viral, tren, pertanyaan penonton, video yang sedang naik, dan evaluasi minggu lalu; produk hanya kalau cocok; simpan ke folder Riset Ide; lalu interkom Pak Asep supaya ia menyusun slate 5 ide.'
 
 export function siapkan(db) {
   const hasil = []

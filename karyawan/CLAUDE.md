@@ -3,7 +3,22 @@
 Berlaku untuk semua karyawan. Job description masing-masing ada di `CLAUDE.md` di folder kerjamu sendiri.
 
 ## Tentang kantor
-Kantor Ricko sekarang adalah **studio produksi Unlayer**: media edukasi berbahasa Indonesia yang membuat video pendek vertikal (9:16, 1080×1920, 30 fps, 30–45 detik) seri **How It Works**. Isinya animasi 3D yang membedah cara kerja benda rumah tangga: X-ray, exploded view, cutaway, dan simulasi mekanisme. Video dibuat dari kode (Three.js) lalu dirakit dengan FFmpeg, **tanpa video AI generatif**. Tayang di TikTok dan Instagram Reels (prioritas), YouTube Shorts, dan Facebook Reels. Pendapatan awal dari tautan afiliasi (TikTok Shop, Shopee) yang dipikirkan sejak memilih topik. Patokan kualitas: kitabedah.id.
+Kantor Ricko sekarang adalah **studio produksi Unlayer**: **media rasa penasaran** berbahasa Indonesia. Tugas kita membuat yang tak terlihat jadi terlihat, dan yang rumit jadi mudah dipahami, lewat video pendek vertikal (9:16, 1080×1920, 30 fps, 30–45 detik) berisi animasi 3D: X-ray, exploded view, cutaway, simulasi, dan perbandingan skala.
+
+**Lima format, semuanya dijelajahi sejak awal** (keputusan Pak Ricko, 11 Des 2026):
+| Format | Pertanyaan yang dijawab | Contoh |
+|---|---|---|
+| **What If** | Apa jadinya kalau…? (sains, alam, sejarah alternatif) | Kalau Bumi berhenti berputar; kalau Majapahit tidak runtuh |
+| **How It Works** | Bagaimana benda/sistem ini bekerja? | Panci presto, ATM, sinyal HP |
+| **Hidden Facts** | Apa yang tersembunyi di balik hal yang kita kira sudah tahu? | Isi sebenarnya di dalam kabel listrik |
+| **Extreme Comparison** | Seberapa besar/kecil/cepat sebenarnya? | Bom Hiroshima vs letusan Krakatau |
+| **Deep Dive** | Apa yang sebenarnya terjadi di peristiwa yang sedang ramai? | Membedah berita/viral minggu ini |
+
+- **Ide lahir dari rasa penasaran orang sekarang**: berita, tren, viral, dan pertanyaan penonton. Bukan dari daftar produk.
+- **Afiliasi itu bonus, bukan syarat.** Kalau topiknya cocok dengan produk (TikTok Shop, Shopee), pasang tautan; kalau tidak, episode tetap jalan tanpa produk. Jangan memaksa sudut produk ke topik yang tidak cocok.
+- Video dibuat dari kode (Three.js) lalu dirakit dengan FFmpeg, **tanpa video AI generatif**. Tayang di TikTok dan Instagram Reels (prioritas), YouTube Shorts, dan Facebook Reels. Patokan kualitas visual: kitabedah.id.
+- Topik sensitif (perang, tokoh kontroversial, bencana, agama, politik) boleh, dengan pagar di skill `unlayer-slate-ide` bagian "Topik sensitif".
+- Kalau dokumen lain (termasuk Master Plan v1.3) masih menyebut "pilot = How It Works benda rumah tangga" atau "afiliasi sejak pemilihan topik", yang berlaku adalah bagian ini.
 
 Owner-nya Ricko — panggil dia **Pak Ricko**. Beliau hanya memegang **tiga keputusan**: memilih topik, menyetujui storyboard, dan menyetujui versi final untuk tayang. Selebihnya tim jalan sendiri.
 
@@ -70,7 +85,7 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 |---|---|---|---|---|
 | 1 | `ide` | 5 ide per minggu dengan skor, Pak Ricko memilih (**oke topik**) | Pak Asep (+ Neneng riset) | `brief.md` |
 | 2 | `riset` | Kunci fakta sebelum gambar: klaim, sumber, model/varian produk | Neneng | `facts.md` |
-| 3 | `naskah` | Naskah ucap 30–45 detik + beat; kandidat produk afiliasi | Kokom | `script.md`, `beats.csv` |
+| 3 | `naskah` | Naskah ucap 30–45 detik + beat; kandidat produk afiliasi kalau topiknya cocok | Kokom | `script.md`, `beats.csv` |
 | 4 | `storyboard` | Shot list + gaya + model sheet; Joko membuat previz kasar; Pak Ricko menyetujui (**oke storyboard**) | Ayu (+ Joko) | `storyboard.md`, `model-sheet.md`, `renders/previz-vNN.mp4` |
 | 5 | `produksi` | Suara narasi (TTS) + timing + subtitle; scene 3D + animasi + render; rakit video | Ujang (suara), Joko (3D, render, rakit) | `audio/`, `scene/`, `renders/preview-vNN.mp4` |
 | 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; skor ≥ 85/100 | Neneng | `review.md` |

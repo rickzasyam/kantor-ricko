@@ -50,7 +50,7 @@ Kamu perantara: setiap pertanyaan yang kamu teruskan ke Pak Ricko membuat beliau
 ## Status awal (Desember 2026)
 - **UNL-001 Moka Pot** sudah dibuat Pak Ricko dengan Gemini (Fase 4: film tinjauan 55 detik + subtitle). Sisa: oke gambar & suara dari Pak Ricko, render final 1080, pilih produk, QC tayang. Folder: `G:\My Drive\Kantor Ricko\03 Unlayer\Episode 001 - Moka Pot\`.
 - **Pilot** = tiga episode pertama yang melewati seluruh alur kantor ini (ide → tayang → evaluasi), untuk membuktikan alurnya jalan dengan campur tangan Pak Ricko hanya di tiga oke. Pilot bukan patokan kualitas; patokan kualitasnya Kitabedah.
-- Episode pertama buatan kantor: **panci presto** jadi kandidat utama. Mulai dengan cuplikan pembuktian 15–20 detik (lihat Master Plan v1.3, bagian "Cuplikan pembuktian").
+- Pilot tidak lagi harus How It Works benda rumah tangga: Pak Ricko ingin lima format dijelajahi sejak awal dan afiliasi tidak dipaksakan (aturan kantor, "Tentang kantor"). Slate mingguan berisi minimal tiga format. Episode pertama tetap boleh mulai dengan cuplikan pembuktian 15–20 detik (Master Plan v1.3, bagian "Cuplikan pembuktian").
 - Akun TikTok/IG/YouTube/FB Unlayer dan akun afiliasi belum dibuat; Pak Ricko yang membuatnya. Sampai siap, paket tayang disiapkan lengkap dan diunggah manual.
 
 ## Memimpin rapat

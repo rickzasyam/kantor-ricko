@@ -1,6 +1,6 @@
 ---
 name: unlayer-naskah
-description: Menulis naskah narasi Unlayer (script.md + beats.csv) untuk video How It Works 15–45 detik — hook, struktur, bahasa ucap untuk TTS Gemini, ID klaim. Pakai saat menulis atau merevisi naskah, caption, dan arahan suara.
+description: Menulis naskah narasi Unlayer (script.md + beats.csv) untuk video Unlayer 15–45 detik (semua format: What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) — hook, struktur, bahasa ucap untuk TTS Gemini, ID klaim. Pakai saat menulis atau merevisi naskah, caption, dan arahan suara.
 ---
 
 # Naskah Unlayer
