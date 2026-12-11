@@ -167,7 +167,9 @@ function Get-ProsesKaryawan([string]$Id) {
 # tertutup sendiri: jalankan-karyawan.ps1 lalu keluar dengan kode 0, dan Windows
 # Terminal menutup tab yang keluar normal.
 function Stop-SesiTerminal([int]$SessionPid) {
-  taskkill /PID $SessionPid /T /F 2>&1 | Out-Null
+  # Lewat cmd: pesan galat taskkill (mis. proses anak yang sudah keluar duluan) tidak menjadi
+  # galat PowerShell, yang di script ber-ErrorActionPreference Stop menghentikan pembukaan ulang.
+  cmd /c "taskkill /PID $SessionPid /T /F >nul 2>&1"
 }
 
 # Daftar karyawan dari tools\karyawan.json. "| ForEach-Object { $_ }" memecah array JSON;
