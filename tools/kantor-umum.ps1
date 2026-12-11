@@ -69,7 +69,12 @@ function Test-TerdaftarInterkom([int]$SessionPid) {
 function Test-SesiMenganggur([int]$SessionPid) {
   $f = Join-Path $env:USERPROFILE ".claude\sessions\$SessionPid.json"
   if (-not (Test-Path $f)) { return $false }
-  try { return ((Get-Content $f -Raw | ConvertFrom-Json).status -eq 'idle') } catch { return $false }
+  try { $s = Get-Content $f -Raw | ConvertFrom-Json } catch { return $false }
+  if ($s.status -eq 'idle') { return $true }
+  # Pak Asep selalu menunggu dengan penjaga di latar (status 'shell'), jadi tidak pernah 'idle'.
+  # Aman dibuka ulang: perintahAwal menyalakan penjaganya lagi. Karyawan lain bisa sedang render.
+  if ($s.status -eq 'shell') { return [bool](@(Get-Karyawan @($s.name))[0].perintahAwal) }
+  return $false
 }
 
 # Claude Code menandai server MCP yang gagal sebagai "perlu login" di file cache global,
