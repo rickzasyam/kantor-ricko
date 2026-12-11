@@ -361,7 +361,7 @@ export function ringkasan(db) {
   const putusan = db.prepare("SELECT p.*, e.judul FROM persetujuan p JOIN episode e ON e.id = p.episode WHERE p.status IN ('setuju','revisi','tolak') ORDER BY p.diputus DESC, p.id DESC LIMIT 20").all()
   return {
     tahap: TAHAP,
-    karyawan: roster().map(k => ({ id: k.id, nama: k.nama })),
+    karyawan: roster().map(k => ({ id: k.id, nama: k.nama, jabatan: k.jabatan ?? '' })),
     episode: db.prepare('SELECT * FROM episode ORDER BY id').all(),
     persetujuan: [...menunggu, ...putusan],
     tayang: db.prepare('SELECT * FROM tayang ORDER BY episode, kanal').all(),
