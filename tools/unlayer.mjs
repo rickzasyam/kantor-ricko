@@ -1,6 +1,7 @@
 // CLI Task Control Unlayer untuk karyawan (dan Pak Ricko). Karyawan memanggilnya dari
 // karyawan/<id> sebagai: node ../../tools/unlayer.mjs <perintah>
 // Semua aturan ada di kantor-3d/studio.mjs; file ini hanya membaca argumen dan mencetak.
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -15,6 +16,8 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan "<t>"]
   oke <ID> <gerbang>                       cetak versi yang disetujui, atau BELUM (exit 1)
   tayang <ID> <kanal> --status <s> [--url <u>] [--waktu <iso>] [--catatan "<t>"]   kanal: ${S.KANAL.join(' | ')}
+  unggah <ID> instagram|facebook|meta [--video <mp4>] [--caption-file <txt>] [--coba ya]
+                                           unggah otomatis lewat API; wajib oke final, caption dari publish.md
   metrik <ID> <kanal> --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N]
   catat <ID> "<pesan>"
   jadwal | jadwal tambah --karyawan <id> --nama "<t>" --hari 1,5 --jam HH:MM --perintah "<t>" | jadwal hapus <n> | jadwal aktif <n> ya|tidak
@@ -100,6 +103,31 @@ async function jalankan() {
         S.setTayang(db, pos[0], pos[1], { status: opsi.status, url: opsi.url, waktu: opsi.waktu, catatan: opsi.catatan, oleh })
         console.log(`${S.idEpisode(pos[0])} ${pos[1]}: ${opsi.status}.`)
         return 0
+      case 'unggah': {
+        butuh(pos.length === 2, 'unggah <ID> instagram|facebook|meta [--video <mp4>] [--caption-file <txt>] [--coba ya]')
+        const M = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', 'meta.mjs')).href)
+        const daftarKanal = pos[1] === 'meta' ? M.KANAL_META : [pos[1]]
+        butuh(daftarKanal.every(k => M.KANAL_META.includes(k)), 'Unggah otomatis baru tersedia untuk instagram dan facebook (atau meta = keduanya).')
+        const r = S.lihat(db, pos[0]), e = r.episode
+        const v = S.oke(db, e.id, 'final')
+        if (!v) throw new Error(`${e.id} belum oke final dari Pak Ricko: tidak boleh diunggah.`)
+        // Video harus versi yang di-oke: nama berkasnya memuat _vNN yang disetujui.
+        const video = opsi.video ? path.resolve(opsi.video) : path.join(e.folder || '', 'renders', `${e.id}_${v}.mp4`)
+        if (!path.basename(video).includes(`_${v}`)) throw new Error(`Video ${path.basename(video)} bukan versi yang di-oke (${v}).`)
+        if (!fs.existsSync(video)) throw new Error(`Video tidak ada: ${video}`)
+        const publish = opsi['caption-file'] ? null : path.join(e.folder || '', 'publish.md')
+        for (const k of daftarKanal) {
+          if (r.tayang.some(t => t.kanal === k && t.status === 'tayang')) { console.log(`${k}: sudah tayang, dilewati (${r.tayang.find(t => t.kanal === k).url || 'tanpa URL'}).`); continue }
+          const caption = publish ? M.captionPublish(fs.existsSync(publish) ? fs.readFileSync(publish, 'utf8') : '', k) : fs.readFileSync(opsi['caption-file'], 'utf8').trim()
+          if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
+          if (opsi.coba) { console.log(`[coba] ${k}: ${video}\n--- caption ---\n${caption}\n---------------`); continue }
+          console.log(`${k}: mengunggah ${path.basename(video)} ...`)
+          const hasil = await M.unggahKe(k, { video, caption })
+          S.setTayang(db, e.id, k, { status: 'tayang', url: hasil.url, catatan: `otomatis lewat API (${v})`, oleh })
+          console.log(`${k}: tayang ${hasil.url}`)
+        }
+        return 0
+      }
       case 'metrik': {
         butuh(pos.length === 2, 'metrik <ID> <kanal> --tayangan N [...]')
         S.catatMetrik(db, pos[0], pos[1], opsi, oleh)

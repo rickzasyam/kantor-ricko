@@ -130,6 +130,7 @@ node ../../tools/unlayer.mjs catat UNL-002 "facts.md v01 selesai, 7 klaim, 1 bel
 node ../../tools/unlayer.mjs minta-oke UNL-002 storyboard --versi v02 --file "<path>"
 node ../../tools/unlayer.mjs oke UNL-002 final              # sudah disetujui? (exit 0 = ya)
 node ../../tools/unlayer.mjs tayang UNL-002 tiktok --status tayang --url <url>
+node ../../tools/unlayer.mjs unggah UNL-002 meta           # Instagram + Facebook otomatis (wajib oke final)
 node ../../tools/unlayer.mjs metrik UNL-002 tiktok --tayangan 1200 --suka 80 --simpan 12
 ```
 

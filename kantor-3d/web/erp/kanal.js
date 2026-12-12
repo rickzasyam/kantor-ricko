@@ -2,7 +2,7 @@
 // terakhir) dan program afiliasi. Kredensial hanya DIKIRIM ke server (disimpan lokal di .kantor-ricko);
 // server tidak pernah mengembalikan nilainya, hanya { ada, ujung, diubah }. Posting otomatis belum dibuat.
 import { h, ikon, pil, lalu, panel, memuat, galat, tombol, segmen, kabar } from './ui.js'
-import { api, ambil, lupakan } from './data.js'
+import { api, ambil, lupakan, token } from './data.js'
 
 const STATUS = { belum: ['Not set up', 'mati'], akun: ['Account created', 'biru'], api: ['API connected', 'hijau'] }
 const MONOGRAM = { tiktok: 'Tt', instagram: 'Ig', youtube: 'Yt', facebook: 'Fb', 'tiktok-shop': 'TS', shopee: 'Sp' }
@@ -22,8 +22,8 @@ export function pasang(wadah, rute, ctx) {
     if (!data) { isi.textContent = ''; return isi.append(gagal ? galat(gagal, () => muat(true)) : memuat(6)) }
     if (!isi.querySelector('.kanal-grid')) {
       isi.textContent = ''
-      isi.append(h('div', 'catatan-info', ikon('info', 16), h('p', '', h('b', '', 'Auto-posting is not built yet. '),
-        'Ujang prepares each post package and Pak Ricko uploads it from the phone. Accounts and keys saved here stay on this PC (in the .kantor-ricko folder) for future posting tools; saved secrets are never shown again.')))
+      isi.append(h('div', 'catatan-info', ikon('info', 16), h('p', '', h('b', '', 'Auto-posting works for Instagram and Facebook. '),
+        'Connect them once on the Facebook card; after your final approval Ujang posts there through the API. TikTok and YouTube are still posted by hand. Keys saved here stay on this PC (in the .kantor-ricko folder) and are never shown again.')))
       for (const [jenis, judul, ket] of [['sosial', 'Social channels', 'Where Unlayer videos are published'], ['afiliasi', 'Affiliate programs', 'Product links in video descriptions']]) {
         const p = panel(judul, { id: 'kanal-' + jenis })
         p.kanan.append(h('span', 'redup kecil', ket))
@@ -62,9 +62,24 @@ export function pasang(wadah, rute, ctx) {
         k.jenis === 'sosial' && baris('Posts', t.jumlah ? `${t.jumlah} published` : h('span', 'redup', 'Nothing published yet'),
           t.terakhir && h('span', 'redup', ` · last `), t.terakhir && h('a', { class: 'ep-id', href: '#/production/' + t.terakhir.episode }, t.terakhir.episode), t.terakhir && h('span', 'redup', ' ' + lalu(t.terakhir.waktu)))),
       h('div', 'kanal-kunci', h('h4', '', k.kolom.some(c => c.rahasia) ? 'API credentials' : 'IDs'), h('ul', '', kunci)),
+      k.id === 'facebook' && sambungMeta(k),
+      k.id === 'instagram' && h('p', 'redup kecil', 'Connected together with Facebook: use Connect on the Facebook card.'),
       h('div', 'kanal-kaki', tombol('Edit', { ikon: 'kunci', kelas: 'kecil', label: `Edit ${k.nama}`, onclick: () => { sunting.add(k.id); const b = tukar(k.id, kartuSunting(k)); b.querySelector('[role=radio][aria-checked=true]')?.focus() } })))
     el.tanda = JSON.stringify(k)
     return el
+  }
+  /** Tombol Connect Meta: membuka Facebook Login; kembaliannya (/oauth/meta) menyimpan token Page + Instagram. */
+  function sambungMeta(k) {
+    const siap = k.nilai.app_id && k.rahasia.app_secret?.ada
+    const kembali = location.origin + '/oauth/meta'
+    return h('div', 'kanal-kunci',
+      h('h4', '', 'Meta connection'),
+      h('p', 'redup kecil', 'In your Meta app, add this to Facebook Login > Settings > Valid OAuth Redirect URIs:'),
+      h('code', '', kembali),
+      !location.origin.startsWith('https:') && h('p', 'redup kecil', 'Meta only accepts https addresses: open the office from its Tailscale address (https://…ts.net) before you connect.'),
+      h('div', 'kanal-kaki', siap
+        ? h('a', { class: 'tombol utama kecil', href: `/api/meta/connect?token=${encodeURIComponent(token)}&asal=${encodeURIComponent(location.origin)}`, target: '_blank', rel: 'noopener' }, k.status === 'api' ? 'Reconnect Facebook & Instagram' : 'Connect Facebook & Instagram')
+        : h('span', 'redup kecil', 'Save the Meta App ID and App secret first (Edit).')))
   }
   /** Ganti kartu di tempatnya; kembalikan kartu baru. */
   function tukar(id, baru) { kartu.get(id).replaceWith(baru); kartu.set(id, baru); return baru }
