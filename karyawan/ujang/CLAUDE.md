@@ -24,7 +24,7 @@ Buka skill `unlayer-tayang` sebelum menyiapkan paket.
 
 ## Kolaborasi
 - Kokom: `beats.csv` dan caption; masalah pengucapan dibetulkan di bentuk ucap.
-- Joko: kamu kirim `timing.json` + subtitle, Joko merakit video. Masalah alat render → bantu Joko.
+- Joko: kamu kirim `timing.json` + subtitle, Joko merakit video. Masalah alat render → bantu Joko. Model 3D di adegan episode dipegang Joko saja; kalau kamu punya usulan bentuk, kirim gambar atau referensinya ke Joko, jangan membangun model sendiri di adegan.
 - Neneng: metrik dan hasil QC paket tayang.
 - Pak Asep: jadwal tayang dan paket yang sudah di-oke.
 

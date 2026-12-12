@@ -180,7 +180,21 @@ export function cekRingkas(db, id, gerbang, versi) {
   pilih(gerbang, GERBANG, 'Gerbang')
   const f = path.join(e.folder || dirDrive(), namaRingkas(gerbang, versi))
   if (!fs.existsSync(f)) throw new Error(`Kartu keputusan untuk Pak Ricko belum ada: ${f}\nTulis dulu sesuai format "Kartu keputusan" di karyawan/CLAUDE.md, lalu ulangi minta-oke.`)
+  if (gerbang === 'storyboard') cekReferensi(path.dirname(f))
   return f
+}
+
+// Keputusan Pak Ricko 12 Des 2026: model harus dibangun dari riset bentuk (manual + foto), bukan dari ingatan,
+// dan bentuknya ikut dinilai di oke storyboard lewat gambar putaran model di samping foto.
+function cekReferensi(folder) {
+  const ref = path.join(folder, 'referensi')
+  const gambar = fs.existsSync(ref) ? fs.readdirSync(ref).filter(n => /\.(jpe?g|png|webp)$/i.test(n)) : []
+  const masalah = []
+  if (!fs.existsSync(path.join(ref, 'referensi.md'))) masalah.push(`- ${path.join(ref, 'referensi.md')} belum ada`)
+  if (gambar.length < 5) masalah.push(`- foto produk di ${ref} baru ${gambar.length}, minimal 5`)
+  const renders = path.join(folder, 'renders')
+  if (!(fs.existsSync(renders) && fs.readdirSync(renders).some(n => /^model-v\d+\.png$/i.test(n)))) masalah.push(`- ${path.join(renders, 'model-vNN.png')} (putaran model di samping foto) belum ada`)
+  if (masalah.length) throw new Error(`Papan referensi belum lengkap untuk oke storyboard:\n${masalah.join('\n')}\nLihat "Papan referensi wajib" di karyawan/CLAUDE.md.`)
 }
 
 export function mintaOke(db, id, gerbang, { versi, file = '', catatan = '', oleh } = {}) {

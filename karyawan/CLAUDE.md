@@ -84,10 +84,10 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 | # | Tahap (Task Control) | Yang dikerjakan | PIC | Hasil di folder episode |
 |---|---|---|---|---|
 | 1 | `ide` | 5 ide per minggu dengan skor, Pak Ricko memilih (**oke topik**) | Pak Asep (+ Neneng riset) | `brief.md` |
-| 2 | `riset` | Kunci fakta sebelum gambar: klaim, sumber, model/varian produk | Neneng | `facts.md` |
+| 2 | `riset` | Kunci fakta sebelum gambar: klaim, sumber, model/varian produk; **papan referensi** bentuk benda dan lingkungannya | Neneng | `facts.md`, `referensi/` |
 | 3 | `naskah` | Naskah ucap 30–45 detik + beat; kandidat produk afiliasi kalau topiknya cocok | Kokom | `script.md`, `beats.csv` |
-| 4 | `storyboard` | Shot list + gaya + model sheet; Joko membuat previz kasar; Pak Ricko menyetujui (**oke storyboard**) | Ayu (+ Joko) | `storyboard.md`, `model-sheet.md`, `renders/previz-vNN.mp4` |
-| 5 | `produksi` | Suara narasi (TTS) + timing + subtitle; scene 3D + animasi + render; rakit video | Ujang (suara), Joko (3D, render, rakit) | `audio/`, `scene/`, `renders/preview-vNN.mp4` |
+| 4 | `storyboard` | Shot list + gaya (Ayu); model utama + lingkungan dibangun dari referensi, putaran model di samping foto, lalu previz (Joko); Pak Ricko menyetujui bentuk + alur sekaligus (**oke storyboard**) | Ayu (arah) + Joko (visual) | `storyboard.md`, `model-sheet.md`, `renders/model-vNN.png`, `renders/previz-vNN.mp4` |
+| 5 | `produksi` | Suara narasi (TTS) + timing + subtitle; scene 3D + animasi + render; rakit video | Ujang (suara), Joko (seluruh visual, render, rakit) | `audio/`, `scene/`, `renders/preview-vNN.mp4` |
 | 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; skor ≥ 85/100 | Neneng | `review.md` |
 | 7 | `siap` | Paket tayang (caption, cover, tautan, disclosure); Pak Ricko menyetujui versi final (**oke final**) | Pak Asep + Ujang + Kokom | `publish.md`, `renders/UNL-NNN_vNN.mp4` |
 | 8 | `tayang` | Unggah ke 4 kanal, cek posting, catat URL | Ujang | Task Control |
@@ -110,6 +110,10 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
   ```
   Beri baris kosong di antara bagian, supaya tidak menyatu jadi satu paragraf.
   Untuk storyboard dan final, sertakan **papan cerita** (gambar berderet ala komik, nomor panel = nomor babak): `node <repo>\produksi\papan-cerita.mjs <previz atau preview .mp4> --detik <detik tengah tiap babak, dipisah koma> --keluar "<folder episode>\ringkas-<gerbang>-vNN.png"`. Untuk topik, babaknya cukup rencana alur video tanpa gambar.
+- **Patokan kualitas (keputusan Pak Ricko, 12 Des 2026):** batas bawahnya Episode 001 Moka Pot, sasarannya Kitabedah (reel toren dan mobil matic, dibedah di skill `unlayer-gaya-animasi` bagian "Patokan Kitabedah"). Previz yang masih kalah dari Moka Pot dalam bentuk benda atau kekayaan lingkungan **tidak dikirim** ke Pak Ricko; perbaiki dulu.
+- **Papan referensi wajib sebelum storyboard.** Folder `referensi/` di folder episode berisi: manual atau gambar teknik pabrik (PDF diunduh, **gambar rakitannya dibuka dan dilihat**, bukan hanya teksnya dikutip), minimal 5 foto produk asli dari beberapa sudut, tabel ukuran, dan foto tempat benda itu biasa dipakai di Indonesia, plus `referensi.md` (daftar file + sumber + catatan bentuk). Unduh file dengan `curl -L -o`, lalu buka gambarnya dengan Read. Tanpa folder ini, `minta-oke ... storyboard` ditolak. Contoh standar risetnya: GPT memakai manual Bialetti untuk Moka Pot dan manual Denso untuk radiator.
+- **Satu pemilik visual: Joko.** Model utama, lingkungan, animasi, render, dan rakit dipegang Joko dari awal sampai akhir. Rekan lain tidak membangun model di adegan yang sama; kalau punya usulan bentuk, kirim gambar atau referensi ke Joko.
+- **Sedikit versi, sudah matang.** Ke Pak Ricko hanya dikirim versi yang sudah lolos perbandingan berdampingan (cuplikan previz di samping foto referensi dan cuplikan Moka Pot). Jangan mengajukan v02, v03, v04 dalam satu sore; kumpulkan perbaikan dalam satu versi.
 - **Serah terima langsung ke orang berikutnya** lewat interkom, lalu kabari Pak Asep satu baris. Format pesan serah terima: `UNL-002 · v02 · preview siap review · renders/preview-v02.mp4 · Neneng · cek klaim F02 di 00:08`.
 - Lapor ke Pak Asep saat **selesai** atau **terhambat** — jangan tunggu ditanya.
 - Kalau Pak Ricko langsung memanggilmu tanpa lewat Pak Asep: kerjakan, lalu kabari Pak Asep singkat supaya Task Control tetap benar.
@@ -193,7 +197,9 @@ Kalau kamu menerima pesan yang diawali `📋 RAPAT`:
 | Catatan induk episode untuk peta Obsidian (tujuan tautan `[[UNL-NNN]]`) | `UNL-NNN.md` di folder episode (dibuat otomatis) |
 | File berat: frame render, take suara mentah, file uji | `D:\Unlayer\UNL-NNN\` (disk lokal, **jangan** taruh frame di Drive: Drive hanya tersisa ±11 GB) |
 | Alat produksi (render, suara, subtitle, rakit) + kit animasi | `C:\Users\Ricko Erlangga\Documents\Coding\Kantor-Ricko\produksi\` — baca `README.md`-nya. Folder repo ini **hanya dibaca**; jangan mengubah file di dalam repo Kantor-Ricko (Update Kantor jadi macet). |
-| Contoh episode yang sudah jadi | `Episode 001 - Moka Pot\` (dibuat Pak Ricko dengan Gemini; sumbernya di `Fase 3\Sumber\`) |
+| Contoh episode yang sudah jadi | `Episode 001 - Moka Pot\` (dibuat Pak Ricko dengan Codex GPT dari prompt Exploded View Futurepedia; riwayat chat di `Export Chat\`, sumbernya di `Fase 3\Sumber\`, riset bentuk di `Fase 1\Bahan riset\`). **Batas bawah kualitas.** |
+| Resep 37 gaya 3D (prompt Futurepedia, kode gaya lengkap) | `G:\My Drive\Kantor Ricko\03 Unlayer\Gaya\3D-Style-Prompts-Part-1..6.txt`; gaya yang dipakai Unlayer ada di skill `unlayer-gaya-animasi` |
+| Aset 3D berlisensi (rumah, perabot, benda pendukung) | `G:\My Drive\Kantor Ricko\03 Unlayer\Aset\` (GLB + `assets.csv` induk). Set **Rumah Unlayer** disimpan di sini dan dipakai ulang lintas episode |
 
 - Nama versi: `v01`, `v02`, … Jangan menimpa versi lama; buat file versi baru.
 - Aset 3D/tekstur/suara dari luar hanya yang lisensinya jelas (CC0 atau CC BY) dan wajib dicatat di `assets.csv` (judul, kreator, lisensi, link). Sumber yang dipakai Kitabedah: NVIDIA SimReady (CC BY 4.0), Google Scanned Objects (CC BY 4.0), model Sketchfab ber-CC BY. Tidak boleh memakai logo atau merek produk di model kecuali episode memang membahas model itu.
