@@ -106,12 +106,14 @@ const sesi = new Map()   // state -> { kembali, sampai }; sekali pakai, 15 menit
 
 /** Alamat dialog izin Facebook. kembali = <asal ERP>/oauth/meta, harus terdaftar di Valid OAuth Redirect URIs aplikasi. */
 export function mulaiConnect(kembali) {
-  const { app_id, app_secret } = kredensial('facebook')
+  const { app_id, app_secret, config_id } = kredensial('facebook')
   if (!app_id || !app_secret) throw new Error('Save the Meta App ID and App secret on the Facebook card first.')
   for (const [s, v] of sesi) if (v.sampai < Date.now()) sesi.delete(s)
   const state = crypto.randomBytes(16).toString('hex')
   sesi.set(state, { kembali, sampai: Date.now() + 15 * 60e3 })
-  return `${WWW()}/dialog/oauth?` + new URLSearchParams({ client_id: app_id, redirect_uri: kembali, state, scope: IZIN.join(','), response_type: 'code' })
+  return `${WWW()}/dialog/oauth?` + new URLSearchParams({ client_id: app_id, redirect_uri: kembali, state, response_type: 'code',
+    // Aplikasi baru (Facebook Login for Business) memakai config_id; izinnya diatur di konfigurasi itu.
+    ...(config_id ? { config_id, override_default_response_type: 'true' } : { scope: IZIN.join(',') }) })
 }
 
 /** Tukar kode izin jadi token halaman (tidak kedaluwarsa) lalu simpan ke kartu Facebook dan Instagram. */
@@ -121,7 +123,8 @@ export async function selesaiConnect(state, code) {
   if (!code) throw new Error('Facebook did not return a sign-in code.')
   const { app_id, app_secret, page_id } = kredensial('facebook')
   const pendek = await graf('oauth/access_token', { param: { client_id: app_id, client_secret: app_secret, redirect_uri: s.kembali, code } })
-  const panjang = await graf('oauth/access_token', { param: { grant_type: 'fb_exchange_token', client_id: app_id, client_secret: app_secret, fb_exchange_token: pendek.access_token } })
+  // Token pengguna ditukar jadi jangka panjang; token system user (konfigurasi SUAT) sudah tidak kedaluwarsa.
+  const panjang = await graf('oauth/access_token', { param: { grant_type: 'fb_exchange_token', client_id: app_id, client_secret: app_secret, fb_exchange_token: pendek.access_token } }).catch(e => { if (!config_id) throw e; return pendek })
   const halaman = (await graf('me/accounts', { token: panjang.access_token, param: { fields: 'id,name,access_token,instagram_business_account{id,username}', limit: '100' } })).data ?? []
   if (!halaman.length) throw new Error('No Facebook Page was shared. Start again and tick the Unlayer Page.')
   const p = halaman.find(x => x.id === page_id) ?? (halaman.length === 1 ? halaman[0] : halaman.find(x => /unlayer/i.test(x.name)))
