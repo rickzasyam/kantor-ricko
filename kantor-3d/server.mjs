@@ -34,11 +34,13 @@ const VENDOR = path.join(HERE, 'node_modules', 'three', 'build')
 let studio = null
 try { studio = await import('./studio.mjs') } catch (e) { console.error('Studio tidak aktif:', e.message) }
 import * as kanal from './kanal.mjs'
+import * as meta from './meta.mjs'
 import { pindaiKonten, sajikanBerkas } from './konten.mjs'
 const POLA_MODEL = /^[A-Za-z0-9._\[\]-]{1,80}$/
 const JENDELA_KONTEKS = 200_000   // sama dengan CLAUDE_CODE_AUTO_COMPACT_WINDOW di kantor-settings.json
 
 export const dirKantor = () => process.env.KANTOR_DIR ?? path.join(os.homedir(), '.kantor-ricko')
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const baca = (f, cadangan) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return cadangan } }
 const roster = () => baca(path.join(ROOT, 'tools', 'karyawan.json'), [])
 const samaJalur = (a, b) => path.resolve(String(a)).toLowerCase() === path.resolve(String(b)).toLowerCase()
@@ -296,6 +298,18 @@ export async function mulaiServer({ port = 3737 } = {}) {
       if (jalur.startsWith('/web/')) return sajikan(res, WEB, jalur.slice(5))
       if (jalur === '/vendor/three.module.js' || jalur === '/vendor/three.core.js') return sajikan(res, VENDOR, jalur.slice(8), true)
       if (jalur.startsWith('/vendor/jsm/')) return sajikan(res, path.join(VENDOR, '..', 'examples', 'jsm'), jalur.slice(12), true)   // GLTFLoader dkk.
+      // Kembalian Facebook Login: tanpa token kantor (Facebook tidak membawanya); yang menjaga adalah state sekali pakai.
+      if (req.method === 'GET' && jalur === '/oauth/meta') {
+        let isi
+        try {
+          if (url.searchParams.get('error')) throw new Error(url.searchParams.get('error_description') || 'Sign-in was cancelled.')
+          const r = await meta.selesaiConnect(url.searchParams.get('state'), url.searchParams.get('code'))
+          siar('kanal', {})
+          isi = `Connected: Facebook Page "${r.halaman}"${r.instagram ? ` and Instagram @${r.instagram}` : ', but no Instagram account is linked to this Page'}.`
+        } catch (e) { isi = 'Not connected: ' + e.message }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+        return res.end(`<!doctype html><meta charset="utf-8"><title>Meta connect</title><body style="font:16px system-ui;padding:2rem;background:#1b1a18;color:#eee"><p>${esc(isi)}</p><p>You can close this tab and go back to the Channels page.</p>`)
+      }
       if (!jalur.startsWith('/api/')) { res.writeHead(404).end('Not found'); return }
       if (!tokenSah(req, url)) return json(res, 401, { error: 'Not authorized. Open the office from its own link.' })
 
@@ -326,6 +340,13 @@ export async function mulaiServer({ port = 3737 } = {}) {
           if (mk[1] === 'integrasi') return json(res, 200, kanal.ubahIntegrasi(mk[2], b))
           const hasil = kanal.ubahKanal(mk[2], b, tayangKanal()); siar('kanal', {}); return json(res, 200, hasil)
         } catch (e) { return json(res, /^Unknown (channel|integration)$/.test(e.message) ? 404 : 400, { galat: e.message }) }
+      }
+      if (req.method === 'GET' && jalur === '/api/meta/connect') {
+        // asal = alamat ERP di browser (127.0.0.1 atau alamat Tailscale), dipakai sebagai redirect_uri
+        const asal = url.searchParams.get('asal') ?? ''
+        if (!/^(https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.ts\.net|http:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?)$/.test(asal)) return json(res, 400, { galat: 'Invalid origin' })
+        try { res.writeHead(302, { Location: meta.mulaiConnect(asal + '/oauth/meta'), 'Cache-Control': 'no-store' }); return res.end() }
+        catch (e) { return json(res, 400, { galat: e.message }) }
       }
       if (req.method === 'GET' && jalur === '/api/karyawan') return json(res, 200, pengaturanStaff())
       const m = /^\/api\/karyawan\/([a-z0-9-]+)(\/buka-ulang)?$/.exec(jalur)

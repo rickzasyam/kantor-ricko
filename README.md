@@ -57,6 +57,7 @@ kantor-3d/                  tampilan kantor di browser, mandiri (satu-satunya pa
                             siarkan ke browser, API web ERP (Studio, Staff, kanal, integrasi, konten, berkas)
   studio.mjs                database Task Control (SQLite) + aturannya, dipakai server dan tools/unlayer.mjs
   kanal.mjs                 akun kanal & afiliasi + kunci API (disimpan terpisah, tidak pernah dikirim balik)
+  meta.mjs                  Connect Facebook/Instagram (OAuth) + unggah Reels lewat Graph API
   konten.mjs                bank konten dari folder episode + penyaji berkas aman (hanya folder Unlayer)
   web/
     index.html, gaya.css    kerangka web ERP (tema gelap bawaan, terang lewat Settings), font Inter di font/
@@ -172,7 +173,7 @@ Alamat Kantor 3D sekarang berupa web ERP bertema gelap (tema terang bisa dipilih
 | **Office** | Kantor 3D (di bawah) + kontrol kamera, label nama, kualitas grafis. Render 3D dijeda saat halaman lain dibuka supaya PC ringan. |
 | **Production** | Tabel episode + panel detail (tahap, persetujuan, tayang, metrik, file), matriks publishing, jadwal rutin (bisa dijeda), aktivitas |
 | **Content** | Bank konten: video hasil render (bisa diputar), ide, aset luar beserta lisensinya |
-| **Channels** | TikTok, Instagram, YouTube, Facebook, TikTok Shop, Shopee: akun, status, kunci API. Kunci disimpan di `%USERPROFILE%\.kantor-ricko\rahasia\` dan tidak pernah ditampilkan ulang (hanya 4 huruf terakhir). Unggah otomatis belum dibuat. |
+| **Channels** | TikTok, Instagram, YouTube, Facebook, TikTok Shop, Shopee: akun, status, kunci API. Kunci disimpan di `%USERPROFILE%\.kantor-ricko\rahasia\` dan tidak pernah ditampilkan ulang (hanya 4 huruf terakhir). Instagram + Facebook bisa diunggah otomatis (`meta.mjs`): isi Meta App ID + secret di kartu Facebook, klik **Connect Facebook & Instagram** (dari alamat Tailscale https), lalu karyawan memakai `unlayer.mjs unggah UNL-NNN meta` setelah oke final. TikTok dan YouTube masih manual. |
 | **Analytics** | Tayangan, interaksi, dan komisi per kanal dan per episode |
 | **Team** | Status karyawan, model AI, job desk, Save & restart |
 | **Settings** | Tema, kualitas kantor, kunci Gemini/ElevenLabs, lokasi folder |
