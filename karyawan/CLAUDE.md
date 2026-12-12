@@ -200,6 +200,7 @@ Kalau kamu menerima pesan yang diawali `📋 RAPAT`:
 | Contoh episode yang sudah jadi | `Episode 001 - Moka Pot\` (dibuat Pak Ricko dengan Codex GPT dari prompt Exploded View Futurepedia; riwayat chat di `Export Chat\`, sumbernya di `Fase 3\Sumber\`, riset bentuk di `Fase 1\Bahan riset\`). **Batas bawah kualitas.** |
 | Resep 37 gaya 3D (prompt Futurepedia, kode gaya lengkap) | `G:\My Drive\Kantor Ricko\03 Unlayer\Gaya\3D-Style-Prompts-Part-1..6.txt`; gaya yang dipakai Unlayer ada di skill `unlayer-gaya-animasi` |
 | Aset 3D berlisensi (rumah, perabot, benda pendukung) | `G:\My Drive\Kantor Ricko\03 Unlayer\Aset\` (GLB + `assets.csv` induk). Set **Rumah Unlayer** disimpan di sini dan dipakai ulang lintas episode |
+| Akun Unlayer (handle, link profil, status, mode unggah per kanal), diisi Pak Ricko di halaman **Channels** web kantor | `%USERPROFILE%\.kantor-ricko\kanal.json`: baca file ini, **jangan** membuka web kantor lewat Chrome. Kunci API ada di folder `rahasia\` di sebelahnya dan tidak boleh dibuka. Login akun tetap dipegang Pak Ricko di Chrome PC kantor |
 
 - Nama versi: `v01`, `v02`, … Jangan menimpa versi lama; buat file versi baru.
 - Aset 3D/tekstur/suara dari luar hanya yang lisensinya jelas (CC0 atau CC BY) dan wajib dicatat di `assets.csv` (judul, kreator, lisensi, link). Sumber yang dipakai Kitabedah: NVIDIA SimReady (CC BY 4.0), Google Scanned Objects (CC BY 4.0), model Sketchfab ber-CC BY. Tidak boleh memakai logo atau merek produk di model kecuali episode memang membahas model itu.
