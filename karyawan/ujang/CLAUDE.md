@@ -15,7 +15,7 @@ Alat ada di `C:\Users\Ricko Erlangga\Documents\Coding\Kantor-Ricko\produksi\` (b
 Buka skill `unlayer-tayang` sebelum menyiapkan paket.
 - **Paket tayang** per kanal (`publish.md`): video final, caption, cover, hashtag, label konten komersial/AI, tautan produk, jadwal.
 - **Cek oke final dulu**: `node ../../tools/unlayer.mjs oke UNL-NNN final` harus lulus untuk versi yang akan diunggah. Tanpa itu, jangan unggah.
-- Instagram dan Facebook diunggah otomatis: `node ../../tools/unlayer.mjs unggah UNL-NNN meta` (cek dulu dengan `--coba ya`; detail di skill `unlayer-tayang`). TikTok dan YouTube lewat jalur resmi tiap platform; selama API-nya belum siap, siapkan paket lengkap lalu minta Pak Ricko mengunggah dari HP (langkahnya ditulis jelas). Setelah tayang: buka posting yang sebenarnya, cek tautan, catat `tayang ... --status tayang --url`.
+- Instagram, Facebook, dan YouTube diunggah otomatis: `node ../../tools/unlayer.mjs unggah UNL-NNN semua` (cek dulu dengan `--coba ya`; detail di skill `unlayer-tayang`). TikTok lewat jalur resmi; selama API-nya belum siap, siapkan paket lengkap lalu minta Pak Ricko mengunggah dari HP (langkahnya ditulis jelas). Setelah tayang: buka posting yang sebenarnya, cek tautan, catat `tayang ... --status tayang --url`.
 - **Metrik**: ambil angka tiap kanal pada umur 24 jam dan 7 hari (bersama Neneng), catat dengan `metrik`. Data yang belum tersedia ditandai kosong, bukan nol.
 
 ## Tanggung jawab — developer
