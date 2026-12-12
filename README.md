@@ -37,7 +37,8 @@ tools/
   pasang-kantor-3d.ps1      pasang tampilan Kantor 3D (Three.js) + pindahan sekali dari Pixel Office
   lepas-pixel-agents.mjs    lepas hook Pixel Agents lama dari ~/.claude/settings.json (dipanggil pemasang)
   buka-ulang-karyawan.ps1   buka ulang satu karyawan yang menganggur (tombol "Save & restart" di dashboard Staff)
-  jobdesk.mjs               hook SessionStart: bacakan job desk tambahan dari dashboard Staff ke karyawan
+  jobdesk.mjs               hook SessionStart: bacakan job desk tambahan dari dashboard Staff + tugas terbuka dari Task Control
+  meja-bersih.ps1           tiap 04.00 (Task Scheduler): buka ulang karyawan yang menganggur dengan percakapan baru
   interkom-log.mjs          salin pesan interkom ke #ruang-rapat + catat ringkasannya untuk animasi Kantor 3D
   alarm-gagal.mjs           alarm di Discord saat karyawan gagal bekerja (login kedaluwarsa, kuota habis) atau menunggu izin
   status-kantor.mjs         status line karyawan: simpan pemakaian kuota Claude untuk panel Kantor 3D
@@ -142,13 +143,13 @@ Aturannya ada di bagian "Kerja mandiri sampai beres" di `karyawan/CLAUDE.md`.
 
 **Supaya hemat kuota:**
 - Tulis semua kebutuhan dalam **satu pesan**, karena setiap pesan membangunkan satu meja karyawan.
-- Klik **Buka Kantor Baru** seminggu sekali, saat tim sedang santai. Meja yang tebal (percakapan panjang) dibaca ulang setiap kali karyawan bekerja. Ingatan jangka panjang di Drive tetap ada.
+- Meja dibersihkan otomatis tiap jam 04.00 untuk karyawan yang menganggur (`tools\meja-bersih.ps1`, dipasang sekali dengan `.\tools\meja-bersih.ps1 -Pasang`). **Buka Kantor Baru** tetap bisa dipakai kapan saja, saat tim sedang santai.
 
 | Kebutuhan | Ikon desktop | Perintah |
 |---|---|---|
 | Buka kantor (otomatis saat login) | Buka Kantor | `.\mulai-kantor.ps1` |
 | Lihat / sembunyikan terminal karyawan | Lihat Kantor | `.\tampilkan-kantor.ps1` |
-| Meja bersih, hemat kuota (seminggu sekali, saat tim sedang santai) | Buka Kantor Baru | `.\mulai-kantor.ps1 -Baru` |
+| Meja bersih semua karyawan sekarang (otomatis tiap 04.00 untuk yang menganggur) | Buka Kantor Baru | `.\mulai-kantor.ps1 -Baru` |
 | Tutup kantor | Tutup Kantor | `.\tutup-kantor.ps1` |
 | Ada karyawan yang tidak membalas | Buka Kantor (memperbaiki yang putus) | `.\mulai-kantor.ps1` |
 | Hemat kuota: sebagian karyawan saja | | `.\mulai-kantor.ps1 -Hanya pak-asep,ujang,kokom` |
@@ -167,7 +168,7 @@ Alamat Kantor 3D sekarang berupa web ERP bertema gelap (tema terang bisa dipilih
 
 | Halaman | Isi |
 |---|---|
-| **Home** | Yang butuh Pak Ricko (persetujuan: Approve / Request changes / Reject + catatan, buka video/dokumen di tempat; karyawan yang menunggu izin), status tim, angka penting, pipeline, aktivitas, jadwal berikutnya, kuota |
+| **Home** | Yang butuh Pak Ricko (persetujuan: kartu keputusan ringkas + papan cerita langsung di kartu, Approve / Request changes / Reject + catatan, buka video/dokumen di tempat; karyawan yang menunggu izin), status tim, angka penting, diagram alur (episode per tahap dan karyawan, belah ketupat = gerbang oke; menyala kalau menunggu Bapak), aktivitas, jadwal berikutnya, kuota |
 | **Office** | Kantor 3D (di bawah) + kontrol kamera, label nama, kualitas grafis. Render 3D dijeda saat halaman lain dibuka supaya PC ringan. |
 | **Production** | Tabel episode + panel detail (tahap, persetujuan, tayang, metrik, file), matriks publishing, jadwal rutin (bisa dijeda), aktivitas |
 | **Content** | Bank konten: video hasil render (bisa diputar), ide, aset luar beserta lisensinya |
@@ -228,7 +229,7 @@ Semua teks antarmuka berbahasa Inggris; isi obrolan karyawan apa adanya. Data ta
 
 ## Unlayer
 
-Rencana bisnis lengkap: `G:\My Drive\Coding\Unlayer\UNLAYER - Master Plan v1.3.md` (bagian "Keputusan v1.3" berisi keputusan terbaru). Yang harus Pak Ricko kerjakan sendiri (akun media sosial, afiliasi, kunci API Gemini, channel Discord): [`unlayer/PANDUAN-PAK-RICKO.md`](unlayer/PANDUAN-PAK-RICKO.md).
+Rencana bisnis lengkap: `G:\My Drive\Kantor Ricko\03 Unlayer\UNLAYER - Master Plan v1.3.md` (bagian "Keputusan v1.3" berisi keputusan terbaru). Yang harus Pak Ricko kerjakan sendiri (akun media sosial, afiliasi, kunci API Gemini, channel Discord): [`unlayer/PANDUAN-PAK-RICKO.md`](unlayer/PANDUAN-PAK-RICKO.md).
 
 **Alur satu episode** (ID `UNL-001`, `UNL-002`, …): `ide → riset → naskah → storyboard → produksi → qc → siap → tayang → evaluasi`. Pak Ricko hanya memegang tiga keputusan: **topik**, **storyboard**, dan **final** — masing-masing terikat ke versi (oke untuk v02 tidak berlaku untuk v03).
 
@@ -244,7 +245,7 @@ Rencana bisnis lengkap: `G:\My Drive\Coding\Unlayer\UNLAYER - Master Plan v1.3.m
 | Paket tayang → oke final → unggah 4 kanal | Pak Asep, Kokom, Ujang | `publish.md`, URL di Task Control |
 | Metrik 24 jam & 7 hari, evaluasi | Neneng, Kokom | `metrics.csv` |
 
-**Folder.** Satu folder per episode di `G:\My Drive\Coding\Unlayer\Episode NNN - <Judul>\` (dibuat otomatis, berisi template dari `unlayer/template/` + `scene/`, `audio/`, `renders/`). File berat (frame render) di `D:\Unlayer\UNL-NNN\`.
+**Folder.** Satu folder per episode di `G:\My Drive\Kantor Ricko\03 Unlayer\Episode NNN - <Judul>\` (dibuat otomatis, berisi template dari `unlayer/template/` + `scene/`, `audio/`, `renders/`). File berat (frame render) di `D:\Unlayer\UNL-NNN\`.
 
 **Task Control (web ERP).** Persetujuan yang menunggu Pak Ricko tampil paling atas di **Home**; episode, publishing, jadwal rutin, dan riwayat di **Production**. Angka merah di sidebar = jumlah hal yang butuh Pak Ricko. Datanya satu file SQLite: `%USERPROFILE%\.kantor-ricko\unlayer.db`.
 
@@ -262,7 +263,7 @@ Minta rapat lewat Pak Asep, misalnya di `#lobby`: `@Pak Asep rapat kickoff proye
 
 1. Pak Asep menentukan agenda dan peserta, lalu menjalankan `node tools/rapat.mjs mulai`. Karakter peserta berjalan ke **Screening Room** dan duduk di sana; Pak Asep di kepala meja.
 2. Putaran pendapat dan tanggapan lewat interkom. Semuanya tampil di `#ruang-rapat`.
-3. Notulen disimpan di `G:\My Drive\Coding\Unlayer\Rapat\`, ringkasannya dikirim ke Discord, lalu `rapat.mjs selesai` mengembalikan semua ke mejanya. Kalau lupa ditutup, rapat berakhir sendiri setelah 60 menit.
+3. Notulen disimpan di `G:\My Drive\Kantor Ricko\03 Unlayer\Rapat\`, ringkasannya dikirim ke Discord, lalu `rapat.mjs selesai` mengembalikan semua ke mejanya. Kalau lupa ditutup, rapat berakhir sendiri setelah 60 menit.
 
 Di luar rapat, karyawan saling menghubungi langsung (tanya data, serah terima, laporan QA) dan cukup mengabari Pak Asep. Aturannya ada di bagian "Kerja bareng" dan "Rapat" di `karyawan/CLAUDE.md`.
 
@@ -291,9 +292,16 @@ Tiga lapis supaya karyawan tidak lupa:
 1. **Job description** (`CLAUDE.md`) — dibaca setiap kali bekerja, tidak pernah hilang.
 2. **Ingatan jangka panjang** (auto memory) — catatan yang ditulis karyawan sendiri, tersimpan di
    `Google Drive/Kantor Ricko/02 Karyawan/<Nama>/memori/` dan dimuat setiap sesi.
-3. **Percakapan terakhir** — `mulai-kantor.ps1` otomatis melanjutkan percakapan terakhir (`--continue`).
+3. **Percakapan terakhir** — `mulai-kantor.ps1` otomatis melanjutkan percakapan terakhir (`--continue`),
+   kecuali meja bersih jam 04.00 (`tools/meja-bersih.ps1`): karyawan yang menganggur mulai percakapan baru, dan hook
+   SessionStart (`tools/jobdesk.mjs`) membacakan tugas terbukanya dari Task Control.
    Kalau percakapan sudah panjang (±170 ribu token), Claude Code merangkumnya otomatis (compact)
    supaya hemat kuota; hal penting dipertahankan sesuai bagian "Instruksi compact" di aturan kantor.
+
+**Peta Obsidian.** `Google Drive/Kantor Ricko/` adalah vault Obsidian: ingatan karyawan (`02 Karyawan`) dan folder Unlayer
+(`03 Unlayer`, termasuk catatan induk `UNL-NNN.md` per episode) ada di satu peta. Karyawan menautkan catatannya dengan
+`[[UNL-002]]` dan nama rekan (`[[Neneng]]`, catatan `02 Karyawan/<Nama>/<Nama>.md`), sehingga graph view menunjukkan siapa
+mengerjakan episode apa dan pelajaran apa yang lahir dari mana.
 
 ## Catatan
 

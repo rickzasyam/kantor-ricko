@@ -1,6 +1,6 @@
 ---
 name: unlayer-qc
-description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2) dan format review.md untuk previz, preview, dan video final How It Works. Pakai saat memeriksa video, naskah, atau paket tayang sebelum minta oke Pak Ricko.
+description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2) dan format review.md untuk previz, preview, dan video final Unlayer (semua format). Pakai saat memeriksa video, naskah, atau paket tayang sebelum minta oke Pak Ricko.
 ---
 
 # QC Unlayer

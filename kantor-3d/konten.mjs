@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const dirDrive = () => process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Coding\\Unlayer'
+const dirDrive = () => process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Kantor Ricko\\03 Unlayer'
 const dirMedia = () => process.env.UNLAYER_MEDIA ?? 'D:\\Unlayer'
 
 const JENIS = {

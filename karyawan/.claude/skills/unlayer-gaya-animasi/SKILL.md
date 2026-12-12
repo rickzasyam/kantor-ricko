@@ -1,6 +1,6 @@
 ---
 name: unlayer-gaya-animasi
-description: Animation Style Skill Unlayer — bahasa visual seri How It Works (5 teknik khas, aturan kamera dan gerak, larangan). Pakai sebelum menyusun storyboard, model sheet, membangun atau mengubah scene 3D, dan saat menilai visual sebuah preview.
+description: Animation Style Skill Unlayer — bahasa visual semua format Unlayer (What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) (5 teknik khas, aturan kamera dan gerak, larangan). Pakai sebelum menyusun storyboard, model sheet, membangun atau mengubah scene 3D, dan saat menilai visual sebuah preview.
 ---
 
 # Gaya animasi Unlayer
@@ -22,7 +22,36 @@ Kode untuk semua teknik di bawah ada di kit `produksi/kit/` (lihat `produksi/REA
 - **Perjalanan skala tiap episode**: dunia nyata → interaksi manusia sehari-hari → mekanisme tersembunyi → visual ilmiah/mikro (bila perlu) → kembali ke dunia nyata → hasil yang memuaskan. Perpindahan skala harus terasa disengaja (match cut, push-in ke dalam benda, transisi skala).
 - **Lingkungan**: set yang dirancang, tidak berantakan, dan mendukung benda utama. Dunia tidak boleh beku: api bergoyang, uap, bayangan bergerak, cairan, gerak sekunder akibat sentuhan. Jangan ada gerak diam yang mengalihkan perhatian dari penjelasan.
 - **Manusia sebagai pendukung** (tangan, lengan, setengah badan, atau tokoh utuh bila komposisinya lebih kuat), bukan subjek utama. Aksinya mengikuti narasi (mengisi, merakit, menyalakan kompor, menuang). Anatomi dan pegangan harus meyakinkan, kontak dengan benda tepat, tidak tembus atau melayang, gerak dengan antisipasi dan follow-through. Manusia bergaya (stylized) yang digarap rapi lebih baik daripada fotorealistis yang gagal.
-- Kit `produksi/kit/` belum punya set dapur dan rig tangan atau karakter. Untuk episode pertama Joko membangunnya di scene episode. Bagian yang terbukti bagus diusulkan masuk kit lewat Pull Request (Ujang).
+- Kit `produksi/kit/` belum punya set rumah dan rig tangan atau karakter. Joko membangun **Rumah Unlayer** sekali di `G:\My Drive\Kantor Ricko\03 Unlayer\Aset\rumah\` dari aset berlisensi (SimReady, Scanned Objects, Sketchfab CC0/CC BY) + bentuk kit, lalu memakai ulang dan memperkayanya tiap episode. Bagian kode yang terbukti bagus diusulkan masuk kit lewat Pull Request (Ujang).
+
+## Patokan Kitabedah (dibedah 12 Des 2026)
+Dua reel acuan: toren air ("Toren murah, air ijo", 58 dtk) dan mobil matic ditarik tali (44 dtk). Yang membuat mereka di atas kita:
+1. **Satu dunia Indonesia yang utuh.** Toren berdiri di menara besi di atas rumah: atap genteng, dinding bata, dan di bawahnya rumah dibelah memperlihatkan dapur (rice cooker, rak piring, wajan) dan kamar mandi (gayung). Mobil mogok di jalan beraspal retak dengan trotoar, mobil tetangga, dan truk derek. Benda utama selalu berada di tempat penonton memakainya.
+2. **Benda utama sangat detail.** Ruang mesin lengkap (baut tutup mesin, selang, pegas suspensi, karet as roda, aki), jelas dirakit dari banyak bagian dan aset jadi, bukan kotak dan tabung.
+3. **Kamera mengalir.** Toren: 2 potongan dalam 58 dtk. Mobil: satu gerakan 34 dtk dari jalan masuk ke transmisi lalu keluar. Skala berpindah dengan mulus: rumah → dinding toren → ikut sinar matahari menembus dinding → masuk air → sel lumut membelah.
+4. **Cerita = keputusan penonton.** Buka dengan benda nyata yang bermasalah (ember air hijau, mobil mogok), bandingkan pilihan dengan angka bersumber ("±Rp2 jt · Harga Tokopedia, 24 Nov 2026"), jelaskan mekanismenya, tutup dengan kesimpulan yang berguna ("Selisih harga = beli gelap. Gelap nggak harus mahal."), lalu **kembali ke gambar pembuka** supaya video berputar mulus.
+5. **Tulisan membantu penonton tanpa suara**: judul bab tetap di atas dengan kata kunci berwarna ("Dinding toren murah: **tipis**"), kartu cek yang berubah mengikuti cerita ("Lumut butuh: air ✓ cahaya ✓ makanan ✓"), penanda skala dan waktu ("ILUSTRASI · diperbesar", "hitungan minggu"), kutipan buku manual atau angka di layar, dan kartu **INTINYA** di akhir.
+
+Wajib di setiap storyboard: dunia tempat cerita terjadi, 1–3 gerakan kamera panjang, judul bab, satu bukti bersumber di layar, kartu INTINYA, dan penutup yang kembali ke pembuka.
+
+## Resep gaya (prompt Futurepedia, kode lengkap di `03 Unlayer\Gaya\3D-Style-Prompts-Part-*.txt`)
+Tampilan dasar Unlayer tetap dunia realistis di atas. Gaya di bawah ini hanya **sisipan untuk satu adegan** yang butuh cara pandang khusus, supaya identitas seri tidak berubah-ubah. Kode gaya memakai kit STAGE yang sama dengan `produksi/kit/panggung.js`, jadi bisa dipindahkan: ambil fungsi pembentuk (mis. `turned`, `helix`, material, cara menata label), bukan seluruh gaya beserta latarnya.
+
+| Kebutuhan adegan | Gaya | Cari di file dengan |
+|---|---|---|
+| Isi benda tanpa membongkar | **X-Ray** (≤ 3 bagian dalam, satu warna hangat untuk bagian kunci) | `Name: X-Ray` |
+| Susunan bagian | **Exploded View** (dipakai Moka Pot) | `Name: Exploded View` |
+| Ukuran dan rancangan | **Blueprint Build** (gambar teknik → rangka → benda padat) | `Name: Blueprint Build` |
+| Sel, molekul, butiran, sesuatu yang diperbesar | **Particle Swarm** | `Name: Particle Swarm` |
+| Cairan, campuran, takaran | **Glass and Light** | `Name: Glass and Light` |
+| Extreme Comparison: angka dan skala | **Data Skyline**, **Toy Blocks** | `Name: Data Skyline` |
+| Aliran dalam sistem (listrik, air, uang) | **White Model**, **Tiny Diorama** | `Name: White Model` |
+| What If: rantai sebab-akibat | **Domino Chain** | `Name: Domino Chain` |
+| What If sejarah dan topik sensitif (perang, tokoh) | **Painted**, **Paper Pop-Up**, **Spotlight Stage** (tidak ada kekerasan realistis) | `Name: Painted` |
+| Deep Dive: garis waktu 3–5 titik | **Museum Gallery** | `Name: Museum Gallery` |
+| Adegan produk afiliasi di akhir | **Studio Product** | `Name: Studio Product` |
+
+File-nya besar (±4 MB): cari baris `Name:` dengan Grep, lalu baca bagian gaya itu saja dengan `offset`/`limit`.
 
 ## Lima teknik khas
 | Teknik | Kapan dipakai | Standar |

@@ -36,7 +36,7 @@ function sebaris(teks) {
   }
   return hasil
 }
-function markdown(teks) {
+export function markdown(teks) {
   const akar = h('div', 'md')
   let daftar = null, para = []
   const tutupPara = () => { if (para.length) akar.append(h('p', '', sebaris(para.join(' ')))); para = [] }

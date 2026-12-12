@@ -1,6 +1,9 @@
 # Brief UNL-NNN — <Judul>
 PIC: Pak Asep · Versi: v01 · Tanggal: <YYYY-MM-DD>
 
+## Format
+What If / How It Works / Hidden Facts / Extreme Comparison / Deep Dive · Sensitivitas: rendah/sedang/tinggi
+
 ## Pertanyaan penonton
 <satu kalimat, bahasa sehari-hari>
 
@@ -10,7 +13,7 @@ PIC: Pak Asep · Versi: v01 · Tanggal: <YYYY-MM-DD>
 ## Manfaat untuk penonton
 <apa yang mereka pahami setelah menonton>
 
-## Mekanisme yang harus terlihat
+## Momen visual yang harus terlihat (mekanisme, skenario, atau perbandingan)
 1.
 
 ## Produk & afiliasi

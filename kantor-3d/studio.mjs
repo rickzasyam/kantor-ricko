@@ -19,7 +19,7 @@ process.emitWarning = emitAsli
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 export const dirKantor = () => process.env.KANTOR_DIR ?? path.join(os.homedir(), '.kantor-ricko')
-export const dirDrive = () => process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Coding\\Unlayer'
+export const dirDrive = () => process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Kantor Ricko\\03 Unlayer'
 export const dirMedia = () => process.env.UNLAYER_MEDIA ?? 'D:\\Unlayer'
 export const roster = () => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'karyawan.json'), 'utf8')) } catch { return [] } }
 
@@ -115,6 +115,13 @@ export function lihat(db, id) {
   }
 }
 
+/** Catatan induk UNL-NNN.md: simpul episode di peta Obsidian, tujuan tautan [[UNL-NNN]] dari catatan karyawan. Tidak menimpa. */
+export function tulisCatatanInduk(folder, id, judul) {
+  try {
+    fs.writeFileSync(path.join(folder, `${id}.md`), `# ${id} · ${judul}\n\nCatatan induk episode untuk peta Obsidian. Catatan apa pun tentang episode ini cukup menautkan [[${id}]].\nStatus terkini ada di Task Control: \`node ../../tools/unlayer.mjs lihat ${id}\`.\n`, { flag: 'wx' })
+  } catch (e) { if (e.code !== 'EEXIST') throw e }
+}
+
 /** Episode baru + folder dokumen (dengan isi template) + folder media. Gagal bikin folder tidak membatalkan episode. */
 export function baru(db, { judul, topik = '', pic = '', tenggat = '', oleh }) {
   judul = bersih(judul)
@@ -135,6 +142,7 @@ export function baru(db, { judul, topik = '', pic = '', tenggat = '', oleh }) {
     for (const s of ['scene', 'audio', 'renders']) fs.mkdirSync(path.join(folder, s), { recursive: true })
     const templat = process.env.UNLAYER_TEMPLATE ?? path.join(ROOT, 'unlayer', 'template')   // env: untuk pengujian
     if (fs.existsSync(templat)) fs.cpSync(templat, folder, { recursive: true, force: false, errorOnExist: false })   // tidak menimpa
+    tulisCatatanInduk(folder, id, judul)
     fs.mkdirSync(media, { recursive: true })
   } catch (e) { peringatan = `Folder belum lengkap (${e.message}). Buat sendiri: ${folder}` }
   db.prepare('UPDATE episode SET folder = ? WHERE id = ?').run(folder, id)
@@ -161,6 +169,33 @@ export function catat(db, id, pesan, oleh) {
 }
 
 // ---------- persetujuan ----------
+
+// Kartu keputusan: ringkasan satu layar untuk Pak Ricko, tampil langsung di kartu Approve web ERP.
+// Dokumen lengkap (storyboard, naskah, review) tetap untuk tim; Pak Ricko cukup membaca kartu ini.
+export const namaRingkas = (gerbang, versi) => `ringkas-${gerbang}-${versiSah(versi)}.md`
+
+/** Untuk CLI karyawan: tolak minta-oke yang belum menyertakan kartu keputusan di folder episode. */
+export function cekRingkas(db, id, gerbang, versi) {
+  const e = ambilEpisode(db, id)
+  pilih(gerbang, GERBANG, 'Gerbang')
+  const f = path.join(e.folder || dirDrive(), namaRingkas(gerbang, versi))
+  if (!fs.existsSync(f)) throw new Error(`Kartu keputusan untuk Pak Ricko belum ada: ${f}\nTulis dulu sesuai format "Kartu keputusan" di karyawan/CLAUDE.md, lalu ulangi minta-oke.`)
+  if (gerbang === 'storyboard') cekReferensi(path.dirname(f))
+  return f
+}
+
+// Keputusan Pak Ricko 12 Des 2026: model harus dibangun dari riset bentuk (manual + foto), bukan dari ingatan,
+// dan bentuknya ikut dinilai di oke storyboard lewat gambar putaran model di samping foto.
+function cekReferensi(folder) {
+  const ref = path.join(folder, 'referensi')
+  const gambar = fs.existsSync(ref) ? fs.readdirSync(ref).filter(n => /\.(jpe?g|png|webp)$/i.test(n)) : []
+  const masalah = []
+  if (!fs.existsSync(path.join(ref, 'referensi.md'))) masalah.push(`- ${path.join(ref, 'referensi.md')} belum ada`)
+  if (gambar.length < 5) masalah.push(`- foto produk di ${ref} baru ${gambar.length}, minimal 5`)
+  const renders = path.join(folder, 'renders')
+  if (!(fs.existsSync(renders) && fs.readdirSync(renders).some(n => /^model-v\d+\.png$/i.test(n)))) masalah.push(`- ${path.join(renders, 'model-vNN.png')} (putaran model di samping foto) belum ada`)
+  if (masalah.length) throw new Error(`Papan referensi belum lengkap untuk oke storyboard:\n${masalah.join('\n')}\nLihat "Papan referensi wajib" di karyawan/CLAUDE.md.`)
+}
 
 export function mintaOke(db, id, gerbang, { versi, file = '', catatan = '', oleh } = {}) {
   const e = ambilEpisode(db, id)
@@ -256,7 +291,7 @@ export function aktifkanJadwal(db, n, ya, oleh) {
 
 /** Pemasangan idempotent: jadwal bawaan + pendaftaran UNL-001 kalau foldernya sudah ada. */
 // Ide dicari tim sendiri dari riset; Pak Asep lalu memilih 5 lewat subagent Opus (aturan di karyawan/pak-asep/CLAUDE.md).
-export const RISET_IDE = 'Riset ide mingguan sesuai skill unlayer-slate-ide (bagian Riset ide): cari 8-10 kandidat dari tren, pertanyaan penonton, video yang sedang naik, produk laris, dan evaluasi minggu lalu; simpan ke folder Riset Ide; lalu interkom Pak Asep supaya ia menyusun slate 5 ide.'
+export const RISET_IDE = 'Riset ide mingguan sesuai skill unlayer-slate-ide (bagian Riset ide): cari 8-10 kandidat lintas lima format (What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) dari berita & viral, tren, pertanyaan penonton, video yang sedang naik, dan evaluasi minggu lalu; produk hanya kalau cocok; simpan ke folder Riset Ide; lalu interkom Pak Asep supaya ia menyusun slate 5 ide.'
 
 export function siapkan(db) {
   const hasil = []
@@ -322,6 +357,17 @@ export async function tunggu(db, { maksJam = 12, jedaMs = 5000, sekarang = () =>
   }
 }
 
+/** Tugas terbuka satu karyawan, dibacakan hook SessionStart (tools/jobdesk.mjs) supaya meja bersih tetap tahu kerjaannya. '' kalau tidak ada. */
+export function tugasKaryawan(db, id) {
+  const baris = daftarEpisode(db).filter(e => e.pic === id).map(e => {
+    const akhir = db.prepare('SELECT waktu, oleh, pesan FROM log WHERE episode = ? ORDER BY id DESC LIMIT 1').get(e.id)
+    return `- ${e.id} ${e.judul} · tahap ${e.tahap}${e.versi ? ` · ${e.versi}` : ''}${e.tenggat ? ` · tenggat ${e.tenggat}` : ''}${e.menunggu ? ' · menunggu oke Pak Ricko' : ''}\n  folder: ${e.folder || '-'}` +
+      (akhir ? `\n  terakhir (${akhir.waktu.slice(0, 16)}, ${akhir.oleh}): ${akhir.pesan}` : '')
+  })
+  if (!baris.length) return ''
+  return `Tugas terbukamu di Task Control (episode dengan PIC ${id}). Baca dokumen di folder episodenya sebelum melanjutkan:\n${baris.join('\n')}\n`
+}
+
 // ---------- ringkasan untuk panel Studio ----------
 
 export function ringkasan(db) {
@@ -329,7 +375,7 @@ export function ringkasan(db) {
   const putusan = db.prepare("SELECT p.*, e.judul FROM persetujuan p JOIN episode e ON e.id = p.episode WHERE p.status IN ('setuju','revisi','tolak') ORDER BY p.diputus DESC, p.id DESC LIMIT 20").all()
   return {
     tahap: TAHAP,
-    karyawan: roster().map(k => ({ id: k.id, nama: k.nama })),
+    karyawan: roster().map(k => ({ id: k.id, nama: k.nama, jabatan: k.jabatan ?? '' })),
     episode: db.prepare('SELECT * FROM episode ORDER BY id').all(),
     persetujuan: [...menunggu, ...putusan],
     tayang: db.prepare('SELECT * FROM tayang ORDER BY episode, kanal').all(),

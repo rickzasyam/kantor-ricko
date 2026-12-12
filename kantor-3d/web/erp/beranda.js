@@ -1,20 +1,21 @@
 // Halaman Home: yang perlu Pak Ricko dulu (persetujuan + karyawan yang tertahan di terminal), lalu
-// tim saat ini, angka kunci, pipeline per tahap, aktivitas (log Task Control + interkom), jadwal
+// tim saat ini, angka kunci, diagram alur (episode per tahap dan PIC, alur.js), aktivitas (log Task Control + interkom), jadwal
 // berikutnya, dan kuota Claude. Tiap panel digambar ulang hanya saat datanya sendiri berubah.
 import { h, pil, lalu, angka, ringkas, panel, kosong, memuat, galat, avatar, lencana, gambarSaatAman } from './ui.js'
 import { toko, ambil, segarkanStudio, menunggu, tertahan, namaOrang, TAHAP_AKTIF } from './data.js'
 import { kartuPersetujuan } from './persetujuan.js'
+import { diagramAlur } from './alur.js'
 import { statusOrang, kuotaRinci, daftarAktivitas, teksKapan, berikutnya, teksJadwal } from './bersama.js'
 
 export function pasang(wadah, rute, ctx) {
   const perlu = panel('Needs you', { id: 'perlu-kamu', kelas: 'panel-perlu' })
   const tim = panel('Team', { id: 'tim-kini', tautan: ['Team', '#/team'] })
-  const pipa = panel('Pipeline', { id: 'pipa', tautan: ['Production', '#/production'] })
+  const pipa = panel('Pipeline', { id: 'pipa', kelas: 'panel-alur', tautan: ['Production', '#/production'] })
   const aktivitas = panel('Activity', { id: 'aktivitas', tautan: ['All activity', '#/production/activity'] })
   const jadwal = panel('Up next', { id: 'jadwal-berikut', tautan: ['Schedule', '#/production/schedule'] })
   const kuota = panel('Claude quota', { id: 'kuota-panel' })
   const kpi = h('section', { class: 'kpi', 'aria-label': 'Key numbers' })
-  wadah.append(h('div', 'beranda', perlu.akar, tim.akar, kpi, h('div', 'kolom', pipa.akar, aktivitas.akar), h('div', 'kolom', jadwal.akar, kuota.akar)))
+  wadah.append(h('div', 'beranda', perlu.akar, tim.akar, kpi, pipa.akar, h('div', 'kolom', aktivitas.akar), h('div', 'kolom', jadwal.akar, kuota.akar)))
 
   let dokumen = {}   // dokumen per episode dari /api/konten, untuk tautan "baca dulu" di kartu persetujuan
   ambil('konten').then(d => { dokumen = Object.fromEntries(d.episode.map(e => [e.id, e.dokumen])); tandaSetuju = ''; gambarPerlu() }).catch(() => {})
@@ -88,17 +89,7 @@ export function pasang(wadah, rute, ctx) {
     const isi = pipa.isi, s = toko.studio
     isi.textContent = ''
     if (!s) return isi.append(toko.studioGalat ? galat(toko.studioGalat, segarkanStudio) : memuat(5))
-    const tahap = s.tahap.filter(t => t.id !== 'batal'), maks = Math.max(1, ...tahap.map(t => s.episode.filter(e => e.tahap === t.id).length))
-    const ul = h('ul', 'pipa')
-    for (const t of tahap) {
-      const eps = s.episode.filter(e => e.tahap === t.id)
-      ul.append(h('li', '', h('a', { class: 'pipa-baris' + (eps.length ? '' : ' nol'), href: '#/production?tahap=' + t.id, 'aria-label': `${t.label}: ${eps.length}` },
-        h('span', 'pipa-label', t.label),
-        h('span', 'pipa-batang', h('i', { style: `width:${eps.length / maks * 100}%` })),
-        h('b', 'pipa-n', String(eps.length)),
-        h('span', 'pipa-ep', eps.map(e => e.id).join(' ')))))
-    }
-    isi.append(ul)
+    isi.append(diagramAlur(s, s.karyawan ?? [], menunggu()))   // daftar tetap: karyawan yang offline tetap punya lajur
     const batal = s.episode.filter(e => e.tahap === 'batal').length
     if (!s.episode.length) isi.append(kosong('No episodes yet', 'Pak Asep adds ideas every Monday (routine "Slate ide mingguan").', { ikon: 'ide' }))
     else if (batal) isi.append(h('div', 'redup kecil pipa-kaki', `${batal} cancelled`))

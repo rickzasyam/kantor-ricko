@@ -79,6 +79,7 @@ async function jalankan() {
         return 0
       case 'minta-oke':
         butuh(pos.length === 2 && opsi.versi, 'minta-oke <ID> <gerbang> --versi vNN [--file ..] [--catatan ..]')
+        S.cekRingkas(db, pos[0], pos[1], opsi.versi)
         S.mintaOke(db, pos[0], pos[1], { versi: opsi.versi, file: opsi.file, catatan: opsi.catatan, oleh })
         console.log(`Permintaan ${pos[1]} ${opsi.versi} untuk ${S.idEpisode(pos[0])} dicatat. Kabari Pak Ricko di Discord, lalu tunggu keputusannya.`)
         return 0

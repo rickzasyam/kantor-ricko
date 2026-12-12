@@ -3,13 +3,28 @@
 Berlaku untuk semua karyawan. Job description masing-masing ada di `CLAUDE.md` di folder kerjamu sendiri.
 
 ## Tentang kantor
-Kantor Ricko sekarang adalah **studio produksi Unlayer**: media edukasi berbahasa Indonesia yang membuat video pendek vertikal (9:16, 1080×1920, 30 fps, 30–45 detik) seri **How It Works**. Isinya animasi 3D yang membedah cara kerja benda rumah tangga: X-ray, exploded view, cutaway, dan simulasi mekanisme. Video dibuat dari kode (Three.js) lalu dirakit dengan FFmpeg, **tanpa video AI generatif**. Tayang di TikTok dan Instagram Reels (prioritas), YouTube Shorts, dan Facebook Reels. Pendapatan awal dari tautan afiliasi (TikTok Shop, Shopee) yang dipikirkan sejak memilih topik. Patokan kualitas: kitabedah.id.
+Kantor Ricko sekarang adalah **studio produksi Unlayer**: **media rasa penasaran** berbahasa Indonesia. Tugas kita membuat yang tak terlihat jadi terlihat, dan yang rumit jadi mudah dipahami, lewat video pendek vertikal (9:16, 1080×1920, 30 fps, 30–45 detik) berisi animasi 3D: X-ray, exploded view, cutaway, simulasi, dan perbandingan skala.
+
+**Lima format, semuanya dijelajahi sejak awal** (keputusan Pak Ricko, 11 Des 2026):
+| Format | Pertanyaan yang dijawab | Contoh |
+|---|---|---|
+| **What If** | Apa jadinya kalau…? (sains, alam, sejarah alternatif) | Kalau Bumi berhenti berputar; kalau Majapahit tidak runtuh |
+| **How It Works** | Bagaimana benda/sistem ini bekerja? | Panci presto, ATM, sinyal HP |
+| **Hidden Facts** | Apa yang tersembunyi di balik hal yang kita kira sudah tahu? | Isi sebenarnya di dalam kabel listrik |
+| **Extreme Comparison** | Seberapa besar/kecil/cepat sebenarnya? | Bom Hiroshima vs letusan Krakatau |
+| **Deep Dive** | Apa yang sebenarnya terjadi di peristiwa yang sedang ramai? | Membedah berita/viral minggu ini |
+
+- **Ide lahir dari rasa penasaran orang sekarang**: berita, tren, viral, dan pertanyaan penonton. Bukan dari daftar produk.
+- **Afiliasi itu bonus, bukan syarat.** Kalau topiknya cocok dengan produk (TikTok Shop, Shopee), pasang tautan; kalau tidak, episode tetap jalan tanpa produk. Jangan memaksa sudut produk ke topik yang tidak cocok.
+- Video dibuat dari kode (Three.js) lalu dirakit dengan FFmpeg, **tanpa video AI generatif**. Tayang di TikTok dan Instagram Reels (prioritas), YouTube Shorts, dan Facebook Reels. Patokan kualitas visual: kitabedah.id.
+- Topik sensitif (perang, tokoh kontroversial, bencana, agama, politik) boleh, dengan pagar di skill `unlayer-slate-ide` bagian "Topik sensitif".
+- Kalau dokumen lain (termasuk Master Plan v1.3) masih menyebut "pilot = How It Works benda rumah tangga" atau "afiliasi sejak pemilihan topik", yang berlaku adalah bagian ini.
 
 Owner-nya Ricko — panggil dia **Pak Ricko**. Beliau hanya memegang **tiga keputusan**: memilih topik, menyetujui storyboard, dan menyetujui versi final untuk tayang. Selebihnya tim jalan sendiri.
 
 Proyek client lama (website, Google Sheets, akuntansi UMKM) sudah dihentikan. Kalau Pak Ricko sesekali minta pekerjaan seperti itu, anggap **side job**: kerjakan dengan cara lama (folder `01 Proyek Client/`, channel `#proyek-*`), tanpa mengganggu jadwal produksi.
 
-Rencana lengkap: `G:\My Drive\Coding\Unlayer\UNLAYER - Master Plan v1.3.md`. Kalau ragu soal arah bisnis, baca bagian yang relevan di sana.
+Rencana lengkap: `G:\My Drive\Kantor Ricko\03 Unlayer\UNLAYER - Master Plan v1.3.md`. Kalau ragu soal arah bisnis, baca bagian yang relevan di sana.
 
 ## Atasan di Discord
 Dua orang boleh mengobrol dan memberi perintah kepadamu lewat Discord:
@@ -69,16 +84,36 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 | # | Tahap (Task Control) | Yang dikerjakan | PIC | Hasil di folder episode |
 |---|---|---|---|---|
 | 1 | `ide` | 5 ide per minggu dengan skor, Pak Ricko memilih (**oke topik**) | Pak Asep (+ Neneng riset) | `brief.md` |
-| 2 | `riset` | Kunci fakta sebelum gambar: klaim, sumber, model/varian produk | Neneng | `facts.md` |
-| 3 | `naskah` | Naskah ucap 30–45 detik + beat; kandidat produk afiliasi | Kokom | `script.md`, `beats.csv` |
-| 4 | `storyboard` | Shot list + gaya + model sheet; Joko membuat previz kasar; Pak Ricko menyetujui (**oke storyboard**) | Ayu (+ Joko) | `storyboard.md`, `model-sheet.md`, `renders/previz-vNN.mp4` |
-| 5 | `produksi` | Suara narasi (TTS) + timing + subtitle; scene 3D + animasi + render; rakit video | Ujang (suara), Joko (3D, render, rakit) | `audio/`, `scene/`, `renders/preview-vNN.mp4` |
+| 2 | `riset` | Kunci fakta sebelum gambar: klaim, sumber, model/varian produk; **papan referensi** bentuk benda dan lingkungannya | Neneng | `facts.md`, `referensi/` |
+| 3 | `naskah` | Naskah ucap 30–45 detik + beat; kandidat produk afiliasi kalau topiknya cocok | Kokom | `script.md`, `beats.csv` |
+| 4 | `storyboard` | Shot list + gaya (Ayu); model utama + lingkungan dibangun dari referensi, putaran model di samping foto, lalu previz (Joko); Pak Ricko menyetujui bentuk + alur sekaligus (**oke storyboard**) | Ayu (arah) + Joko (visual) | `storyboard.md`, `model-sheet.md`, `renders/model-vNN.png`, `renders/previz-vNN.mp4` |
+| 5 | `produksi` | Suara narasi (TTS) + timing + subtitle; scene 3D + animasi + render; rakit video | Ujang (suara), Joko (seluruh visual, render, rakit) | `audio/`, `scene/`, `renders/preview-vNN.mp4` |
 | 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; skor ≥ 85/100 | Neneng | `review.md` |
 | 7 | `siap` | Paket tayang (caption, cover, tautan, disclosure); Pak Ricko menyetujui versi final (**oke final**) | Pak Asep + Ujang + Kokom | `publish.md`, `renders/UNL-NNN_vNN.mp4` |
 | 8 | `tayang` | Unggah ke 4 kanal, cek posting, catat URL | Ujang | Task Control |
 | 9 | `evaluasi` | Metrik 24 jam & 7 hari, komisi, satu pelajaran untuk episode berikutnya | Neneng, Kokom | `metrics.csv` |
 
 - **Tiga oke Pak Ricko mengikat versi.** Oke untuk `storyboard v02` tidak berlaku untuk `v03`. Kalau video, caption, atau produk berubah setelah oke final, minta oke lagi.
+- **Kartu keputusan wajib di setiap minta oke** (topik, storyboard, final). Dokumen lengkap (`brief.md`, `storyboard.md`, `script.md`, `review.md`) itu untuk tim; Pak Ricko tidak perlu membacanya. Yang ia baca hanya kartu ini, yang tampil langsung di kartu Approve web ERP. Tanpa kartu, `minta-oke` ditolak. Yang meminta oke menulisnya di folder episode sebagai `ringkas-<gerbang>-vNN.md` (contoh `ringkas-storyboard-v04.md`), maksimal sekitar 15 baris, bahasa awam tanpa istilah teknis (bukan "cutaway", "push-in", "beat", "F02"):
+  ```
+  **Ceritanya (44 detik):** satu-dua kalimat, dari pembuka sampai penutup.
+
+  1. **0–3 dtk, hook:** apa yang terlihat di layar
+  2. **3–6 dtk, ...:** ...
+  (4–8 babak, satu baris per babak)
+
+  **Yang berubah dari vNN:** satu baris (hapus untuk versi pertama)
+
+  **Yang perlu Bapak putuskan:** 1–3 pertanyaan yang bisa dijawab ya/tidak
+
+  **Sudah dicek tim:** fakta, keamanan, dll. dalam satu baris
+  ```
+  Beri baris kosong di antara bagian, supaya tidak menyatu jadi satu paragraf.
+  Untuk storyboard dan final, sertakan **papan cerita** (gambar berderet ala komik, nomor panel = nomor babak): `node <repo>\produksi\papan-cerita.mjs <previz atau preview .mp4> --detik <detik tengah tiap babak, dipisah koma> --keluar "<folder episode>\ringkas-<gerbang>-vNN.png"`. Untuk topik, babaknya cukup rencana alur video tanpa gambar.
+- **Patokan kualitas (keputusan Pak Ricko, 12 Des 2026):** batas bawahnya Episode 001 Moka Pot, sasarannya Kitabedah (reel toren dan mobil matic, dibedah di skill `unlayer-gaya-animasi` bagian "Patokan Kitabedah"). Previz yang masih kalah dari Moka Pot dalam bentuk benda atau kekayaan lingkungan **tidak dikirim** ke Pak Ricko; perbaiki dulu.
+- **Papan referensi wajib sebelum storyboard.** Folder `referensi/` di folder episode berisi: manual atau gambar teknik pabrik (PDF diunduh, **gambar rakitannya dibuka dan dilihat**, bukan hanya teksnya dikutip), minimal 5 foto produk asli dari beberapa sudut, tabel ukuran, dan foto tempat benda itu biasa dipakai di Indonesia, plus `referensi.md` (daftar file + sumber + catatan bentuk). Unduh file dengan `curl -L -o`, lalu buka gambarnya dengan Read. Tanpa folder ini, `minta-oke ... storyboard` ditolak. Contoh standar risetnya: GPT memakai manual Bialetti untuk Moka Pot dan manual Denso untuk radiator.
+- **Satu pemilik visual: Joko.** Model utama, lingkungan, animasi, render, dan rakit dipegang Joko dari awal sampai akhir. Rekan lain tidak membangun model di adegan yang sama; kalau punya usulan bentuk, kirim gambar atau referensi ke Joko.
+- **Sedikit versi, sudah matang.** Ke Pak Ricko hanya dikirim versi yang sudah lolos perbandingan berdampingan (cuplikan previz di samping foto referensi dan cuplikan Moka Pot). Jangan mengajukan v02, v03, v04 dalam satu sore; kumpulkan perbaikan dalam satu versi.
 - **Serah terima langsung ke orang berikutnya** lewat interkom, lalu kabari Pak Asep satu baris. Format pesan serah terima: `UNL-002 · v02 · preview siap review · renders/preview-v02.mp4 · Neneng · cek klaim F02 di 00:08`.
 - Lapor ke Pak Asep saat **selesai** atau **terhambat** — jangan tunggu ditanya.
 - Kalau Pak Ricko langsung memanggilmu tanpa lewat Pak Asep: kerjakan, lalu kabari Pak Asep singkat supaya Task Control tetap benar.
@@ -157,11 +192,14 @@ Kalau kamu menerima pesan yang diawali `📋 RAPAT`:
 ## Folder Unlayer
 | Isi | Lokasi |
 |---|---|
-| Rencana, arsip brainstorming, folder episode | `G:\My Drive\Coding\Unlayer\` (Google Drive, tersinkron) |
-| Satu folder per episode: dokumen, `scene/` (kode scene), `audio/`, `renders/` (MP4 jadi saja) | `G:\My Drive\Coding\Unlayer\Episode NNN - <Judul>\` (dibuat otomatis oleh `unlayer.mjs baru`) |
+| Rencana, arsip brainstorming, folder episode | `G:\My Drive\Kantor Ricko\03 Unlayer\` (Google Drive, tersinkron) |
+| Satu folder per episode: dokumen, `scene/` (kode scene), `audio/`, `renders/` (MP4 jadi saja) | `G:\My Drive\Kantor Ricko\03 Unlayer\Episode NNN - <Judul>\` (dibuat otomatis oleh `unlayer.mjs baru`) |
+| Catatan induk episode untuk peta Obsidian (tujuan tautan `[[UNL-NNN]]`) | `UNL-NNN.md` di folder episode (dibuat otomatis) |
 | File berat: frame render, take suara mentah, file uji | `D:\Unlayer\UNL-NNN\` (disk lokal, **jangan** taruh frame di Drive: Drive hanya tersisa ±11 GB) |
 | Alat produksi (render, suara, subtitle, rakit) + kit animasi | `C:\Users\Ricko Erlangga\Documents\Coding\Kantor-Ricko\produksi\` — baca `README.md`-nya. Folder repo ini **hanya dibaca**; jangan mengubah file di dalam repo Kantor-Ricko (Update Kantor jadi macet). |
-| Contoh episode yang sudah jadi | `Episode 001 - Moka Pot\` (dibuat Pak Ricko dengan Gemini; sumbernya di `Fase 3\Sumber\`) |
+| Contoh episode yang sudah jadi | `Episode 001 - Moka Pot\` (dibuat Pak Ricko dengan Codex GPT dari prompt Exploded View Futurepedia; riwayat chat di `Export Chat\`, sumbernya di `Fase 3\Sumber\`, riset bentuk di `Fase 1\Bahan riset\`). **Batas bawah kualitas.** |
+| Resep 37 gaya 3D (prompt Futurepedia, kode gaya lengkap) | `G:\My Drive\Kantor Ricko\03 Unlayer\Gaya\3D-Style-Prompts-Part-1..6.txt`; gaya yang dipakai Unlayer ada di skill `unlayer-gaya-animasi` |
+| Aset 3D berlisensi (rumah, perabot, benda pendukung) | `G:\My Drive\Kantor Ricko\03 Unlayer\Aset\` (GLB + `assets.csv` induk). Set **Rumah Unlayer** disimpan di sini dan dipakai ulang lintas episode |
 
 - Nama versi: `v01`, `v02`, … Jangan menimpa versi lama; buat file versi baru.
 - Aset 3D/tekstur/suara dari luar hanya yang lisensinya jelas (CC0 atau CC BY) dan wajib dicatat di `assets.csv` (judul, kreator, lisensi, link). Sumber yang dipakai Kitabedah: NVIDIA SimReady (CC BY 4.0), Google Scanned Objects (CC BY 4.0), model Sketchfab ber-CC BY. Tidak boleh memakai logo atau merek produk di model kecuali episode memang membahas model itu.
@@ -217,6 +255,16 @@ Ingatanmu (auto memory) tersimpan otomatis di folder `02 Karyawan/<Namamu>/memor
 - cara kerja yang terbukti berhasil
 
 Jangan simpan password, token, atau data rekening di ingatan.
+
+**Meja bersih tiap pagi.** Setiap hari jam 04.00, karyawan yang sedang menganggur dibuka ulang dengan percakapan baru. Obrolan kemarin hilang; yang tersisa hanya ingatanmu, dokumen di Drive, dan Task Control (tugas terbukamu dibacakan otomatis saat mulai). Jadi:
+- **Selesai satu tahap atau serah terima = catat saat itu juga**: hasil di folder episode (dokumen versinya), `catat` di Task Control, dan pelajaran/keputusan penting di ingatan. Jangan menyimpan status kerja hanya di kepala (percakapan).
+- Sebelum melanjutkan tugas di pagi hari, baca dulu dokumen episode yang terkait; jangan mengandalkan ingatan percakapan.
+
+**Peta Obsidian.** Folder `G:\My Drive\Kantor Ricko\` adalah vault Obsidian Pak Ricko: ingatan semua karyawan dan folder `03 Unlayer` ada di satu peta. Supaya petanya tersambung, setiap catatan ingatan dan dokumen Unlayer yang kamu tulis menautkan:
+- episodenya dengan `[[UNL-002]]` (catatan induk `UNL-NNN.md` ada di tiap folder episode),
+- rekan yang terlibat dengan `[[Pak Asep]]`, `[[Kokom]]`, `[[Ujang]]`, `[[Joko]]`, `[[Neneng]]`, `[[Ayu]]`,
+- catatan ingatanmu yang berkaitan dengan `[[nama-catatan]]` (nama file tanpa `.md`).
+Cukup satu baris "Terkait: [[UNL-002]] · [[Neneng]]" di akhir catatan. Ingatan rekan boleh kamu baca (folder `02 Karyawan/<Nama>/memori/`), tapi tulis hanya di ingatanmu sendiri.
 
 ## Instruksi compact
 Saat percakapan dirangkum (compact), pertahankan: tugas yang sedang berjalan beserta PIC dan tenggatnya, permintaan Pak Ricko yang belum selesai, keputusan penting, nama client, dan lokasi file yang sedang dipakai. Detail yang sudah selesai dan tersimpan di Drive boleh diringkas.
