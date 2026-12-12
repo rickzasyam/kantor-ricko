@@ -63,6 +63,10 @@ test('Connect: butuh App ID + secret, state sekali pakai, token halaman tersimpa
   const state = alamat.searchParams.get('state')
   assert.deepEqual(await M.selesaiConnect(state, 'KODE'), { halaman: 'Unlayer', instagram: 'unlayer.id' })
   await assert.rejects(M.selesaiConnect(state, 'KODE'), /expired or was already used/)
+  // Aplikasi baru (Facebook Login for Business): config_id menggantikan scope
+  K.ubahKanal('facebook', { nilai: { app_id: '999', config_id: '555' } })
+  const baru = new URL(M.mulaiConnect('https://kantor.x.ts.net/oauth/meta')).searchParams
+  assert.equal(baru.get('config_id'), '555'); assert.equal(baru.get('scope'), null)
   const fb = K.daftarKanal().find(k => k.id === 'facebook'), ig = K.daftarKanal().find(k => k.id === 'instagram')
   assert.equal(fb.status, 'api'); assert.equal(fb.nilai.page_id, '111'); assert.equal(fb.nilai.app_id, '999')
   assert.equal(ig.status, 'api'); assert.equal(ig.nilai.ig_user_id, '222')
