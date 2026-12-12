@@ -10,11 +10,11 @@ export const dirKantor = () => process.env.KANTOR_DIR ?? path.join(os.homedir(),
 const k = (id, label, rahasia, bantuan) => ({ id, label, rahasia, bantuan })
 
 // Urutan = urutan tampil. kolom = isian ID/kredensial per platform. Instagram + Facebook dipakai meta.mjs
-// (tombol Connect mengisi page/IG ID dan token sendiri); TikTok dan YouTube belum dipakai alat apa pun.
+// (tombol Connect mengisi page/IG ID dan token sendiri), YouTube dipakai youtube.mjs; TikTok belum.
 export const PLATFORM = [
   { id: 'tiktok', nama: 'TikTok', jenis: 'sosial', kolom: [k('client_key', 'Client key', true, 'TikTok for Developers > your app'), k('client_secret', 'Client secret', true, 'TikTok for Developers > your app'), k('access_token', 'Access token', true, 'Content Posting API token')] },
   { id: 'instagram', nama: 'Instagram', jenis: 'sosial', kolom: [k('ig_user_id', 'Instagram user ID', false, 'Filled in by Connect on the Facebook card'), k('access_token', 'Access token', true, 'Filled in by Connect on the Facebook card')] },
-  { id: 'youtube', nama: 'YouTube', jenis: 'sosial', kolom: [k('client_id', 'Client ID', true, 'Google Cloud Console > OAuth client'), k('client_secret', 'Client secret', true, 'Google Cloud Console > OAuth client'), k('refresh_token', 'Refresh token', true, 'YouTube Data API v3')] },
+  { id: 'youtube', nama: 'YouTube', jenis: 'sosial', kolom: [k('client_id', 'Client ID', false, 'Google Cloud > APIs & Services > Clients'), k('client_secret', 'Client secret', true, 'Same OAuth client'), k('channel_id', 'Channel ID', false, 'Filled in by Connect'), k('refresh_token', 'Refresh token', true, 'Filled in by Connect')] },
   { id: 'facebook', nama: 'Facebook', jenis: 'sosial', kolom: [k('app_id', 'Meta App ID', false, 'developers.facebook.com > your app > App settings > Basic'), k('app_secret', 'Meta App secret', true, 'Same page, App secret > Show'), k('config_id', 'Login configuration ID', false, 'Facebook Login for Business > Configurations'), k('page_id', 'Page ID', false, 'Filled in by Connect'), k('page_access_token', 'Page access token', true, 'Filled in by Connect')] },
   { id: 'tiktok-shop', nama: 'TikTok Shop Affiliate', jenis: 'afiliasi', kolom: [k('creator_id', 'Creator ID', false, 'TikTok Shop creator ID')] },
   { id: 'shopee', nama: 'Shopee Affiliate', jenis: 'afiliasi', kolom: [k('affiliate_id', 'Affiliate ID', false, 'Shopee Affiliate account'), k('app_id', 'App ID', false, 'Shopee Affiliate Open API'), k('app_secret', 'App secret', true, 'Shopee Affiliate Open API')] },

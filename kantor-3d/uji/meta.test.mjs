@@ -110,7 +110,7 @@ test('perintah unggah: ditolak tanpa oke final, --coba menampilkan caption, ungg
   const r = await jalankan('meta')
   assert.equal(r.kode, 0, r.stderr); assert.match(r.stdout, /instagram: tayang https:\/\/www.instagram.com\/reel\/abc\//)
   assert.deepEqual(S.lihat(db, e.id).tayang.map(t => [t.kanal, t.status, t.url]), [['facebook', 'tayang', 'https://www.facebook.com/reel/V1'], ['instagram', 'tayang', 'https://www.instagram.com/reel/abc/']])
-  assert.match((await jalankan('instagram')).stdout, /sudah tayang, dilewati/)
+  assert.match((await jalankan('instagram')).stdout, /sudah terunggah \(tayang\), dilewati/)
   db.close()
 })
 

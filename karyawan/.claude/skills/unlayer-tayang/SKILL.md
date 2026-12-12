@@ -41,15 +41,16 @@ Merek/model · varian/SKU · penjual · program afiliasi (TikTok Shop / Shopee A
 |---|---|---|
 | TikTok | TikTok Studio / penjadwal resmi; operator akun (Pak Ricko) mengonfirmasi di aplikasi | waktu, URL, tautan produk muncul |
 | Instagram Reels | **Otomatis**: `node ../../tools/unlayer.mjs unggah UNL-NNN instagram` (lihat di bawah); tag produk tetap dipasang manual di aplikasi | URL Reel (dicatat otomatis), tag produk |
-| YouTube Shorts | YouTube Data API (setelah akses siap) atau YouTube Studio | ID/URL Shorts, visibilitas |
+| YouTube Shorts | **Otomatis**: `node ../../tools/unlayer.mjs unggah UNL-NNN youtube` (judul = baris pertama caption) | URL Shorts (dicatat otomatis), visibilitas |
 | Facebook Reels | **Otomatis**: `node ../../tools/unlayer.mjs unggah UNL-NNN facebook` ke Page Unlayer | URL Reel (dicatat otomatis) |
 
-### Unggah otomatis Instagram + Facebook
-- Syarat: oke final, video `renders/UNL-NNN_vNN.mp4` versi yang di-oke, dan `publish.md` berisi bagian `## Instagram ...` dan `## Facebook ...` dengan baris `Caption:` (boleh lanjut beberapa baris) dan `Hashtag:`. Keduanya digabung jadi caption.
-- Cek dulu tanpa mengunggah: `unggah UNL-NNN meta --coba ya` (mencetak video + caption per kanal). Lalu `unggah UNL-NNN meta` (= instagram + facebook). Kanal yang sudah `tayang` dilewati, jadi aman diulang setelah satu kanal gagal.
+### Unggah otomatis Instagram, Facebook, YouTube
+- Syarat: oke final, video `renders/UNL-NNN_vNN.mp4` versi yang di-oke, dan `publish.md` berisi bagian `## Instagram ...`, `## Facebook ...`, dan `## YouTube ...` dengan baris `Caption:` (boleh lanjut beberapa baris) dan `Hashtag:`. Keduanya digabung jadi caption.
+- Cek dulu tanpa mengunggah: `unggah UNL-NNN meta --coba ya` (mencetak video + caption per kanal). Lalu `unggah UNL-NNN semua` (= instagram + facebook + youtube; `meta` = IG+FB saja). Kanal yang sudah terunggah dilewati, jadi aman diulang setelah satu kanal gagal.
+- YouTube: baris pertama caption menjadi judul (maksimal 100 karakter), jadi baris pertama = hook. Selama proyek Google Unlayer belum lolos audit YouTube, video **terunggah sebagai private**: tercatat `dijadwalkan` + URL, lalu kabari Pak Ricko satu baris untuk mengubahnya ke Public di YouTube Studio.
 - URL tayang langsung tercatat di Task Control; tetap buka posting-nya untuk cek (langkah "Setelah tayang").
 - Galat "belum tersambung" = Pak Ricko perlu klik **Connect Facebook & Instagram** di halaman Channels. Galat lain: catat `tayang ... --status gagal --catatan "<pesan>"`, lapor ke Pak Ricko, jangan coba berulang-ulang (batas Facebook 30 unggahan API per 24 jam).
-- TikTok dan YouTube belum otomatis: tetap jalur manual di bawah.
+- TikTok belum otomatis: tetap jalur manual di bawah.
 
 Selama akun/API belum siap: siapkan paket lengkap + file video/cover di folder episode, lalu tulis untuk Pak Ricko langkah unggah manual per kanal (singkat, berurutan, sebut di mana caption dan tautan ditempel).
 

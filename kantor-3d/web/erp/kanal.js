@@ -5,6 +5,10 @@ import { h, ikon, pil, lalu, panel, memuat, galat, tombol, segmen, kabar } from 
 import { api, ambil, lupakan, token } from './data.js'
 
 const STATUS = { belum: ['Not set up', 'mati'], akun: ['Account created', 'biru'], api: ['API connected', 'hijau'] }
+const SAMBUNG = {
+  meta: { id: 'meta', judul: 'Meta connection', nama: 'Facebook & Instagram', siap: k => k.nilai.app_id && k.rahasia.app_secret?.ada, petunjuk: 'In your Meta app, add this to Facebook Login > Settings > Valid OAuth Redirect URIs:', belum: 'Save the Meta App ID and App secret first (Edit).' },
+  youtube: { id: 'youtube', judul: 'Google connection', nama: 'YouTube', siap: k => k.nilai.client_id && k.rahasia.client_secret?.ada, petunjuk: 'In Google Cloud, add this to your OAuth client > Authorized redirect URIs:', belum: 'Save the Client ID and Client secret first (Edit).' },
+}
 const MONOGRAM = { tiktok: 'Tt', instagram: 'Ig', youtube: 'Yt', facebook: 'Fb', 'tiktok-shop': 'TS', shopee: 'Sp' }
 
 export function pasang(wadah, rute, ctx) {
@@ -22,8 +26,8 @@ export function pasang(wadah, rute, ctx) {
     if (!data) { isi.textContent = ''; return isi.append(gagal ? galat(gagal, () => muat(true)) : memuat(6)) }
     if (!isi.querySelector('.kanal-grid')) {
       isi.textContent = ''
-      isi.append(h('div', 'catatan-info', ikon('info', 16), h('p', '', h('b', '', 'Auto-posting works for Instagram and Facebook. '),
-        'Connect them once on the Facebook card; after your final approval Ujang posts there through the API. TikTok and YouTube are still posted by hand. Keys saved here stay on this PC (in the .kantor-ricko folder) and are never shown again.')))
+      isi.append(h('div', 'catatan-info', ikon('info', 16), h('p', '', h('b', '', 'Auto-posting works for Instagram, Facebook and YouTube. '),
+        'Connect them once (Facebook card, YouTube card); after your final approval Ujang posts there through the API. TikTok is still posted by hand. Keys saved here stay on this PC (in the .kantor-ricko folder) and are never shown again.')))
       for (const [jenis, judul, ket] of [['sosial', 'Social channels', 'Where Unlayer videos are published'], ['afiliasi', 'Affiliate programs', 'Product links in video descriptions']]) {
         const p = panel(judul, { id: 'kanal-' + jenis })
         p.kanan.append(h('span', 'redup kecil', ket))
@@ -62,24 +66,26 @@ export function pasang(wadah, rute, ctx) {
         k.jenis === 'sosial' && baris('Posts', t.jumlah ? `${t.jumlah} published` : h('span', 'redup', 'Nothing published yet'),
           t.terakhir && h('span', 'redup', ` · last `), t.terakhir && h('a', { class: 'ep-id', href: '#/production/' + t.terakhir.episode }, t.terakhir.episode), t.terakhir && h('span', 'redup', ' ' + lalu(t.terakhir.waktu)))),
       h('div', 'kanal-kunci', h('h4', '', k.kolom.some(c => c.rahasia) ? 'API credentials' : 'IDs'), h('ul', '', kunci)),
-      k.id === 'facebook' && sambungMeta(k),
+      k.id === 'facebook' && sambung(k, SAMBUNG.meta),
+      k.id === 'youtube' && sambung(k, SAMBUNG.youtube),
       k.id === 'instagram' && h('p', 'redup kecil', 'Connected together with Facebook: use Connect on the Facebook card.'),
       h('div', 'kanal-kaki', tombol('Edit', { ikon: 'kunci', kelas: 'kecil', label: `Edit ${k.nama}`, onclick: () => { sunting.add(k.id); const b = tukar(k.id, kartuSunting(k)); b.querySelector('[role=radio][aria-checked=true]')?.focus() } })))
     el.tanda = JSON.stringify(k)
     return el
   }
   /** Tombol Connect Meta: membuka Facebook Login; kembaliannya (/oauth/meta) menyimpan token Page + Instagram. */
-  function sambungMeta(k) {
-    const siap = k.nilai.app_id && k.rahasia.app_secret?.ada
-    const kembali = location.origin + '/oauth/meta'
+  /** Tombol Connect: membuka login Meta/Google; kembaliannya (/oauth/<id>) menyimpan kunci di kartu. */
+  function sambung(k, s) {
+    const siap = s.siap(k)
+    const kembali = location.origin + '/oauth/' + s.id
     return h('div', 'kanal-kunci',
-      h('h4', '', 'Meta connection'),
-      h('p', 'redup kecil', 'In your Meta app, add this to Facebook Login > Settings > Valid OAuth Redirect URIs:'),
+      h('h4', '', s.judul),
+      h('p', 'redup kecil', s.petunjuk),
       h('code', '', kembali),
-      !location.origin.startsWith('https:') && h('p', 'redup kecil', 'Meta only accepts https addresses: open the office from its Tailscale address (https://…ts.net) before you connect.'),
+      !location.origin.startsWith('https:') && h('p', 'redup kecil', 'Open the office from its Tailscale address (https://…ts.net) before you connect, so this address matches.'),
       h('div', 'kanal-kaki', siap
-        ? h('a', { class: 'tombol utama kecil', href: `/api/meta/connect?token=${encodeURIComponent(token)}&asal=${encodeURIComponent(location.origin)}`, target: '_blank', rel: 'noopener' }, k.status === 'api' ? 'Reconnect Facebook & Instagram' : 'Connect Facebook & Instagram')
-        : h('span', 'redup kecil', 'Save the Meta App ID and App secret first (Edit).')))
+        ? h('a', { class: 'tombol utama kecil', href: `/api/${s.id}/connect?token=${encodeURIComponent(token)}&asal=${encodeURIComponent(location.origin)}`, target: '_blank', rel: 'noopener' }, (k.status === 'api' ? 'Reconnect ' : 'Connect ') + s.nama)
+        : h('span', 'redup kecil', s.belum)))
   }
   /** Ganti kartu di tempatnya; kembalikan kartu baru. */
   function tukar(id, baru) { kartu.get(id).replaceWith(baru); kartu.set(id, baru); return baru }
