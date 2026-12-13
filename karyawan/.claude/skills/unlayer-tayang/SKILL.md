@@ -38,6 +38,8 @@ Merek/model · varian/SKU · penjual · program afiliasi (TikTok Shop / Shopee A
 
 **Tautan Shopee Affiliate** dibuat sendiri, tanpa menunggu Pak Ricko: `node ../../tools/unlayer.mjs tautan-shopee UNL-NNN <link produk shopee.co.id>` mencetak satu link pendek per kanal (laporan klik Shopee jadi tahu kanal mana yang menjual) dan mencatatnya di riwayat episode. Tempel di bagian kanal yang cocok di `publish.md`. TikTok: link di caption tidak bisa diklik, jadi arahkan ke link di bio. Keranjang kuning TikTok Shop baru bisa setelah @unlayer.id punya 600 followers; sebelum itu jangan menulis CTA "keranjang kuning". Galat "Kunci Shopee belum diisi" = minta Pak Ricko mengisi App ID + secret di kartu Shopee.
 
+**Halaman produk (link bio).** Bio TikTok dan IG berisi satu link tetap: `https://unlayer-id.github.io/produk.html?dari=tiktok` / `?dari=instagram`. Halaman itu menampilkan produk per episode dari `produk.json` di repo situs (`C:\Users\Ricko Erlangga\Documents\Coding\unlayer-id.github.io`, terpisah dari repo kantor). Saat episode dengan produk tayang, Kokom menambah satu entri `{ "id": "UNL-NNN", "judul": ..., "produk": [{ "nama", "toko": "Shopee", "tautan": { "tiktok", "instagram", "facebook", "youtube" } }] }` (link dari `tautan-shopee` atau dari Pak Ricko), cek `node -e "JSON.parse(require('fs').readFileSync('produk.json','utf8'))"`, lalu `git pull`, `git commit`, `git push`; halaman berubah dalam beberapa menit. Ubah hanya `produk.json`. Caption TikTok/IG: "Produk ada di link bio, cari #NNN". Tag produk langsung di video baru bisa setelah 600 followers (TikTok) dan 1.000 followers (Instagram).
+
 ## Jalur unggah per kanal
 | Kanal | Jalur | Yang dicatat |
 |---|---|---|
