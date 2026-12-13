@@ -36,7 +36,8 @@ try { studio = await import('./studio.mjs') } catch (e) { console.error('Studio 
 import * as kanal from './kanal.mjs'
 import * as meta from './meta.mjs'
 import * as youtube from './youtube.mjs'
-const PENYEDIA = { meta, youtube }   // tombol Connect di halaman Channels
+import * as tiktok from './tiktok.mjs'
+const PENYEDIA = { meta, youtube, tiktok }   // tombol Connect di halaman Channels
 import { pindaiKonten, sajikanBerkas } from './konten.mjs'
 const POLA_MODEL = /^[A-Za-z0-9._\[\]-]{1,80}$/
 const JENDELA_KONTEKS = 200_000   // sama dengan CLAUDE_CODE_AUTO_COMPACT_WINDOW di kantor-settings.json
@@ -301,7 +302,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
       if (jalur === '/vendor/three.module.js' || jalur === '/vendor/three.core.js') return sajikan(res, VENDOR, jalur.slice(8), true)
       if (jalur.startsWith('/vendor/jsm/')) return sajikan(res, path.join(VENDOR, '..', 'examples', 'jsm'), jalur.slice(12), true)   // GLTFLoader dkk.
       // Kembalian Facebook Login: tanpa token kantor (Facebook tidak membawanya); yang menjaga adalah state sekali pakai.
-      const mo = /^\/oauth\/(meta|youtube)$/.exec(jalur)
+      const mo = /^\/oauth\/(meta|youtube|tiktok)$/.exec(jalur)
       if (req.method === 'GET' && mo) {
         let isi
         try {
@@ -309,6 +310,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
           const r = await PENYEDIA[mo[1]].selesaiConnect(url.searchParams.get('state'), url.searchParams.get('code'))
           siar('kanal', {})
           isi = mo[1] === 'youtube' ? `Connected: YouTube channel "${r.kanal}".`
+            : mo[1] === 'tiktok' ? `Connected: TikTok account "${r.akun}". Finished videos will arrive in your TikTok inbox as drafts.`
             : `Connected: Facebook Page "${r.halaman}"${r.instagram ? ` and Instagram @${r.instagram}` : ', but no Instagram account is linked to this Page'}.`
         } catch (e) { isi = 'Not connected: ' + e.message }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
@@ -345,7 +347,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
           const hasil = kanal.ubahKanal(mk[2], b, tayangKanal()); siar('kanal', {}); return json(res, 200, hasil)
         } catch (e) { return json(res, /^Unknown (channel|integration)$/.test(e.message) ? 404 : 400, { galat: e.message }) }
       }
-      const mc = /^\/api\/(meta|youtube)\/connect$/.exec(jalur)
+      const mc = /^\/api\/(meta|youtube|tiktok)\/connect$/.exec(jalur)
       if (req.method === 'GET' && mc) {
         // asal = alamat ERP di browser (127.0.0.1 atau alamat Tailscale), dipakai sebagai redirect_uri
         const asal = url.searchParams.get('asal') ?? ''

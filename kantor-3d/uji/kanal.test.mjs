@@ -34,7 +34,7 @@ test('kanal: daftar, ubah, topeng rahasia, validasi, SSE, tayang', async () => {
     const awal = (await ambil('/api/kanal')).kanal
     assert.deepEqual(awal.map(k => k.id), ['tiktok', 'instagram', 'youtube', 'facebook', 'tiktok-shop', 'shopee'])
     assert.equal(awal[0].status, 'belum'); assert.equal(awal[0].mode, 'manual')
-    assert.deepEqual(awal[0].rahasia.client_key, { ada: false, ujung: null, diubah: null })
+    assert.deepEqual(awal[0].rahasia.client_secret, { ada: false, ujung: null, diubah: null })
     assert.deepEqual(awal[0].tayang, { jumlah: 1, terakhir: { episode: 'UNL-001', url: 'https://t.example/1', waktu: '2026-07-01T10:00:00Z' } })
     assert.deepEqual(awal[4].kolom.map(c => c.id), ['creator_id'])
 
@@ -67,16 +67,16 @@ test('kanal: daftar, ubah, topeng rahasia, validasi, SSE, tayang', async () => {
     assert.equal(dihapus.rahasia.client_secret.ada, false)
 
     // validasi: semua 400/404, pesan tidak memuat rahasia, dan tidak ada yang berubah separuh
-    const buruk = [['/api/kanal/tiktok', { status: 'x' }], ['/api/kanal/tiktok', { mode: 'x' }], ['/api/kanal/tiktok', { nilai: { client_key: 'a' } }],
-      ['/api/kanal/tiktok', { rahasia: { handle: 'a' } }], ['/api/kanal/instagram', { rahasia: { ig_user_id: 'a' } }], ['/api/kanal/tiktok', { rahasia: { client_key: 'a\nb' } }],
-      ['/api/kanal/tiktok', { rahasia: { client_key: 'x'.repeat(4097) } }], ['/api/kanal/tiktok', { rahasia: { client_key: 123 } }], ['/api/kanal/tiktok', { akun: { aneh: 'a' } }],
-      ['/api/kanal/tiktok', { akun: 'x' }], ['/api/kanal/tiktok', { status: 'api', rahasia: { client_key: RAHASIA + '\nx' } }]]
+    const buruk = [['/api/kanal/tiktok', { status: 'x' }], ['/api/kanal/tiktok', { mode: 'x' }], ['/api/kanal/tiktok', { nilai: { client_secret: 'a' } }],
+      ['/api/kanal/tiktok', { rahasia: { handle: 'a' } }], ['/api/kanal/instagram', { rahasia: { ig_user_id: 'a' } }], ['/api/kanal/tiktok', { rahasia: { client_secret: 'a\nb' } }],
+      ['/api/kanal/tiktok', { rahasia: { client_secret: 'x'.repeat(4097) } }], ['/api/kanal/tiktok', { rahasia: { client_secret: 123 } }], ['/api/kanal/tiktok', { akun: { aneh: 'a' } }],
+      ['/api/kanal/tiktok', { akun: 'x' }], ['/api/kanal/tiktok', { status: 'api', rahasia: { client_secret: RAHASIA + '\nx' } }]]
     for (const [j, b] of buruk) { const x = await pos(j, b); assert.equal(x.status, 400, JSON.stringify(b).slice(0, 60)); const t = await x.text(); assert.ok(JSON.parse(t).galat); assert.ok(!t.includes(RAHASIA)) }
     assert.equal((await pos('/api/kanal/mastodon', {})).status, 404)
     assert.equal((await ambil('/api/kanal')).kanal[0].status, 'akun', 'permintaan gagal tidak mengubah status')
-    assert.equal((await pos('/api/kanal/tiktok', { rahasia: { client_key: RAHASIA + '\nx' } })).status, 400)
+    assert.equal((await pos('/api/kanal/tiktok', { rahasia: { client_secret: RAHASIA + '\nx' } })).status, 400)
     const kc = (await ambil('/api/kanal')).kanal[0]
-    assert.equal(kc.rahasia.client_key.ada, false)
+    assert.equal(kc.rahasia.client_secret.ada, false)
 
     // integrasi: file kunci persis yang dibaca suara.mjs
     assert.equal(FILE_KUNCI, path.join(os.homedir(), '.kantor-ricko', 'gemini-key.txt'))
