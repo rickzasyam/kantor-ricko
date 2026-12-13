@@ -36,6 +36,8 @@ Tautan: TikTok Shop <produk> (cek setelah tayang)
 ## Kartu produk
 Merek/model · varian/SKU · penjual · program afiliasi (TikTok Shop / Shopee Affiliate) · bukti spesifikasi yang cocok dengan episode · label **model yang sama** / **contoh sejenis** · tautan + penempatan per kanal · tanggal cek listing · komisi. Cek ulang tujuan tautan dan stok dari HP menjelang tayang; kalau listing hilang, lepas CTA atau minta oke untuk pengganti yang setara.
 
+**Tautan Shopee Affiliate** dibuat sendiri, tanpa menunggu Pak Ricko: `node ../../tools/unlayer.mjs tautan-shopee UNL-NNN <link produk shopee.co.id>` mencetak satu link pendek per kanal (laporan klik Shopee jadi tahu kanal mana yang menjual) dan mencatatnya di riwayat episode. Tempel di bagian kanal yang cocok di `publish.md`. TikTok: link di caption tidak bisa diklik, jadi arahkan ke link di bio. Keranjang kuning TikTok Shop baru bisa setelah @unlayer.id punya 600 followers; sebelum itu jangan menulis CTA "keranjang kuning". Galat "Kunci Shopee belum diisi" = minta Pak Ricko mengisi App ID + secret di kartu Shopee.
+
 ## Jalur unggah per kanal
 | Kanal | Jalur | Yang dicatat |
 |---|---|---|

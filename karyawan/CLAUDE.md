@@ -131,6 +131,7 @@ node ../../tools/unlayer.mjs minta-oke UNL-002 storyboard --versi v02 --file "<p
 node ../../tools/unlayer.mjs oke UNL-002 final              # sudah disetujui? (exit 0 = ya)
 node ../../tools/unlayer.mjs tayang UNL-002 tiktok --status tayang --url <url>
 node ../../tools/unlayer.mjs unggah UNL-002 semua          # IG + FB + YouTube tayang, TikTok ke draf (wajib oke final)
+node ../../tools/unlayer.mjs tautan-shopee UNL-002 <link shopee.co.id>   # link affiliate Shopee per kanal
 node ../../tools/unlayer.mjs metrik UNL-002 tiktok --tayangan 1200 --suka 80 --simpan 12
 ```
 
