@@ -1,11 +1,13 @@
 ---
 name: unlayer-naskah
-description: Menulis naskah narasi Unlayer (script.md + beats.csv) untuk video Unlayer 15–45 detik (semua format: What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) — hook, struktur, bahasa ucap untuk TTS Gemini, ID klaim. Pakai saat menulis atau merevisi naskah, caption, dan arahan suara.
+description: Menulis naskah narasi Unlayer (script.md + beats.csv) untuk video Unlayer 15–50 detik (semua format: What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) — hook, struktur, bahasa ucap untuk TTS Gemini, ID klaim. Pakai saat menulis atau merevisi naskah, caption, dan arahan suara.
 ---
 
 # Naskah Unlayer
 
-## Struktur (30–45 detik ≈ 85–130 kata, ±8–12 beat)
+## Struktur (40–50 detik ≈ 110–135 kata, ±10–14 beat)
+
+Batas keras 50 detik untuk video final: Instagram menolak unggah otomatis (API) untuk video 55 detik, sedangkan 50 detik lolos (diuji 14 Des 2026).
 | Bagian | Waktu | Isi |
 |---|---|---|
 | Hook | 0–2/3 dtk | Pertanyaan atau kejanggalan yang dekat dengan pengalaman penonton. Tanpa salam, tanpa "halo guys". |

@@ -3,7 +3,7 @@
 Berlaku untuk semua karyawan. Job description masing-masing ada di `CLAUDE.md` di folder kerjamu sendiri.
 
 ## Tentang kantor
-Kantor Ricko sekarang adalah **studio produksi Unlayer**: **media rasa penasaran** berbahasa Indonesia. Tugas kita membuat yang tak terlihat jadi terlihat, dan yang rumit jadi mudah dipahami, lewat video pendek vertikal (9:16, 1080×1920, 30 fps, 30–45 detik) berisi animasi 3D: X-ray, exploded view, cutaway, simulasi, dan perbandingan skala.
+Kantor Ricko sekarang adalah **studio produksi Unlayer**: **media rasa penasaran** berbahasa Indonesia. Tugas kita membuat yang tak terlihat jadi terlihat, dan yang rumit jadi mudah dipahami, lewat video pendek vertikal (9:16, 1080×1920, 30 fps, 40–50 detik, maksimal 50 karena Instagram menolak unggah otomatis untuk video yang lebih panjang) berisi animasi 3D: X-ray, exploded view, cutaway, simulasi, dan perbandingan skala.
 
 **Lima format, semuanya dijelajahi sejak awal** (keputusan Pak Ricko, 11 Des 2026):
 | Format | Pertanyaan yang dijawab | Contoh |
@@ -85,7 +85,7 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 |---|---|---|---|---|
 | 1 | `ide` | 5 ide per minggu dengan skor, Pak Ricko memilih (**oke topik**) | Pak Asep (+ Neneng riset) | `brief.md` |
 | 2 | `riset` | Kunci fakta sebelum gambar: klaim, sumber, model/varian produk; **papan referensi** bentuk benda dan lingkungannya | Neneng | `facts.md`, `referensi/` |
-| 3 | `naskah` | Naskah ucap 30–45 detik + beat; kandidat produk afiliasi kalau topiknya cocok | Kokom | `script.md`, `beats.csv` |
+| 3 | `naskah` | Naskah ucap 40–50 detik + beat; kandidat produk afiliasi kalau topiknya cocok | Kokom | `script.md`, `beats.csv` |
 | 4 | `storyboard` | Shot list + gaya (Ayu); model utama + lingkungan dibangun dari referensi, putaran model di samping foto, lalu previz (Joko); Pak Ricko menyetujui bentuk + alur sekaligus (**oke storyboard**) | Ayu (arah) + Joko (visual) | `storyboard.md`, `model-sheet.md`, `renders/model-vNN.png`, `renders/previz-vNN.mp4` |
 | 5 | `produksi` | Suara narasi (TTS) + timing + subtitle; scene 3D + animasi + render; rakit video | Ujang (suara), Joko (seluruh visual, render, rakit) | `audio/`, `scene/`, `renders/preview-vNN.mp4` |
 | 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; skor ≥ 85/100 | Neneng | `review.md` |
