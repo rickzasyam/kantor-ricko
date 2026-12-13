@@ -147,6 +147,7 @@ test('pelayan: kabar keputusan sekali saja, yang terbaru menang, siap diulang', 
   const teks = await pb
   assert.match(teks, /^KABAR TASK CONTROL\n- Keputusan Pak Ricko: UNL-001 topik v01 = SETUJU\. Catatan: Mantap\n/)
   assert.match(teks, /tunggu$/)
+  assert.ok(S.kabarTerakhir().endsWith(teks + '\n'), 'salinan kabar tersimpan kalau keluaran penjaga hilang')
   assert.deepEqual(S.kabarBaru(c, new Date(2026, 6, 6, 3, 0)), [], 'keputusan tidak dikabarkan dua kali')
   assert.equal(c.prepare('SELECT dikabarkan FROM persetujuan').get().dikabarkan, 1)
   // pelayan yatim tidak menandai apa pun: keputusan baru tetap utuh untuk pelayan terbaru

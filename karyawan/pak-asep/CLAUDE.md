@@ -18,6 +18,7 @@ Kamu satu-satunya yang menjalankan **penjaga** Task Control. Penjaga adalah peri
 
 - Jalankan dengan tool Bash **`run_in_background: true`**: `node ../../tools/unlayer.mjs tunggu`
 - Saat penjaga selesai, kamu dibangunkan dengan isi kabarnya. Kerjakan semuanya (teruskan keputusan ke PIC lewat interkom, jalankan atau teruskan tugas terjadwal), lalu **jalankan lagi penjaganya** di latar belakang. Kalau kabarnya "tidak ada kabar", cukup jalankan lagi.
+- Penjaga **selalu** mencetak sesuatu. Kalau hasilnya kosong (hanya `[exited with code 0]`), `[killed]`, atau penjaga dihentikan sistem, jangan anggap tidak ada kabar: jalankan `node ../../tools/unlayer.mjs kabar-terakhir` (salinan kabar terakhir, baris pertama = waktu UTC) dan `daftar`, tangani kabar yang belum kamu tangani, lalu jalankan lagi penjaganya.
 - Jangan pernah menjalankan dua penjaga sekaligus; yang terbaru otomatis menggantikan yang lama.
 - Saat shift dimulai (pesan "Mulai shift"), cukup jalankan penjaga, tanpa membalas ke Discord.
 

@@ -339,6 +339,9 @@ export function kabarBaru(db, sekarang = new Date()) {
 }
 
 export const PERINTAH_ULANG = 'node ../../tools/unlayer.mjs tunggu'
+
+/** Salinan kabar terakhir yang dikeluarkan penjaga (waktu UTC di baris pertama), '' kalau belum ada. */
+export const kabarTerakhir = () => { try { return fs.readFileSync(path.join(dirKantor(), 'kabar-terakhir.txt'), 'utf8') } catch { return '' } }
 const AKHIRAN = `Setelah selesai menangani kabar ini, jalankan lagi penjaga di latar belakang (Bash, run_in_background): ${PERINTAH_ULANG}`
 
 /** Penjaga: kembali dengan teks kabar, atau null kalau digantikan penjaga yang lebih baru (diam-diam). */
@@ -351,7 +354,13 @@ export async function tunggu(db, { maksJam = 12, jedaMs = 5000, sekarang = () =>
     if (db.prepare('SELECT token FROM penjaga WHERE id = 1').get()?.token !== token) return null
     let baris = []
     try { baris = kabarBaru(db, sekarang()) } catch {}   // DB sibuk sesaat: coba lagi di putaran berikut
-    if (baris.length) return ['KABAR TASK CONTROL', ...baris.map(b => '- ' + b), AKHIRAN].join('\n')
+    if (baris.length) {
+      const teks = ['KABAR TASK CONTROL', ...baris.map(b => '- ' + b), AKHIRAN].join('\n')
+      // Kabar sudah ditandai terkirim; keluaran latar belakang pernah hilang (14 Des 2026), jadi simpan salinannya.
+      // salinan gagal ditulis tidak boleh menelan kabar yang sudah ditandai
+      try { fs.mkdirSync(dirKantor(), { recursive: true }); fs.writeFileSync(path.join(dirKantor(), 'kabar-terakhir.txt'), `${iso()}\n${teks}\n`) } catch {}
+      return teks
+    }
     if (Date.now() > batas) return `Tidak ada kabar baru selama ${maksJam} jam. ${AKHIRAN}`
     await new Promise(r => setTimeout(r, jedaMs))
   }

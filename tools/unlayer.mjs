@@ -25,6 +25,7 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   jadwal | jadwal tambah --karyawan <id> --nama "<t>" --hari 1,5 --jam HH:MM --perintah "<t>" | jadwal hapus <n> | jadwal aktif <n> ya|tidak
   siapkan
   tunggu [--maks-jam 12]
+  kabar-terakhir                           salinan kabar terakhir penjaga (kalau keluaran penjaga kosong atau hilang)
 Opsi umum: --oleh <id> (bawaan: nama folder karyawan, atau ricko)`
 
 class Pakai extends Error {}
@@ -188,7 +189,12 @@ async function jalankan() {
         const jam = opsi['maks-jam'] === undefined ? 12 : Number(opsi['maks-jam'])
         butuh(jam > 0 && Number.isFinite(jam), 'tunggu [--maks-jam 12]')
         const teks = await S.tunggu(db, { maksJam: jam })
-        if (teks) console.log(teks)
+        // keluaran kosong harus selalu berarti "keluaran hilang", jadi penjaga yang digantikan pun bersuara
+        console.log(teks ?? 'Penjaga ini digantikan penjaga yang lebih baru. Tidak ada kabar, tidak perlu dijalankan lagi.')
+        return 0
+      }
+      case 'kabar-terakhir': {
+        console.log(S.kabarTerakhir() || 'Belum ada kabar dari penjaga.')
         return 0
       }
       default: throw new Pakai(`Perintah tidak dikenal: ${perintah}`)
