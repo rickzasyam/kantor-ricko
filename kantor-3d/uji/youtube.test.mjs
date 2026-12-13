@@ -100,7 +100,7 @@ test('perintah unggah youtube: video private dicatat dijadwalkan + URL, lalu tid
   fs.copyFileSync(video, path.join(e.folder, 'renders', `${e.id}_v02.mp4`))
   fs.writeFileSync(path.join(e.folder, 'publish.md'), '## YouTube Shorts\nCaption: Kenapa toren hijau?\nHashtag: #shorts\n')
   const jalankan = async (...a) => { try { const r = await promisify(execFile)(process.execPath, [path.resolve(import.meta.dirname, '..', '..', 'tools', 'unlayer.mjs'), 'unggah', e.id, ...a, '--oleh', 'ujang'], { env: process.env }); return { kode: 0, ...r } } catch (x) { return { kode: x.code, stdout: x.stdout, stderr: x.stderr } } }
-  assert.match((await jalankan('tiktok')).stderr, /TikTok masih manual/)
+  assert.match((await jalankan('shopee')).stderr, /TikTok masih manual|tersedia untuk instagram, facebook, youtube, tiktok/)
   const r = await jalankan('youtube')
   assert.equal(r.kode, 0, r.stderr); assert.match(r.stdout, /PRIVATE https:\/\/www.youtube.com\/shorts\/VID1/)
   assert.equal(catat.meta.at(-1).isi.snippet.description, 'Kenapa toren hijau?\n\n#shorts')

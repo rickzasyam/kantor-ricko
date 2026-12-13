@@ -8,6 +8,7 @@ const STATUS = { belum: ['Not set up', 'mati'], akun: ['Account created', 'biru'
 const SAMBUNG = {
   meta: { id: 'meta', judul: 'Meta connection', nama: 'Facebook & Instagram', siap: k => k.nilai.app_id && k.rahasia.app_secret?.ada, petunjuk: 'In your Meta app, add this to Facebook Login > Settings > Valid OAuth Redirect URIs:', belum: 'Save the Meta App ID and App secret first (Edit).' },
   youtube: { id: 'youtube', judul: 'Google connection', nama: 'YouTube', siap: k => k.nilai.client_id && k.rahasia.client_secret?.ada, petunjuk: 'In Google Cloud, add this to your OAuth client > Authorized redirect URIs:', belum: 'Save the Client ID and Client secret first (Edit).' },
+  tiktok: { id: 'tiktok', judul: 'TikTok connection', nama: 'TikTok', siap: k => k.nilai.client_key && k.rahasia.client_secret?.ada, petunjuk: 'In your TikTok app, add this to Login Kit > Redirect URI:', belum: 'Save the Client key and Client secret first (Edit).' },
 }
 const MONOGRAM = { tiktok: 'Tt', instagram: 'Ig', youtube: 'Yt', facebook: 'Fb', 'tiktok-shop': 'TS', shopee: 'Sp' }
 
@@ -26,8 +27,8 @@ export function pasang(wadah, rute, ctx) {
     if (!data) { isi.textContent = ''; return isi.append(gagal ? galat(gagal, () => muat(true)) : memuat(6)) }
     if (!isi.querySelector('.kanal-grid')) {
       isi.textContent = ''
-      isi.append(h('div', 'catatan-info', ikon('info', 16), h('p', '', h('b', '', 'Auto-posting works for Instagram, Facebook and YouTube. '),
-        'Connect them once (Facebook card, YouTube card); after your final approval Ujang posts there through the API. TikTok is still posted by hand. Keys saved here stay on this PC (in the .kantor-ricko folder) and are never shown again.')))
+      isi.append(h('div', 'catatan-info', ikon('info', 16), h('p', '', h('b', '', 'Auto-posting works for Instagram, Facebook and YouTube; TikTok gets a draft. '),
+        'Connect them once (Facebook, YouTube and TikTok cards); after your final approval Ujang posts there through the API. TikTok videos land in your TikTok inbox: open TikTok, paste the caption Ujang sends, and tap Post. Keys saved here stay on this PC (in the .kantor-ricko folder) and are never shown again.')))
       for (const [jenis, judul, ket] of [['sosial', 'Social channels', 'Where Unlayer videos are published'], ['afiliasi', 'Affiliate programs', 'Product links in video descriptions']]) {
         const p = panel(judul, { id: 'kanal-' + jenis })
         p.kanan.append(h('span', 'redup kecil', ket))
@@ -68,6 +69,7 @@ export function pasang(wadah, rute, ctx) {
       h('div', 'kanal-kunci', h('h4', '', k.kolom.some(c => c.rahasia) ? 'API credentials' : 'IDs'), h('ul', '', kunci)),
       k.id === 'facebook' && sambung(k, SAMBUNG.meta),
       k.id === 'youtube' && sambung(k, SAMBUNG.youtube),
+      k.id === 'tiktok' && sambung(k, SAMBUNG.tiktok),
       k.id === 'instagram' && h('p', 'redup kecil', 'Connected together with Facebook: use Connect on the Facebook card.'),
       h('div', 'kanal-kaki', tombol('Edit', { ikon: 'kunci', kelas: 'kecil', label: `Edit ${k.nama}`, onclick: () => { sunting.add(k.id); const b = tukar(k.id, kartuSunting(k)); b.querySelector('[role=radio][aria-checked=true]')?.focus() } })))
     el.tanda = JSON.stringify(k)

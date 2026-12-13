@@ -39,18 +39,19 @@ Merek/model · varian/SKU · penjual · program afiliasi (TikTok Shop / Shopee A
 ## Jalur unggah per kanal
 | Kanal | Jalur | Yang dicatat |
 |---|---|---|
-| TikTok | TikTok Studio / penjadwal resmi; operator akun (Pak Ricko) mengonfirmasi di aplikasi | waktu, URL, tautan produk muncul |
+| TikTok | **Setengah otomatis**: `node ../../tools/unlayer.mjs unggah UNL-NNN tiktok` mengirim video ke draf/inbox TikTok; Pak Ricko menempel caption dan menekan Post di aplikasi | URL setelah Pak Ricko posting (dicatat manual), tautan produk muncul |
 | Instagram Reels | **Otomatis**: `node ../../tools/unlayer.mjs unggah UNL-NNN instagram` (lihat di bawah); tag produk tetap dipasang manual di aplikasi | URL Reel (dicatat otomatis), tag produk |
 | YouTube Shorts | **Otomatis**: `node ../../tools/unlayer.mjs unggah UNL-NNN youtube` (judul = baris pertama caption) | URL Shorts (dicatat otomatis), visibilitas |
 | Facebook Reels | **Otomatis**: `node ../../tools/unlayer.mjs unggah UNL-NNN facebook` ke Page Unlayer | URL Reel (dicatat otomatis) |
 
-### Unggah otomatis Instagram, Facebook, YouTube
-- Syarat: oke final, video `renders/UNL-NNN_vNN.mp4` versi yang di-oke, dan `publish.md` berisi bagian `## Instagram ...`, `## Facebook ...`, dan `## YouTube ...` dengan baris `Caption:` (boleh lanjut beberapa baris) dan `Hashtag:`. Keduanya digabung jadi caption.
-- Cek dulu tanpa mengunggah: `unggah UNL-NNN meta --coba ya` (mencetak video + caption per kanal). Lalu `unggah UNL-NNN semua` (= instagram + facebook + youtube; `meta` = IG+FB saja). Kanal yang sudah terunggah dilewati, jadi aman diulang setelah satu kanal gagal.
-- YouTube: baris pertama caption menjadi judul (maksimal 100 karakter), jadi baris pertama = hook. Selama proyek Google Unlayer belum lolos audit YouTube, video **terunggah sebagai private**: tercatat `dijadwalkan` + URL, lalu kabari Pak Ricko satu baris untuk mengubahnya ke Public di YouTube Studio.
+### Unggah otomatis Instagram, Facebook, YouTube, TikTok
+- Syarat: oke final, video `renders/UNL-NNN_vNN.mp4` versi yang di-oke, dan `publish.md` berisi bagian `## Instagram ...`, `## Facebook ...`, `## YouTube ...`, dan `## TikTok ...` dengan baris `Caption:` (boleh lanjut beberapa baris) dan `Hashtag:`. Keduanya digabung jadi caption.
+- Cek dulu tanpa mengunggah: `unggah UNL-NNN meta --coba ya` (mencetak video + caption per kanal). Lalu `unggah UNL-NNN semua` (= instagram + facebook + youtube + tiktok; `meta` = IG+FB saja). Kanal yang sudah terunggah dilewati, jadi aman diulang setelah satu kanal gagal.
+- YouTube: baris pertama caption menjadi judul (maksimal 100 karakter), jadi baris pertama = hook. Kalau YouTube menahan video sebagai **private** (proyek Google belum diaudit), unggahan tercatat `dijadwalkan` + URL: kabari Pak Ricko satu baris untuk mengubahnya ke Public di YouTube Studio.
 - URL tayang langsung tercatat di Task Control; tetap buka posting-nya untuk cek (langkah "Setelah tayang").
 - Galat "belum tersambung" = Pak Ricko perlu klik **Connect Facebook & Instagram** di halaman Channels. Galat lain: catat `tayang ... --status gagal --catatan "<pesan>"`, lapor ke Pak Ricko, jangan coba berulang-ulang (batas Facebook 30 unggahan API per 24 jam).
-- TikTok belum otomatis: tetap jalur manual di bawah.
+- TikTok: video masuk **draf/inbox** aplikasi TikTok (API TikTok tidak mengizinkan alat internal posting langsung). Perintahnya mencetak caption TikTok; kirim caption itu ke Pak Ricko di `#produksi` dengan langkah: buka TikTok → notifikasi/inbox → video Unlayer → tempel caption → Post. Tercatat `dijadwalkan`; setelah Pak Ricko posting, cek posting-nya lalu catat `tayang UNL-NNN tiktok --status tayang --url <url>`.
+- Galat "TikTok belum tersambung" = Pak Ricko perlu klik **Connect TikTok** di kartu TikTok.
 
 Selama akun/API belum siap: siapkan paket lengkap + file video/cover di folder episode, lalu tulis untuk Pak Ricko langkah unggah manual per kanal (singkat, berurutan, sebut di mana caption dan tautan ditempel).
 

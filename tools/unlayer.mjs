@@ -16,7 +16,7 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan "<t>"]
   oke <ID> <gerbang>                       cetak versi yang disetujui, atau BELUM (exit 1)
   tayang <ID> <kanal> --status <s> [--url <u>] [--waktu <iso>] [--catatan "<t>"]   kanal: ${S.KANAL.join(' | ')}
-  unggah <ID> instagram|facebook|youtube|meta|semua [--video <mp4>] [--caption-file <txt>] [--coba ya]
+  unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--video <mp4>] [--caption-file <txt>] [--coba ya]
                                            unggah otomatis lewat API; wajib oke final, caption dari publish.md
   metrik <ID> <kanal> --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N]
   catat <ID> "<pesan>"
@@ -104,12 +104,12 @@ async function jalankan() {
         console.log(`${S.idEpisode(pos[0])} ${pos[1]}: ${opsi.status}.`)
         return 0
       case 'unggah': {
-        butuh(pos.length === 2, 'unggah <ID> instagram|facebook|youtube|meta|semua [--video <mp4>] [--caption-file <txt>] [--coba ya]')
+        butuh(pos.length === 2, 'unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--video <mp4>] [--caption-file <txt>] [--coba ya]')
         const modul = n => import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', n)).href)
-        const M = await modul('meta.mjs'), Y = await modul('youtube.mjs')
-        const PENGUNGGAH = { instagram: M, facebook: M, youtube: Y }   // TikTok belum ada API-nya
+        const M = await modul('meta.mjs'), Y = await modul('youtube.mjs'), T = await modul('tiktok.mjs')
+        const PENGUNGGAH = { instagram: M, facebook: M, youtube: Y, tiktok: T }
         const daftarKanal = { meta: M.KANAL_META, semua: Object.keys(PENGUNGGAH) }[pos[1]] ?? [pos[1]]
-        butuh(daftarKanal.every(k => PENGUNGGAH[k]), 'Unggah otomatis tersedia untuk instagram, facebook, youtube (meta = IG+FB, semua = ketiganya). TikTok masih manual.')
+        butuh(daftarKanal.every(k => PENGUNGGAH[k]), 'Unggah otomatis tersedia untuk instagram, facebook, youtube, tiktok (meta = IG+FB, semua = keempatnya).')
         const r = S.lihat(db, pos[0]), e = r.episode
         const v = S.oke(db, e.id, 'final')
         if (!v) throw new Error(`${e.id} belum oke final dari Pak Ricko: tidak boleh diunggah.`)
@@ -119,15 +119,18 @@ async function jalankan() {
         if (!fs.existsSync(video)) throw new Error(`Video tidak ada: ${video}`)
         const publish = opsi['caption-file'] ? null : path.join(e.folder || '', 'publish.md')
         for (const k of daftarKanal) {
-          // Sudah tayang, atau sudah terunggah tapi ditahan private: jangan unggah dobel.
-          const ada = r.tayang.find(t => t.kanal === k && (t.status === 'tayang' || (t.status === 'dijadwalkan' && t.url)))
+          // Sudah tayang, atau sudah terunggah tapi menunggu (private YouTube, draf TikTok): jangan unggah dobel.
+          const ada = r.tayang.find(t => t.kanal === k && (t.status === 'tayang' || t.status === 'dijadwalkan'))
           if (ada) { console.log(`${k}: sudah terunggah (${ada.status}), dilewati: ${ada.url || 'tanpa URL'}`); continue }
           const caption = publish ? M.captionPublish(fs.existsSync(publish) ? fs.readFileSync(publish, 'utf8') : '', k) : fs.readFileSync(opsi['caption-file'], 'utf8').trim()
           if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
           if (opsi.coba) { console.log(`[coba] ${k}: ${video}\n--- caption ---\n${caption}\n---------------`); continue }
           console.log(`${k}: mengunggah ${path.basename(video)} ...`)
           const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption })
-          if (hasil.privat) {   // proyek Google belum lolos audit YouTube: video dikunci private
+          if (hasil.draf) {   // TikTok: video ada di inbox, Pak Ricko menempel caption lalu menekan Post
+            S.setTayang(db, e.id, k, { status: 'dijadwalkan', catatan: `draf di inbox TikTok (${v}); Pak Ricko tempel caption lalu Post`, oleh })
+            console.log(`${k}: terkirim ke draf/inbox TikTok. Kirim caption ini ke Pak Ricko untuk ditempel saat menekan Post:\n--- caption ---\n${caption}\n---------------\nSetelah tayang, catat URL-nya: tayang ${e.id} tiktok --status tayang --url <url>`)
+          } else if (hasil.privat) {   // proyek Google belum lolos audit YouTube: video dikunci private
             S.setTayang(db, e.id, k, { status: 'dijadwalkan', url: hasil.url, catatan: `terunggah PRIVATE lewat API (${v}); Pak Ricko ubah ke Public di YouTube Studio`, oleh })
             console.log(`${k}: terunggah tapi PRIVATE ${hasil.url}. Minta Pak Ricko mengubahnya ke Public di YouTube Studio.`)
           } else {
