@@ -17,7 +17,7 @@ process.env.KANTOR_META_JEDA = '5'
 
 // --- Graph API tiruan ---
 const catat = { unggah: [], panggil: [] }
-let rusak = false, cekIg = 0
+let rusak = false, cekIg = 0, igGagal = false
 const tiruan = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), potong = []
   for await (const c of req) potong.push(c)
@@ -25,7 +25,9 @@ const tiruan = http.createServer(async (req, res) => {
   const kirim = isi => { res.writeHead(isi.error ? 400 : 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(isi)) }
   const j = u.pathname.replace(/^\/graph\//, '')
   catat.panggil.push(`${req.method} ${j} ${p.get('access_token') ?? ''}`)
-  if (u.pathname.startsWith('/rupload/')) { catat.unggah.push({ jalur: u.pathname, auth: req.headers.authorization, offset: req.headers.offset, ukuran: req.headers.file_size, panjang: badan.length }); return kirim({ success: true }) }
+  if (u.pathname.startsWith('/rupload/')) { catat.unggah.push({ jalur: u.pathname, auth: req.headers.authorization, offset: req.headers.offset, ukuran: req.headers.file_size, panjang: badan.length })
+    if (igGagal && u.pathname.includes('ig-api-upload')) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ debug_info: { retriable: false, type: 'ProcessingFailedError', message: 'Request processing failed' } })) }
+    return kirim({ success: true }) }
   if (rusak) return kirim({ error: { message: `Invalid token ${p.get('access_token')}` } })
   if (j === 'oauth/access_token') return kirim({ access_token: p.get('code') === 'KODE' ? 'PENDEK' : p.get('fb_exchange_token') === 'PENDEK' ? 'PANJANG' : 'SALAH' })
   if (j === 'me/accounts') return kirim(p.get('access_token') === 'PANJANG' ? { data: [{ id: '111', name: 'Unlayer', access_token: 'TOKENHALAMAN', instagram_business_account: { id: '222', username: 'unlayer.id' } }] } : { error: { message: 'bad token' } })
@@ -85,6 +87,12 @@ test('unggah Reels Instagram + Facebook: rupload dengan ukuran berkas utuh, tung
     ['/rupload/ig-api-upload/C1', 'OAuth TOKENHALAMAN', '0', '12345', 12345],
     ['/rupload/video-upload/V1', 'OAuth TOKENHALAMAN', '0', '12345', 12345]])
   await assert.rejects(M.unggahKe('youtube', { video, caption: 'x' }), /belum tersedia/)
+})
+
+test('Instagram menolak video panjang: galat menyebut batas 50 detik dan jalan keluarnya', async () => {
+  igGagal = true
+  try { await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /Request processing failed\. Kemungkinan video lebih dari 50 detik.*aplikasi Instagram/) }
+  finally { igGagal = false }
 })
 
 test('galat Meta tidak pernah memuat token', async () => {

@@ -45,7 +45,8 @@ async function tunggu(cek, batasMs = 15 * 60e3) {
 export async function unggahInstagram({ igUserId, token, video, caption }) {
   const buf = fs.readFileSync(video)
   const wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true' } })
-  await kirimBerkas(wadah.uri, token, buf)
+  // Galat ini muncul untuk video 55 dtk (50 dtk lolos, diuji 14 Des 2026); Meta tidak menyebut alasannya.
+  await kirimBerkas(wadah.uri, token, buf).catch(e => { throw /Request processing failed/.test(e.message) ? new Error(`${e.message}. Kemungkinan video lebih dari 50 detik: Instagram menolak video sepanjang itu lewat unggah otomatis. Unggah manual dari aplikasi Instagram, atau potong video ke maksimal 50 detik.`) : e })
   await tunggu(async () => {
     const s = await graf(wadah.id, { token, param: { fields: 'status_code,status' } })
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error(`Instagram menolak video: ${s.status ?? s.status_code}`)
