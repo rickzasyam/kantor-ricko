@@ -18,6 +18,8 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   tayang <ID> <kanal> --status <s> [--url <u>] [--waktu <iso>] [--catatan "<t>"]   kanal: ${S.KANAL.join(' | ')}
   unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--video <mp4>] [--caption-file <txt>] [--coba ya]
                                            unggah otomatis lewat API; wajib oke final, caption dari publish.md
+  tautan-shopee <ID> <link produk shopee.co.id> [--kanal semua|tiktok,instagram,...]
+                                           link affiliate Shopee per kanal (kunci di kartu Shopee), dicatat di riwayat episode
   metrik <ID> <kanal> --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N]
   catat <ID> "<pesan>"
   jadwal | jadwal tambah --karyawan <id> --nama "<t>" --hari 1,5 --jam HH:MM --perintah "<t>" | jadwal hapus <n> | jadwal aktif <n> ya|tidak
@@ -138,6 +140,19 @@ async function jalankan() {
             console.log(`${k}: tayang ${hasil.url}`)
           }
         }
+        return 0
+      }
+      case 'tautan-shopee': {
+        butuh(pos.length === 2, 'tautan-shopee <ID> <link produk shopee.co.id> [--kanal semua|tiktok,instagram,...]')
+        const { tautanShopee } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', 'shopee.mjs')).href)
+        const e = S.lihat(db, pos[0]).episode
+        const daftarKanal = !opsi.kanal || opsi.kanal === 'semua' ? S.KANAL : opsi.kanal.split(',')
+        butuh(daftarKanal.every(k => S.KANAL.includes(k)), `Kanal: ${S.KANAL.join(', ')} atau semua.`)
+        // Satu link per kanal (sub ID = episode + kanal) supaya laporan klik Shopee menunjukkan kanal mana yang menjual.
+        const hasil = []
+        for (const k of daftarKanal) hasil.push([k, await tautanShopee(pos[1], [e.id, k])])
+        S.catat(db, e.id, `tautan Shopee untuk ${pos[1]}: ${hasil.map(([k, t]) => `${k} ${t}`).join(', ')}`, oleh)
+        console.log(hasil.map(([k, t]) => `${k}: ${t}`).join('\n') + '\nTempel di publish.md (bagian tiap kanal). Untuk TikTok, link di caption tidak bisa diklik: pakai link di bio.')
         return 0
       }
       case 'metrik': {
