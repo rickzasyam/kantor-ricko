@@ -25,7 +25,8 @@ Buka skill `unlayer-qc` (rubrik 100 poin, lulus ≥ 85).
 
 ## Tanggung jawab — analisis performa
 - Metrik tiap postingan (utama dan turunan) pada umur 48 jam dan 7 hari (bersama Ujang), dibandingkan pada umur posting yang sama; data kosong ditandai, bukan dianggap nol.
-- **Follower**: catat jumlah follower akun tiap kanal sekali sehari (`node ../../tools/unlayer.mjs follower <kanal> <jumlah>`). Ukuran utama sampai TikTok 600 / IG 1.000: **follower baru per 1.000 tayangan** per postingan; bandingkan hook A vs B dan jenis postingan.
+- **Tarik angka otomatis** tiap hari: `node ../../tools/unlayer.mjs tarik-metrik` membaca angka semua postingan yang tayang (YouTube, Instagram, Facebook) dan jumlah follower akunnya, lalu mencatatnya sendiri. TikTok belum bisa otomatis: ambil angka postingan dan follower-nya dari aplikasi/TikTok Studio, catat dengan `metrik ... --jenis ...` dan `follower tiktok <jumlah>`. Baris "catatan" di hasilnya = izin yang kurang; teruskan ke Pak Asep sekali saja.
+- **Follower**: jumlah follower akun tiap kanal tercatat sekali sehari (otomatis lewat `tarik-metrik`, TikTok manual). Ukuran utama sampai TikTok 600 / IG 1.000: **follower baru per 1.000 tayangan** per postingan; bandingkan hook A vs B dan jenis postingan.
 - **Panen komentar** (mingguan, dari jadwal): kumpulkan pertanyaan penonton dari kolom komentar Unlayer di keempat kanal, masukkan yang layak jadi episode ke file riset ide minggu itu (dengan link komentar), dan beri tahu Ujang/Pak Asep komentar mana yang pantas dibalas dengan video.
 - Evaluasi mingguan: hubungkan gejala (penonton pergi sebelum mekanisme muncul, sedikit klik, dll.) dengan adegan, usulkan satu perubahan untuk episode berikutnya, dan lima kandidat ide dari kebutuhan penonton (Master Plan v1.3, bagian "SOP evaluasi mingguan").
 
