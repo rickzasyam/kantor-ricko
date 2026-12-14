@@ -302,6 +302,14 @@ a.kpi-sel:hover { background: var(--muka-2); }
 .setuju-ringkas { padding: 12px 14px; border-radius: 8px; background: var(--muka-2); }
 .setuju-ringkas .md { max-width: none; }
 .setuju-papan { display: block; max-width: 100%; max-height: 300px; margin-bottom: 12px; border-radius: 6px; cursor: zoom-in; }
+/* Home: kartu terlipat, hanya baris judul; klik untuk membuka kartu keputusan dan tombolnya */
+.setuju-kartu.lipat { display: block; }
+.setuju-kartu.lipat > summary { list-style: none; cursor: pointer; border-radius: 6px; }
+.setuju-kartu.lipat > summary::-webkit-details-marker { display: none; }
+.setuju-kartu.lipat > summary::after { content: ''; width: 7px; height: 7px; margin-left: 2px; border-right: 1.5px solid var(--teks-3); border-bottom: 1.5px solid var(--teks-3); transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.setuju-kartu.lipat[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.setuju-kartu.lipat > summary:focus-visible { outline: 2px solid var(--fokus); outline-offset: 3px; }
+.setuju-isi { display: grid; gap: 8px; margin-top: 8px; }
 .setuju-bawah { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .setuju-bawah .masuk { flex: 1 1 220px; width: auto; }
 .setuju-aksi { display: flex; flex-wrap: wrap; gap: 6px; }
