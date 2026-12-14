@@ -104,7 +104,7 @@ export function pasang(wadah, _rute, ctx) {
       h('thead', '', h('tr', '', h('th', { scope: 'col' }, 'Episode'), h('th', { scope: 'col' }, 'Channels'), h('th', { scope: 'col', class: 'angka lebar-batang' }, 'Views'),
         h('th', { scope: 'col', class: 'angka' }, 'Engagement'), h('th', { scope: 'col', class: 'angka', 'data-tip': 'New followers per 1,000 views' }, 'Follows / 1k'), h('th', { scope: 'col', class: 'angka' }, 'Clicks'), h('th', { scope: 'col', class: 'angka' }, 'Commission'), h('th', { scope: 'col', class: 'angka' }, 'Updated'))),
       h('tbody', '', perEp.map(e => h('tr', '',
-        h('th', { scope: 'row' }, h('a', { class: 'ep-id', href: '#/production/' + e.id }, e.id), ' ', h('span', 'sel-judul', e.ep?.judul ?? '')),
+        h('th', { scope: 'row' }, h('a', { class: 'ep-id', href: '#/production/' + e.id }, e.ep?.nomor ? `#${e.ep.nomor} · ${e.id}` : e.id), ' ', h('span', 'sel-judul', e.ep?.judul ?? '')),
         h('td', '', h('div', 'pil-baris', e.m.sort((a, b) => b.tayangan - a.tayangan).map(x => pil(`${KANAL.find(k => k[0] === x.kanal)?.[1] ?? x.kanal}${x.jenis && x.jenis !== 'utama' ? ' ' + JENIS[x.jenis] : ''} ${ringkas(x.tayangan)}`, 'abu', false)))),
         selBatang(e.t.tayangan, maksEp, `${e.id}: ${angka(e.t.tayangan)} views`),
         h('td', 'angka', teksPersen(interaksi(e.t), e.t.tayangan)), h('td', 'angka', e.m.some(x => x.follower != null) && e.t.tayangan ? (e.t.follower / e.t.tayangan * 1000).toFixed(1) : '–'), h('td', 'angka', angka(e.t.klik)), h('td', 'angka', uang(e.t.komisi)),

@@ -88,7 +88,7 @@ export function pasang(wadah, rute, ctx) {
     const tutup = h('a', { class: 'tombol ikon-saja hantu', href: '#/production' + (tahapDipilih() ? '?tahap=' + tahapDipilih() : ''), 'aria-label': 'Close details', 'data-tip': 'Close' }, ikon('x'))
     const akar = h('aside', { class: 'detail', 'aria-label': `Episode ${id}` })
     if (!e) { akar.append(h('div', 'detail-kepala', h('b', '', id), tutup), kosong('Episode not found', 'It may have been removed from Task Control.', { ikon: 'awas' })); return akar }
-    akar.append(h('div', 'detail-kepala', h('div', '', h('span', 'ep-id', e.id), h('h2', '', e.judul), e.topik && h('p', 'redup', e.topik)), tutup))
+    akar.append(h('div', 'detail-kepala', h('div', '', h('span', 'ep-id', e.nomor ? `#${e.nomor} · ${e.id}` : e.id), h('h2', '', e.judul), e.topik && h('p', 'redup', e.topik)), tutup))
 
     // tahapan
     const urut = s.tahap.filter(t => t.id !== 'batal'), i = urut.findIndex(t => t.id === e.tahap)
@@ -153,7 +153,7 @@ export function pasang(wadah, rute, ctx) {
     else p.isi.append(h('div', 'tabel-gulir', h('table', { class: 'tabel', 'aria-label': 'Publishing' },
       h('thead', '', h('tr', '', h('th', { scope: 'col' }, 'Episode'), h('th', { scope: 'col' }, 'Stage'), KANAL.map(([, n]) => h('th', { scope: 'col' }, n)))),
       h('tbody', '', eps.map(e => h('tr', '',
-        h('td', 'sel-judul', h('a', { class: 'ep-id', href: '#/production/' + e.id }, e.id), h('b', '', e.judul)),
+        h('td', 'sel-judul', h('a', { class: 'ep-id', href: '#/production/' + e.id }, e.nomor ? `#${e.nomor} · ${e.id}` : e.id), h('b', '', e.judul)),
         h('td', '', pil(labelTahap(e.tahap), NADA_TAHAP[e.tahap])),
         KANAL.map(([k, nama]) => {
           const t = s.tayang.find(x => x.episode === e.id && x.kanal === k && (x.jenis ?? 'utama') === 'utama'), [teks, nada] = STATUS_TAYANG[t?.status ?? 'belum']
