@@ -15,12 +15,15 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   minta-oke <ID> <gerbang> --versi vNN [--file <path>] [--catatan "<t>"]   gerbang: ${S.GERBANG.join(' | ')}
   putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan "<t>"]
   oke <ID> <gerbang>                       cetak versi yang disetujui, atau BELUM (exit 1)
-  tayang <ID> <kanal> --status <s> [--url <u>] [--waktu <iso>] [--catatan "<t>"]   kanal: ${S.KANAL.join(' | ')}
-  unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--video <mp4>] [--caption-file <txt>] [--coba ya]
-                                           unggah otomatis lewat API; wajib oke final, caption dari publish.md
+  tayang <ID> <kanal> --status <s> [--jenis <j>] [--hook A|B] [--url <u>] [--waktu <iso>] [--catatan "<t>"]   kanal: ${S.KANAL.join(' | ')}
+                                           jenis postingan: ${S.JENIS_POSTING.join(' | ')} (bawaan utama; carousel hanya instagram)
+  unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--jenis cuplikan|fakta --video <mp4> --caption-file <txt>] [--hook A|B] [--coba ya]
+                                           unggah otomatis lewat API; wajib oke final, caption dari publish.md (turunan: caption dari file)
   tautan-shopee <ID> <link produk shopee.co.id> [--kanal semua|tiktok,instagram,...]
                                            link affiliate Shopee per kanal (kunci di kartu Shopee), dicatat di riwayat episode
-  metrik <ID> <kanal> --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N]
+  metrik <ID> <kanal> [--jenis <j>] --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N --follower N]
+                                           --follower = follower baru dari postingan itu (analitik postingan)
+  follower [<kanal> <jumlah>]              catat / lihat jumlah follower akun per kanal (target TikTok 600, Instagram 1.000)
   catat <ID> "<pesan>"
   jadwal | jadwal tambah --karyawan <id> --nama "<t>" --hari 1,5 --jam HH:MM --perintah "<t>" | jadwal hapus <n> | jadwal aktif <n> ya|tidak
   siapkan
@@ -67,7 +70,7 @@ async function jalankan() {
         const r = S.lihat(db, pos[0]), e = r.episode
         console.log(`${e.id}  ${e.judul}\nTahap: ${e.tahap}   PIC: ${e.pic || '-'}   Versi: ${e.versi || '-'}   Tenggat: ${e.tenggat || '-'}\nTopik: ${e.topik || '-'}\nFolder: ${e.folder || '-'}\nCatatan: ${e.catatan || '-'}`)
         console.log('\nPersetujuan:' + (r.persetujuan.length ? '\n' + r.persetujuan.map(p => `  #${p.id} ${p.gerbang} ${p.versi} [${p.status}] diminta ${p.diminta_oleh} ${tgl(p.diminta)}${p.file ? ' file ' + p.file : ''}${p.catatan_putus ? ' catatan: ' + p.catatan_putus : ''}`).join('\n') : ' -'))
-        console.log('Tayang:' + (r.tayang.length ? '\n' + r.tayang.map(t => `  ${t.kanal}: ${t.status}${t.url ? ' ' + t.url : ''}${t.waktu ? ' (' + tgl(t.waktu) + ')' : ''}`).join('\n') : ' -'))
+        console.log('Tayang:' + (r.tayang.length ? '\n' + r.tayang.map(t => `  ${t.kanal}${t.jenis === 'utama' ? '' : ' ' + t.jenis}${t.hook ? ' [hook ' + t.hook + ']' : ''}: ${t.status}${t.url ? ' ' + t.url : ''}${t.waktu ? ' (' + tgl(t.waktu) + ')' : ''}`).join('\n') : ' -'))
         console.log('Log terakhir:' + (r.log.length ? '\n' + r.log.map(l => `  ${tgl(l.waktu)} ${l.oleh}: ${l.pesan}`).join('\n') : ' -'))
         return 0
       }
@@ -102,9 +105,9 @@ async function jalankan() {
         return v ? 0 : 1
       }
       case 'tayang':
-        butuh(pos.length === 2 && opsi.status, 'tayang <ID> <kanal> --status <s> [--url ..] [--waktu ..] [--catatan ..]')
-        S.setTayang(db, pos[0], pos[1], { status: opsi.status, url: opsi.url, waktu: opsi.waktu, catatan: opsi.catatan, oleh })
-        console.log(`${S.idEpisode(pos[0])} ${pos[1]}: ${opsi.status}.`)
+        butuh(pos.length === 2 && opsi.status, 'tayang <ID> <kanal> --status <s> [--jenis ..] [--hook ..] [--url ..] [--waktu ..] [--catatan ..]')
+        S.setTayang(db, pos[0], pos[1], { status: opsi.status, jenis: opsi.jenis, hook: opsi.hook, url: opsi.url, waktu: opsi.waktu, catatan: opsi.catatan, oleh })
+        console.log(`${S.idEpisode(pos[0])} ${pos[1]}${opsi.jenis && opsi.jenis !== 'utama' ? ' ' + opsi.jenis : ''}: ${opsi.status}.`)
         return 0
       case 'unggah': {
         butuh(pos.length === 2, 'unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--video <mp4>] [--caption-file <txt>] [--coba ya]')
@@ -113,7 +116,11 @@ async function jalankan() {
         const PENGUNGGAH = { instagram: M, facebook: M, youtube: Y, tiktok: T }
         const daftarKanal = { meta: M.KANAL_META, semua: Object.keys(PENGUNGGAH) }[pos[1]] ?? [pos[1]]
         butuh(daftarKanal.every(k => PENGUNGGAH[k]), 'Unggah otomatis tersedia untuk instagram, facebook, youtube, tiktok (meta = IG+FB, semua = keempatnya).')
-        const r = S.lihat(db, pos[0]), e = r.episode
+        const r = S.lihat(db, pos[0]), e = r.episode, jenis = opsi.jenis ?? 'utama', hook = opsi.hook
+        butuh(S.JENIS_POSTING.includes(jenis), `Jenis postingan: ${S.JENIS_POSTING.join(', ')}`)
+        butuh(jenis !== 'carousel', 'Carousel diunggah manual dari aplikasi Instagram, lalu dicatat: tayang <ID> instagram --jenis carousel --status tayang --url <u>')
+        // turunan tidak punya nama berkas baku atau bagian publish.md sendiri
+        butuh(jenis === 'utama' || (opsi.video && opsi['caption-file']), 'Postingan turunan butuh --video <mp4> dan --caption-file <txt>.')
         const v = S.oke(db, e.id, 'final')
         if (!v) throw new Error(`${e.id} belum oke final dari Pak Ricko: tidak boleh diunggah.`)
         // Video harus versi yang di-oke: nama berkasnya memuat _vNN yang disetujui.
@@ -123,7 +130,7 @@ async function jalankan() {
         const publish = opsi['caption-file'] ? null : path.join(e.folder || '', 'publish.md')
         for (const k of daftarKanal) {
           // Sudah tayang, atau sudah terunggah tapi menunggu (private YouTube, draf TikTok): jangan unggah dobel.
-          const ada = r.tayang.find(t => t.kanal === k && (t.status === 'tayang' || t.status === 'dijadwalkan'))
+          const ada = r.tayang.find(t => t.kanal === k && t.jenis === jenis && (t.status === 'tayang' || t.status === 'dijadwalkan'))
           if (ada) { console.log(`${k}: sudah terunggah (${ada.status}), dilewati: ${ada.url || 'tanpa URL'}`); continue }
           const caption = publish ? M.captionPublish(fs.existsSync(publish) ? fs.readFileSync(publish, 'utf8') : '', k) : fs.readFileSync(opsi['caption-file'], 'utf8').trim()
           if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
@@ -131,13 +138,13 @@ async function jalankan() {
           console.log(`${k}: mengunggah ${path.basename(video)} ...`)
           const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption })
           if (hasil.draf) {   // TikTok: video ada di inbox, Pak Ricko menempel caption lalu menekan Post
-            S.setTayang(db, e.id, k, { status: 'dijadwalkan', catatan: `draf di inbox TikTok (${v}); Pak Ricko tempel caption lalu Post`, oleh })
-            console.log(`${k}: terkirim ke draf/inbox TikTok. Kirim caption ini ke Pak Ricko untuk ditempel saat menekan Post:\n--- caption ---\n${caption}\n---------------\nSetelah tayang, catat URL-nya: tayang ${e.id} tiktok --status tayang --url <url>`)
+            S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, catatan: `draf di inbox TikTok (${v}); Pak Ricko tempel caption lalu Post`, oleh })
+            console.log(`${k}: terkirim ke draf/inbox TikTok. Kirim caption ini ke Pak Ricko untuk ditempel saat menekan Post:\n--- caption ---\n${caption}\n---------------\nSetelah tayang, catat URL-nya: tayang ${e.id} tiktok${jenis === 'utama' ? '' : ' --jenis ' + jenis} --status tayang --url <url>`)
           } else if (hasil.privat) {   // proyek Google belum lolos audit YouTube: video dikunci private
-            S.setTayang(db, e.id, k, { status: 'dijadwalkan', url: hasil.url, catatan: `terunggah PRIVATE lewat API (${v}); Pak Ricko ubah ke Public di YouTube Studio`, oleh })
+            S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, url: hasil.url, catatan: `terunggah PRIVATE lewat API (${v}); Pak Ricko ubah ke Public di YouTube Studio`, oleh })
             console.log(`${k}: terunggah tapi PRIVATE ${hasil.url}. Minta Pak Ricko mengubahnya ke Public di YouTube Studio.`)
           } else {
-            S.setTayang(db, e.id, k, { status: 'tayang', url: hasil.url, catatan: `otomatis lewat API (${v})`, oleh })
+            S.setTayang(db, e.id, k, { status: 'tayang', jenis, hook, url: hasil.url, catatan: `otomatis lewat API (${v})`, oleh })
             console.log(`${k}: tayang ${hasil.url}`)
           }
         }
@@ -157,9 +164,20 @@ async function jalankan() {
         return 0
       }
       case 'metrik': {
-        butuh(pos.length === 2, 'metrik <ID> <kanal> --tayangan N [...]')
+        butuh(pos.length === 2, 'metrik <ID> <kanal> [--jenis ..] --tayangan N [...]')
         S.catatMetrik(db, pos[0], pos[1], opsi, oleh)
         console.log('Metrik dicatat.')
+        return 0
+      }
+      case 'follower': {
+        if (pos.length) { butuh(pos.length === 2, 'follower <kanal> <jumlah>'); S.catatFollower(db, pos[0], pos[1], oleh) }
+        const semuaF = S.daftarFollower(db)
+        console.log(tabel(S.KANAL.map(k => {
+          const baris = semuaF.filter(x => x.kanal === k), akhir = baris.at(-1)
+          const minggu = baris.filter(x => Date.parse(x.diambil) <= Date.parse(akhir?.diambil) - 7 * 864e5).at(-1)
+          const target = S.TARGET_FOLLOWER[k]
+          return [k, akhir ? akhir.jumlah : '-', minggu ? (akhir.jumlah - minggu.jumlah >= 0 ? '+' : '') + (akhir.jumlah - minggu.jumlah) : '-', target ?? '-', target && akhir ? Math.max(0, target - akhir.jumlah) : '-', tgl(akhir?.diambil)]
+        }), ['KANAL', 'FOLLOWER', '7 HARI', 'TARGET', 'KURANG', 'DICEK']))
         return 0
       }
       case 'catat':

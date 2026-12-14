@@ -26,9 +26,24 @@ Tautan: TikTok Shop <produk> (cek setelah tayang)
 ## Facebook Reels   ... (pastikan tidak dobel dengan bagikan-silang dari Instagram)
 ```
 
+## Jadwal dan postingan turunan (strategi follower, 14 Des 2026)
+Tujuan sampai TikTok 600 dan Instagram 1.000 follower: **follower**, bukan komisi. Satu episode jadi beberapa postingan:
+| Jenis (`--jenis`) | Isi | Kapan |
+|---|---|---|
+| `utama` | episode 40–50 dtk | hari H |
+| `cuplikan` | 15–20 dtk, momen terkuat + "versi lengkap di profil" | H+1 sampai H+3 |
+| `fakta` | 10–15 dtk, satu fakta tersembunyi | H+1 sampai H+3 |
+| `carousel` | 5–7 slide, hanya Instagram (unggah manual dari aplikasi) | H+1 sampai H+3 |
+
+- **Ritme awal: 1 postingan per hari di TikTok, pukul 19.00–21.00 WIB** (utama atau turunan). Kanal lain boleh ikut. Naik ke 2 per hari hanya kalau postingan rata-rata tembus 1.000 tayangan dalam 48 jam; kalau seminggu tetap di bawah beberapa ratus tayangan, ubah format, jangan menambah jumlah.
+- **Oke final episode berlaku untuk turunannya** asal setiap turunan (jenis, durasi, caption) tercantum di kartu `ringkas-final`. Turunan yang tidak tercantum = minta oke dulu.
+- Unggah turunan: `node ../../tools/unlayer.mjs unggah UNL-NNN <kanal> --jenis cuplikan --video <mp4> --caption-file <txt>` (TikTok tetap ke draf). Carousel diunggah manual lalu dicatat `tayang UNL-NNN instagram --jenis carousel --status tayang --url <u>`. Versi hook dicatat dengan `--hook A|B`.
+- **Komentar tersemat** di setiap postingan: satu pertanyaan yang mengundang jawaban ("Benda apa yang mau kita bongkar berikutnya?"). Balas komentar dalam 1 jam pertama kalau bisa.
+- Yang tidak dilakukan: membeli follower, follow-back massal, bot, judul menipu, musik tanpa lisensi.
+
 ## Caption
 - Baris 1 = hook (pertanyaan episode), ≤ 80 karakter.
-- 1–2 kalimat jawaban singkat + ajakan menonton sampai habis / simpan.
+- 1–2 kalimat jawaban singkat + ajakan follow untuk seri berikutnya ("Follow, besok kita bongkar ...") atau pertanyaan untuk komentar.
 - Disclosure dekat tautan bila ada afiliasi: *"Tautan afiliasi. Unlayer bisa mendapat komisi dari pembelian lewat tautan ini."*
 - 3–5 hashtag relevan (#carakerja #sains #fyp sesuai kanal), tanpa spam.
 - Jangan menyatakan harga pasti, promo, pengalaman memakai produk, atau hasil uji yang tidak didukung bukti.
@@ -62,4 +77,5 @@ Selama akun/API belum siap: siapkan paket lengkap + file video/cover di folder e
 ## Setelah tayang
 1. Buka posting yang sebenarnya (akun penonton bila bisa): video jalan, caption benar, tautan bisa diketuk dan menuju listing yang benar.
 2. `node ../../tools/unlayer.mjs tayang UNL-NNN <kanal> --status tayang --url <url> --waktu <iso>` (gagal → `--status gagal --catatan "..."`; ulang hanya kanal yang gagal).
-3. Metrik 24 jam & 7 hari: `metrik UNL-NNN <kanal> --tayangan ... --suka ... --komentar ... --bagikan ... --simpan ... --klik ... --komisi ...`. Angka yang belum tersedia jangan diisi nol — kosongkan.
+3. Metrik 48 jam & 7 hari: `metrik UNL-NNN <kanal> [--jenis cuplikan] --tayangan ... --suka ... --komentar ... --bagikan ... --simpan ... --klik ... --komisi ... --follower ...` (`--follower` = follower baru dari postingan itu, ada di analitik postingan TikTok/IG). Angka yang belum tersedia jangan diisi nol — kosongkan.
+4. Jumlah follower akun tiap kanal dicatat sekali sehari: `follower <kanal> <jumlah>` (tampil di Analytics, menuju target TikTok 600 / IG 1.000).

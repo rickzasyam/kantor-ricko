@@ -111,6 +111,47 @@ test('tayang ditolak sebelum gerbang final disetujui; metrik dan tahap divalidas
   db.close()
 })
 
+test('strategi follower: postingan turunan per kanal, hook, metrik per postingan, follower akun', () => {
+  const db = baruDb(), { id } = S.baru(db, { judul: 'Turunan', oleh: 'ricko' })
+  S.mintaOke(db, id, 'final', { versi: 'v01' }); S.putus(db, id, 'final', 'v01', 'setuju')
+  S.setTayang(db, id, 'tiktok', { status: 'tayang', url: 'https://t.example/utama', hook: 'A' })
+  S.setTayang(db, id, 'tiktok', { status: 'tayang', jenis: 'cuplikan', url: 'https://t.example/cuplikan' })
+  S.setTayang(db, id, 'instagram', { status: 'tayang', jenis: 'carousel', url: 'https://i.example/c' })
+  galat(() => S.setTayang(db, id, 'tiktok', { status: 'tayang', jenis: 'carousel' }), /hanya untuk Instagram/)
+  galat(() => S.setTayang(db, id, 'tiktok', { status: 'tayang', jenis: 'aneh' }), /Jenis postingan/)
+  S.setTayang(db, id, 'tiktok', { status: 'tayang', url: 'https://t.example/utama2' })   // tanpa --hook: hook lama tetap
+  const t = S.lihat(db, id).tayang
+  assert.deepEqual(t.map(x => [x.kanal, x.jenis]), [['instagram', 'carousel'], ['tiktok', 'utama'], ['tiktok', 'cuplikan']])
+  assert.deepEqual([t[1].url, t[1].hook], ['https://t.example/utama2', 'A'])
+  S.catatMetrik(db, id, 'tiktok', { tayangan: '2000', follower: '12' })
+  S.catatMetrik(db, id, 'tiktok', { jenis: 'cuplikan', tayangan: '900', follower: '3' })
+  assert.deepEqual(S.ringkasan(db).metrik.map(m => [m.jenis, m.tayangan, m.follower]), [['cuplikan', 900, 3], ['utama', 2000, 12]])
+  S.catatFollower(db, 'tiktok', 150)
+  galat(() => S.catatFollower(db, 'tiktok', -1), /bilangan bulat/)
+  galat(() => S.catatFollower(db, 'x', 5), /Kanal/)
+  const r = S.ringkasan(db)
+  assert.deepEqual([r.follower.map(f => [f.kanal, f.jumlah]), r.targetFollower.tiktok], [[['tiktok', 150]], 600])
+  db.close()
+})
+
+test('DB lama (tayang berkunci episode+kanal) dipindah tanpa kehilangan data', async () => {
+  const { DatabaseSync } = await import('node:sqlite')
+  const file = path.join(tmp, 'lama.db'), lama = new DatabaseSync(file)
+  lama.exec(`CREATE TABLE tayang(episode TEXT NOT NULL, kanal TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'belum', url TEXT NOT NULL DEFAULT '',
+      waktu TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '', PRIMARY KEY(episode, kanal));
+    CREATE TABLE metrik(id INTEGER PRIMARY KEY AUTOINCREMENT, episode TEXT NOT NULL, kanal TEXT NOT NULL, diambil TEXT NOT NULL,
+      tayangan INTEGER, suka INTEGER, komentar INTEGER, bagikan INTEGER, simpan INTEGER, klik INTEGER, komisi REAL);
+    INSERT INTO tayang VALUES ('UNL-001','tiktok','tayang','https://t.example/x','2026-12-13T18:39:00Z','manual');
+    INSERT INTO metrik(episode, kanal, diambil, tayangan) VALUES ('UNL-001','tiktok','2026-12-14T00:00:00Z', 77);`)
+  lama.close()
+  const db = S.buka(file)
+  assert.deepEqual(db.prepare('SELECT episode, kanal, jenis, status, url, catatan, hook FROM tayang').all().map(x => ({ ...x })),
+    [{ episode: 'UNL-001', kanal: 'tiktok', jenis: 'utama', status: 'tayang', url: 'https://t.example/x', catatan: 'manual', hook: '' }])
+  assert.deepEqual({ ...db.prepare('SELECT jenis, tayangan, follower FROM metrik').get() }, { jenis: 'utama', tayangan: 77, follower: null })
+  db.close()
+  S.buka(file).close()   // dibuka ulang: tidak dipindah dua kali
+})
+
 test('jadwal: tiap slot (tanggal lokal + jam) dikeluarkan sekali, hari dicocokkan, slot lama tidak dikejar', () => {
   const db = baruDb()
   const senin = S.tambahJadwal(db, { karyawan: 'pak-asep', nama: 'Slate', hari: '1', jam: '09:05', perintah: 'susun ide' })

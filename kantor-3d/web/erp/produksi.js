@@ -4,7 +4,7 @@
 import { h, ikon, pil, lalu, waktu, tanggal, keTanggal, angka, panel, kosong, memuat, galat, avatar, lencana, kabar, segmen, gambarSaatAman, barisPath, ukuranBerkas } from './ui.js'
 import { toko, api, ambil, segarkanStudio, namaOrang, menunggu } from './data.js'
 import { kartuPersetujuan, barisKeputusan, GERBANG } from './persetujuan.js'
-import { NADA_TAHAP, labelTahap, KANAL, STATUS_TAYANG, daftarAktivitas, berikutnya, teksJadwal, teksKapan } from './bersama.js'
+import { NADA_TAHAP, labelTahap, KANAL, STATUS_TAYANG, JENIS_POSTING, daftarAktivitas, berikutnya, teksJadwal, teksKapan } from './bersama.js'
 import { bukaBerkas, ikonBerkas } from './penampil.js'
 
 const TAB = [['', 'Episodes'], ['publishing', 'Publishing'], ['schedule', 'Schedule'], ['activity', 'Activity']]
@@ -109,8 +109,12 @@ export function pasang(wadah, rute, ctx) {
     const riwayat = s.persetujuan.filter(p => p.episode === id && p.status !== 'menunggu')
     akar.append(bagianDetail('Approvals', riwayat.length ? h('ul', 'riwayat', riwayat.map(barisKeputusan)) : h('p', 'redup kecil', 'No decisions yet.')))
 
-    akar.append(bagianDetail('Publishing', h('ul', 'kanal-mini', KANAL.map(([k, nama]) => {
-      const t = s.tayang.find(x => x.episode === id && x.kanal === k), [teks, nada] = STATUS_TAYANG[t?.status ?? 'belum']
+    // satu baris per kanal untuk episode utama, lalu satu baris per postingan turunan (cuplikan, fakta, carousel)
+    const turunan = s.tayang.filter(x => x.episode === id && (x.jenis ?? 'utama') !== 'utama')
+    const baris = [...KANAL.map(([k, nama]) => [nama, s.tayang.find(x => x.episode === id && x.kanal === k && (x.jenis ?? 'utama') === 'utama')]),
+      ...turunan.map(t => [`${KANAL.find(([k]) => k === t.kanal)?.[1] ?? t.kanal} · ${JENIS_POSTING[t.jenis] ?? t.jenis}`, t])]
+    akar.append(bagianDetail('Publishing', h('ul', 'kanal-mini', baris.map(([nama, t]) => {
+      const [teks, nada] = STATUS_TAYANG[t?.status ?? 'belum']
       return h('li', '', h('span', 'kanal-nama', nama), pil(teks, nada),
         h('span', 'redup kecil', t?.waktu ? waktu(t.waktu) : t?.catatan || ''),
         /^https?:\/\//i.test(t?.url ?? '') ? h('a', { class: 'tombol ikon-saja hantu kecil', href: t.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Open on ${nama}`, 'data-tip': t.url }, ikon('external', 14)) : h('span'))
@@ -119,7 +123,7 @@ export function pasang(wadah, rute, ctx) {
     const metrik = (s.metrik ?? []).filter(m => m.episode === id)
     akar.append(bagianDetail('Metrics', metrik.length
       ? h('div', 'tabel-gulir', h('table', 'tabel rapat', h('thead', '', h('tr', '', ['Channel', 'Views', 'Likes', 'Comments', 'Shares', 'Commission'].map((k, j) => h('th', { scope: 'col', class: j ? 'angka' : '' }, k)))),
-        h('tbody', '', metrik.map(m => h('tr', '', h('td', '', KANAL.find(([k]) => k === m.kanal)?.[1] ?? m.kanal), ...['tayangan', 'suka', 'komentar', 'bagikan'].map(k => h('td', 'angka', angka(m[k]))), h('td', 'angka', m.komisi == null ? '—' : String(m.komisi)))))))
+        h('tbody', '', metrik.map(m => h('tr', '', h('td', '', (KANAL.find(([k]) => k === m.kanal)?.[1] ?? m.kanal) + ((m.jenis ?? 'utama') === 'utama' ? '' : ' · ' + (JENIS_POSTING[m.jenis] ?? m.jenis))), ...['tayangan', 'suka', 'komentar', 'bagikan'].map(k => h('td', 'angka', angka(m[k]))), h('td', 'angka', m.komisi == null ? '—' : String(m.komisi)))))))
       : h('p', 'redup kecil', 'No metrics yet. Neneng records them after the episode goes live.')))
 
     const berkas = h('div', 'berkas-daftar')
@@ -152,7 +156,7 @@ export function pasang(wadah, rute, ctx) {
         h('td', 'sel-judul', h('a', { class: 'ep-id', href: '#/production/' + e.id }, e.id), h('b', '', e.judul)),
         h('td', '', pil(labelTahap(e.tahap), NADA_TAHAP[e.tahap])),
         KANAL.map(([k, nama]) => {
-          const t = s.tayang.find(x => x.episode === e.id && x.kanal === k), [teks, nada] = STATUS_TAYANG[t?.status ?? 'belum']
+          const t = s.tayang.find(x => x.episode === e.id && x.kanal === k && (x.jenis ?? 'utama') === 'utama'), [teks, nada] = STATUS_TAYANG[t?.status ?? 'belum']
           const ket = t?.waktu ? waktu(t.waktu) : t?.catatan || ''
           return h('td', '', h('div', 'sel-tayang', /^https?:\/\//i.test(t?.url ?? '') ? h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${e.id} on ${nama}: ${teks}`, 'data-tip': t.url }, pil(teks, nada)) : pil(teks, nada), ket && h('small', 'redup', ket)))
         })))))))

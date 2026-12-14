@@ -5,6 +5,7 @@ import { toko, namaOrang } from './data.js'
 import { statusKaryawan, kuotaHabis } from '../antarmuka.js'
 
 export const KANAL = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['facebook', 'Facebook']]
+export const JENIS_POSTING = { utama: 'Episode', cuplikan: 'Clip', fakta: 'Fact', carousel: 'Carousel' }
 export const STATUS_TAYANG = { belum: ['Not yet', 'mati'], dijadwalkan: ['Scheduled', 'biru'], tayang: ['Live', 'hijau'], gagal: ['Failed', 'merah'] }
 
 export const NADA_STATUS = { working: ['Working', 'hijau'], approval: ['Needs approval', 'amber'], waiting: ['Waiting', 'amber'], idle: ['Idle', 'abu'], sleeping: ['Asleep', 'biru'], off: ['Off duty', 'mati'] }

@@ -29,6 +29,9 @@ export const GERBANG = ['topik', 'storyboard', 'final']
 export const KEPUTUSAN = ['setuju', 'revisi', 'tolak']
 export const KANAL = ['tiktok', 'instagram', 'youtube', 'facebook']
 export const STATUS_TAYANG = ['belum', 'dijadwalkan', 'tayang', 'gagal']
+// Strategi follower (14 Des 2026): satu episode dipecah jadi beberapa postingan; carousel hanya Instagram.
+export const JENIS_POSTING = ['utama', 'cuplikan', 'fakta', 'carousel']
+export const TARGET_FOLLOWER = { tiktok: 600, instagram: 1000 }
 // gerbang+keputusan -> tahap baru (revisi tidak memindahkan apa-apa)
 const PINDAH = { 'topik/setuju': 'riset', 'topik/tolak': 'batal', 'storyboard/setuju': 'produksi', 'final/setuju': 'siap' }
 
@@ -41,10 +44,12 @@ CREATE TABLE IF NOT EXISTS persetujuan(id INTEGER PRIMARY KEY AUTOINCREMENT, epi
   diminta TEXT NOT NULL, diputus_oleh TEXT NOT NULL DEFAULT '', diputus TEXT NOT NULL DEFAULT '', catatan_putus TEXT NOT NULL DEFAULT '',
   dikabarkan INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS ix_persetujuan ON persetujuan(episode, gerbang, id);
-CREATE TABLE IF NOT EXISTS tayang(episode TEXT NOT NULL, kanal TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'belum', url TEXT NOT NULL DEFAULT '',
-  waktu TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '', PRIMARY KEY(episode, kanal));
+CREATE TABLE IF NOT EXISTS tayang(episode TEXT NOT NULL, kanal TEXT NOT NULL, jenis TEXT NOT NULL DEFAULT 'utama', status TEXT NOT NULL DEFAULT 'belum', url TEXT NOT NULL DEFAULT '',
+  waktu TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '', hook TEXT NOT NULL DEFAULT '', PRIMARY KEY(episode, kanal, jenis));
 CREATE TABLE IF NOT EXISTS metrik(id INTEGER PRIMARY KEY AUTOINCREMENT, episode TEXT NOT NULL, kanal TEXT NOT NULL, diambil TEXT NOT NULL,
-  tayangan INTEGER, suka INTEGER, komentar INTEGER, bagikan INTEGER, simpan INTEGER, klik INTEGER, komisi REAL);
+  tayangan INTEGER, suka INTEGER, komentar INTEGER, bagikan INTEGER, simpan INTEGER, klik INTEGER, komisi REAL,
+  jenis TEXT NOT NULL DEFAULT 'utama', follower INTEGER);
+CREATE TABLE IF NOT EXISTS follower(id INTEGER PRIMARY KEY AUTOINCREMENT, kanal TEXT NOT NULL, diambil TEXT NOT NULL, jumlah INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS jadwal(id INTEGER PRIMARY KEY AUTOINCREMENT, karyawan TEXT NOT NULL, nama TEXT NOT NULL, hari TEXT NOT NULL DEFAULT '',
   jam TEXT NOT NULL, perintah TEXT NOT NULL, aktif INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS jalan_jadwal(jadwal_id INTEGER NOT NULL, slot TEXT NOT NULL, waktu TEXT NOT NULL, PRIMARY KEY(jadwal_id, slot));
@@ -57,8 +62,25 @@ export function buka(file = path.join(dirKantor(), 'unlayer.db')) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const db = new DatabaseSync(file)
   db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL')
+  pindahSkema(db)
   db.exec(SKEMA)
   return db
+}
+
+/** DB lama (sebelum 14 Des 2026): tayang berkunci (episode, kanal) dan metrik tanpa jenis/follower. */
+function pindahSkema(db) {
+  const kolom = t => db.prepare(`PRAGMA table_info(${t})`).all().map(k => k.name)
+  const tayang = kolom('tayang')
+  if (tayang.length && !tayang.includes('jenis')) transaksi(db, () => {
+    // kunci utama SQLite tidak bisa diubah: bangun ulang tabelnya, semua baris lama menjadi postingan 'utama'
+    db.exec(`ALTER TABLE tayang RENAME TO tayang_lama;
+      CREATE TABLE tayang(episode TEXT NOT NULL, kanal TEXT NOT NULL, jenis TEXT NOT NULL DEFAULT 'utama', status TEXT NOT NULL DEFAULT 'belum', url TEXT NOT NULL DEFAULT '',
+        waktu TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '', hook TEXT NOT NULL DEFAULT '', PRIMARY KEY(episode, kanal, jenis));
+      INSERT INTO tayang(episode, kanal, status, url, waktu, catatan) SELECT episode, kanal, status, url, waktu, catatan FROM tayang_lama;
+      DROP TABLE tayang_lama;`)
+  })
+  const metrik = kolom('metrik')
+  if (metrik.length && !metrik.includes('jenis')) db.exec("ALTER TABLE metrik ADD COLUMN jenis TEXT NOT NULL DEFAULT 'utama'; ALTER TABLE metrik ADD COLUMN follower INTEGER")
 }
 
 /** Penanda perubahan oleh koneksi LAIN (PRAGMA data_version tidak berubah oleh tulisan sendiri). */
@@ -110,7 +132,7 @@ export function lihat(db, id) {
   return {
     episode: e,
     persetujuan: db.prepare('SELECT * FROM persetujuan WHERE episode = ? ORDER BY id').all(e.id),
-    tayang: db.prepare('SELECT * FROM tayang WHERE episode = ? ORDER BY kanal').all(e.id),
+    tayang: db.prepare("SELECT * FROM tayang WHERE episode = ? ORDER BY kanal, jenis <> 'utama', jenis").all(e.id),
     log: db.prepare('SELECT * FROM log WHERE episode = ? ORDER BY id DESC LIMIT 10').all(e.id).reverse(),
   }
 }
@@ -237,28 +259,49 @@ export function oke(db, id, gerbang) {
 
 // ---------- tayang & metrik ----------
 
-export function setTayang(db, id, kanal, { status, url = '', waktu = '', catatan = '', oleh } = {}) {
+const jenisSah = (jenis, kanal) => {
+  pilih(jenis, JENIS_POSTING, 'Jenis postingan')
+  if (jenis === 'carousel' && kanal !== 'instagram') throw new Error('Carousel hanya untuk Instagram.')
+  return jenis
+}
+
+/** Satu baris per postingan: episode + kanal + jenis. Oke final episode mencakup postingan turunannya. */
+export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', url = '', waktu = '', catatan = '', oleh } = {}) {
   const e = ambilEpisode(db, id)
-  pilih(kanal, KANAL, 'Kanal'); pilih(status, STATUS_TAYANG, 'Status')
+  pilih(kanal, KANAL, 'Kanal'); pilih(status, STATUS_TAYANG, 'Status'); jenisSah(jenis, kanal)
   if ((status === 'dijadwalkan' || status === 'tayang') && !oke(db, e.id, 'final')) throw new Error(`${e.id} belum disetujui Pak Ricko di gerbang final: tidak boleh ${status}.`)
   if (waktu && Number.isNaN(Date.parse(waktu))) throw new Error('Waktu harus berformat ISO, mis. 2026-07-01T19:00.')
   if (!waktu && status === 'tayang') waktu = iso()
   transaksi(db, () => {
-    db.prepare(`INSERT INTO tayang(episode, kanal, status, url, waktu, catatan) VALUES (?,?,?,?,?,?)
-      ON CONFLICT(episode, kanal) DO UPDATE SET status = excluded.status, url = excluded.url, waktu = excluded.waktu, catatan = excluded.catatan`).run(e.id, kanal, status, bersih(url), waktu, bersih(catatan))
-    tulisLog(db, e.id, pelaku(oleh), `${kanal}: ${status}${url ? ' ' + bersih(url) : ''}`)
+    db.prepare(`INSERT INTO tayang(episode, kanal, jenis, status, url, waktu, catatan, hook) VALUES (?,?,?,?,?,?,?,?)
+      ON CONFLICT(episode, kanal, jenis) DO UPDATE SET status = excluded.status, url = excluded.url, waktu = excluded.waktu, catatan = excluded.catatan,
+        hook = CASE WHEN excluded.hook = '' THEN tayang.hook ELSE excluded.hook END`).run(e.id, kanal, jenis, status, bersih(url), waktu, bersih(catatan), bersih(hook))
+    tulisLog(db, e.id, pelaku(oleh), `${kanal}${jenis === 'utama' ? '' : ' ' + jenis}: ${status}${url ? ' ' + bersih(url) : ''}`)
   })
 }
 
 export function catatMetrik(db, id, kanal, angka, oleh) {
   const e = ambilEpisode(db, id)
   pilih(kanal, KANAL, 'Kanal')
+  const jenis = jenisSah(angka.jenis ?? 'utama', kanal)
   const nilai = k => { if (angka[k] === undefined) return null; const n = Number(angka[k]); if (!Number.isFinite(n) || n < 0) throw new Error(`--${k} harus angka >= 0.`); return n }
-  const v = ['tayangan', 'suka', 'komentar', 'bagikan', 'simpan', 'klik', 'komisi'].map(nilai)
+  const v = ['tayangan', 'suka', 'komentar', 'bagikan', 'simpan', 'klik', 'komisi', 'follower'].map(nilai)
   if (v.every(x => x === null)) throw new Error('Isi minimal satu angka (--tayangan, --suka, ...).')
-  db.prepare('INSERT INTO metrik(episode, kanal, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi) VALUES (?,?,?,?,?,?,?,?,?,?)').run(e.id, kanal, iso(), ...v)
-  tulisLog(db, e.id, pelaku(oleh), `Metrik ${kanal}: ${v[0] ?? '-'} tayangan`)
+  db.prepare('INSERT INTO metrik(episode, kanal, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi, follower, jenis) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(e.id, kanal, iso(), ...v, jenis)
+  tulisLog(db, e.id, pelaku(oleh), `Metrik ${kanal}${jenis === 'utama' ? '' : ' ' + jenis}: ${v[0] ?? '-'} tayangan`)
 }
+
+/** Jumlah follower akun per kanal (angka di profil saat dicek), untuk grafik menuju syarat afiliasi. */
+export function catatFollower(db, kanal, jumlah, oleh) {
+  pilih(kanal, KANAL, 'Kanal')
+  const n = Number(jumlah)
+  if (!Number.isInteger(n) || n < 0) throw new Error('Jumlah follower harus bilangan bulat >= 0.')
+  transaksi(db, () => {
+    db.prepare('INSERT INTO follower(kanal, diambil, jumlah) VALUES (?,?,?)').run(kanal, iso(), n)
+    tulisLog(db, '', pelaku(oleh), `Follower ${kanal}: ${n}`)
+  })
+}
+export const daftarFollower = db => db.prepare('SELECT kanal, diambil, jumlah FROM follower ORDER BY diambil').all()
 
 // ---------- jadwal ----------
 
@@ -387,9 +430,11 @@ export function ringkasan(db) {
     karyawan: roster().map(k => ({ id: k.id, nama: k.nama, jabatan: k.jabatan ?? '' })),
     episode: db.prepare('SELECT * FROM episode ORDER BY id').all(),
     persetujuan: [...menunggu, ...putusan],
-    tayang: db.prepare('SELECT * FROM tayang ORDER BY episode, kanal').all(),
-    // baris terbaru per (episode, kanal)
-    metrik: db.prepare('SELECT episode, kanal, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi FROM metrik WHERE id IN (SELECT MAX(id) FROM metrik GROUP BY episode, kanal) ORDER BY episode, kanal').all(),
+    tayang: db.prepare("SELECT * FROM tayang ORDER BY episode, kanal, jenis <> 'utama', jenis").all(),
+    // baris terbaru per postingan (episode, kanal, jenis)
+    metrik: db.prepare('SELECT episode, kanal, jenis, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi, follower FROM metrik WHERE id IN (SELECT MAX(id) FROM metrik GROUP BY episode, kanal, jenis) ORDER BY episode, kanal, jenis').all(),
+    follower: daftarFollower(db),
+    targetFollower: TARGET_FOLLOWER,
     jadwal: daftarJadwal(db),
     log: db.prepare('SELECT * FROM log ORDER BY id DESC LIMIT 40').all(),
     menunggu: menunggu.length,

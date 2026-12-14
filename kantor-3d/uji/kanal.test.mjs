@@ -98,9 +98,9 @@ test('kanal: daftar, ubah, topeng rahasia, validasi, SSE, tayang', async () => {
   } finally { await s.tutup() }
 })
 
-test('studio.ringkasan: metrik = baris terbaru per episode+kanal', () => {
+test('studio.ringkasan: metrik = baris terbaru per postingan (episode+kanal+jenis)', () => {
   const db = S.buka(), m = S.ringkasan(db).metrik
   db.close()
   assert.equal(m.length, 1)
-  assert.deepEqual({ ...m[0], diambil: 0 }, { episode: 'UNL-001', kanal: 'tiktok', diambil: 0, tayangan: 99, suka: null, komentar: null, bagikan: null, simpan: null, klik: null, komisi: 1.5 })
+  assert.deepEqual({ ...m[0], diambil: 0 }, { episode: 'UNL-001', kanal: 'tiktok', jenis: 'utama', diambil: 0, tayangan: 99, suka: null, komentar: null, bagikan: null, simpan: null, klik: null, komisi: 1.5, follower: null })
 })
