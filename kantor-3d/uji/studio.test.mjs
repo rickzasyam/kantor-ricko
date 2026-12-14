@@ -342,3 +342,35 @@ test('server: rute /api/studio wajib token, memvalidasi, menyiarkan perubahan da
     assert.equal((await fetch(`http://127.0.0.1:${s2.port}/api/state`, { headers: kunci })).status, 200)
   } finally { await s2.tutup() }
 })
+
+test('pengeluaran: bayar, pakai, tarif menghitung ulang perkiraan, episode dari path, ringkasan', () => {
+  const db = baruDb(), { id } = S.baru(db, { judul: 'Biaya', oleh: 'ricko' })
+  S.catatBiaya(db, { jenis: 'bayar', layanan: 'Gemini', rupiah: '150.000', keterangan: 'Top up', tanggal: '2026-12-01', oleh: 'kokom' })
+  const pakai = S.catatBiaya(db, { jenis: 'pakai', layanan: 'gemini', model: 'tts-x', episode: id, tokenMasuk: 1000, tokenKeluar: 50000 })
+  galat(() => S.catatBiaya(db, { jenis: 'bayar', layanan: 'gemini' }), /butuh --rupiah/)
+  galat(() => S.catatBiaya(db, { jenis: 'pakai', layanan: 'gemini' }), /butuh --token/)
+  galat(() => S.catatBiaya(db, { jenis: 'hutang', layanan: 'gemini', rupiah: 1 }), /tidak valid/)
+  galat(() => S.catatBiaya(db, { jenis: 'bayar', layanan: 'gemini', rupiah: -5 }), />= 0/)
+  let b = S.daftarBiaya(db)
+  assert.equal(b.find(x => x.jenis === 'bayar').nilai, 150000)
+  assert.equal(b.find(x => x.id === pakai).nilai, null)      // tarif belum ada
+  S.aturTarif(db, 'tts-x', { masuk: 10000, keluar: 200000 })
+  b = S.daftarBiaya(db)
+  assert.equal(b.find(x => x.id === pakai).nilai, 10 + 10000)   // 1rb token x Rp10rb/jt + 50rb x Rp200rb/jt
+  assert.equal(b.find(x => x.id === pakai).perkiraan, 1)
+  assert.equal(S.episodeDariPath(db, 'D:\\Unlayer\\UNL-001\\scene\\beats.csv'), id)
+  assert.equal(S.episodeDariPath(db, path.join(DRIVE, 'Episode 001 - Biaya', 'beats.csv')), id)
+  assert.equal(S.episodeDariPath(db, 'D:\\Unlayer\\UNL-099\\beats.csv'), '')
+  assert.equal(S.ringkasan(db).biaya.length, 2)
+  S.hapusBiaya(db, pakai)
+  assert.equal(S.daftarBiaya(db).length, 1)
+  const env = { ...process.env, KANTOR_DIR: path.join(tmp, 'kantor-biaya') }
+  const jalan = (...a) => spawnSync(process.execPath, [path.join(import.meta.dirname, '..', '..', 'tools', 'unlayer.mjs'), 'biaya', ...a], { encoding: 'utf8', env })
+  assert.equal(jalan('bayar', '--layanan', 'claude', '--rupiah', '300000', '--keterangan', 'Pro').status, 0)
+  assert.equal(jalan('pakai', '--layanan', 'gemini', '--model', 'm', '--token-keluar', '2000000').status, 0)
+  const r = jalan()
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /dibayar Rp 300\.000/); assert.match(r.stdout, /Belum ada tarif untuk: m/)
+  jalan('tarif', 'm', '--masuk', '0', '--keluar', '100000')
+  assert.match(jalan().stdout, /pemakaian API ±Rp 200\.000/)
+})

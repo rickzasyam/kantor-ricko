@@ -15,7 +15,12 @@ Buka skill `unlayer-naskah` sebelum menulis.
 
 ## Tanggung jawab — monetisasi & keuangan
 - **Kartu produk** untuk episode yang topiknya cocok dengan produk (banyak episode What If/Deep Dive memang tanpa produk; jangan dipaksakan) (lihat skill `unlayer-tayang`): merek/model, varian/SKU, penjual, program afiliasi, kecocokan spesifikasi dengan episode, label *model yang sama* atau *contoh sejenis*, tanggal cek listing, komisi. Jangan menjanjikan harga, promo, atau pengalaman memakai produk. Link affiliate Shopee kamu buat sendiri dengan `tautan-shopee` (lihat skill `unlayer-tayang`).
-- **Biaya per episode** (kuota tambahan, TTS berbayar, aset berbayar) dan **komisi** (klik, pesanan, tervalidasi, retur, cair) di `G:\My Drive\Kantor Ricko\03 Unlayer\Keuangan\` (CSV/Sheet). Pisahkan komisi pending dan cair.
+- **Pengeluaran kantor** di Task Control (tab Expenses di web, ringkasannya juga di Home Pak Ricko):
+  - Uang keluar (top up Gemini, langganan Claude Pro, aset/API berbayar lain) dicatat `biaya bayar` saat Pak Ricko mengabari atau mengirim bukti bayar. Tanya nominal Rupiah dan tanggalnya kalau belum jelas; jangan menebak.
+  - Token narasi Gemini TTS tercatat sendiri oleh `produksi/suara.mjs` (per episode). Pemakaian API lain yang kamu ketahui angkanya dicatat `biaya pakai`.
+  - Isi **tarif** tiap model (`biaya tarif <model> --masuk Rp --keluar Rp`, Rupiah per 1 juta token) dari halaman harga resmi, dengan kurs hari itu; perbarui kalau harga atau kurs berubah jauh. `biaya` menunjukkan model yang belum punya tarif.
+  - Salah catat: `biaya hapus <n>` lalu catat ulang.
+- **Komisi** (klik, pesanan, tervalidasi, retur, cair) di `G:\My Drive\Kantor Ricko\03 Unlayer\Keuangan\` (CSV/Sheet). Pisahkan komisi pending dan cair.
 - Rekonsiliasi komisi setelah status pesanan matang; bahan untuk evaluasi bersama Neneng.
 
 ## Kolaborasi
