@@ -12,20 +12,28 @@ const BACAAN = { topik: ['brief.md', 'facts.md'], storyboard: ['storyboard.md', 
 
 const draf = new Map()     // catatan per id persetujuan: tidak hilang saat kartu digambar ulang
 const sibuk = new Set()
+const terbuka = new Set()  // kartu terlipat yang sedang dibuka: tetap terbuka saat digambar ulang
 
-/** dokumen = daftar dokumen episode dari /api/konten (boleh kosong). */
-export function kartuPersetujuan(p, dokumen = []) {
-  const kartu = h('article', { class: 'setuju-kartu', 'aria-label': `${p.episode} ${GERBANG[p.gerbang] ?? p.gerbang} ${p.versi}` })
-  kartu.append(h('div', 'setuju-atas',
+/** dokumen = daftar dokumen episode dari /api/konten (boleh kosong). lipat: hanya judul, isi dibuka dengan klik (Home). */
+export function kartuPersetujuan(p, dokumen = [], { lipat = false } = {}) {
+  const label = `${p.episode} ${GERBANG[p.gerbang] ?? p.gerbang} ${p.versi}`
+  const kartu = lipat ? h('details', { class: 'setuju-kartu lipat', 'aria-label': label }) : h('article', { class: 'setuju-kartu', 'aria-label': label })
+  const isi = lipat ? h('div', 'setuju-isi') : kartu
+  if (lipat) {
+    kartu.open = terbuka.has(p.id)
+    kartu.addEventListener('toggle', () => kartu.open ? terbuka.add(p.id) : terbuka.delete(p.id))
+  }
+  kartu.append(h(lipat ? 'summary' : 'div', 'setuju-atas',
     h('a', { class: 'ep-id', href: '#/production/' + p.episode }, p.episode),
     h('b', 'setuju-judul', p.judul),
     pil(GERBANG[p.gerbang] ?? p.gerbang, 'aksen'),
     h('span', 'versi', p.versi),
     h('span', 'setuju-waktu', lalu(p.diminta))))
-  kartu.append(h('div', 'setuju-meta', `Requested by ${namaOrang(p.diminta_oleh)}`, p.catatan && h('q', '', p.catatan)))
+  if (lipat) kartu.append(isi)
+  isi.append(h('div', 'setuju-meta', `Requested by ${namaOrang(p.diminta_oleh)}`, p.catatan && h('q', '', p.catatan)))
 
   const ringkas = dokumen.find(d => d.nama === `ringkas-${p.gerbang}-${p.versi}.md`)
-  if (ringkas) kartu.append(kartuRingkas(ringkas))
+  if (ringkas) isi.append(kartuRingkas(ringkas))
 
   const bacaan = (BACAAN[p.gerbang] ?? []).map(n => dokumen.find(d => d.nama === n)).filter(Boolean)
   if (p.file || bacaan.length) {
@@ -34,7 +42,7 @@ export function kartuPersetujuan(p, dokumen = []) {
     if (ringkas) berkas.append(h('span', 'setuju-label', 'Team documents'))
     if (p.file) berkas.append(tombol('Open ' + namaBerkas(p.file), { ikon: ikonBerkas(p.file), kelas: 'kecil', onclick: () => bukaBerkas(p.file, `${p.episode} ${GERBANG[p.gerbang]} ${p.versi}`), tip: p.file }))
     for (const d of bacaan) berkas.append(tombol(d.nama, { ikon: 'file', kelas: 'kecil hantu', onclick: () => bukaBerkas(d.path, `${p.episode} · ${d.nama}`), tip: 'Read ' + d.nama }))
-    kartu.append(berkas)
+    isi.append(berkas)
   }
 
   const catatan = h('input', { type: 'text', class: 'masuk', maxlength: '500', placeholder: 'Note for the team (optional)', 'aria-label': `Note for ${p.episode}`, value: draf.get(p.id) ?? '' })
@@ -53,7 +61,7 @@ export function kartuPersetujuan(p, dokumen = []) {
     } })
     aksi.append(tolak)
   }
-  kartu.append(h('div', 'setuju-bawah', catatan, aksi))
+  isi.append(h('div', 'setuju-bawah', catatan, aksi))
   const semua = [setuju, revisi, tolak, catatan].filter(Boolean)
   const kunci = ya => semua.forEach(b => { b.disabled = ya })
   kunci(sibuk.has(p.id))

@@ -35,7 +35,7 @@ export function pasang(wadah, rute, ctx) {
       wadahSetuju.textContent = ''
       if (!toko.studio && !toko.studioGalat) return wadahSetuju.append(memuat(4))
       if (toko.studioGalat && !toko.studio) wadahSetuju.append(galat(toko.studioGalat, segarkanStudio))
-      for (const p of minta) wadahSetuju.append(kartuPersetujuan(p, dokumen[p.episode]))
+      for (const p of minta) wadahSetuju.append(kartuPersetujuan(p, dokumen[p.episode], { lipat: true }))
     })
     wadahTahan.textContent = ''
     for (const k of tahan) {
