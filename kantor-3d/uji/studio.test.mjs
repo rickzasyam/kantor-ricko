@@ -343,34 +343,34 @@ test('server: rute /api/studio wajib token, memvalidasi, menyiarkan perubahan da
   } finally { await s2.tutup() }
 })
 
-test('pengeluaran: bayar, pakai, tarif menghitung ulang perkiraan, episode dari path, ringkasan', () => {
+test('pengeluaran: hanya pembayaran, DB lama dengan token dipindah, CLI', () => {
   const db = baruDb(), { id } = S.baru(db, { judul: 'Biaya', oleh: 'ricko' })
-  S.catatBiaya(db, { jenis: 'bayar', layanan: 'Gemini', rupiah: '150.000', keterangan: 'Top up', tanggal: '2026-12-01', oleh: 'kokom' })
-  const pakai = S.catatBiaya(db, { jenis: 'pakai', layanan: 'gemini', model: 'tts-x', episode: id, tokenMasuk: 1000, tokenKeluar: 50000 })
-  galat(() => S.catatBiaya(db, { jenis: 'bayar', layanan: 'gemini' }), /butuh --rupiah/)
-  galat(() => S.catatBiaya(db, { jenis: 'pakai', layanan: 'gemini' }), /butuh --token/)
-  galat(() => S.catatBiaya(db, { jenis: 'hutang', layanan: 'gemini', rupiah: 1 }), /tidak valid/)
-  galat(() => S.catatBiaya(db, { jenis: 'bayar', layanan: 'gemini', rupiah: -5 }), />= 0/)
-  let b = S.daftarBiaya(db)
-  assert.equal(b.find(x => x.jenis === 'bayar').nilai, 150000)
-  assert.equal(b.find(x => x.id === pakai).nilai, null)      // tarif belum ada
-  S.aturTarif(db, 'tts-x', { masuk: 10000, keluar: 200000 })
-  b = S.daftarBiaya(db)
-  assert.equal(b.find(x => x.id === pakai).nilai, 10 + 10000)   // 1rb token x Rp10rb/jt + 50rb x Rp200rb/jt
-  assert.equal(b.find(x => x.id === pakai).perkiraan, 1)
-  assert.equal(S.episodeDariPath(db, 'D:\\Unlayer\\UNL-001\\scene\\beats.csv'), id)
-  assert.equal(S.episodeDariPath(db, path.join(DRIVE, 'Episode 001 - Biaya', 'beats.csv')), id)
-  assert.equal(S.episodeDariPath(db, 'D:\\Unlayer\\UNL-099\\beats.csv'), '')
-  assert.equal(S.ringkasan(db).biaya.length, 2)
-  S.hapusBiaya(db, pakai)
-  assert.equal(S.daftarBiaya(db).length, 1)
+  S.catatBiaya(db, { layanan: 'Gemini', rupiah: '150.000', keterangan: 'Top up', tanggal: '2026-12-01', episode: id, oleh: 'kokom' })
+  galat(() => S.catatBiaya(db, { layanan: 'gemini' }), /--rupiah/)
+  galat(() => S.catatBiaya(db, { layanan: 'gemini', rupiah: -5 }), /--rupiah/)
+  galat(() => S.catatBiaya(db, { layanan: 'gemini', rupiah: 5, tanggal: '1/12' }), /YYYY-MM-DD/)
+  const [b] = S.daftarBiaya(db)
+  assert.equal(b.rupiah, 150000); assert.equal(b.layanan, 'gemini'); assert.equal(b.episode, id)
+  assert.equal(S.ringkasan(db).biaya.length, 1)
+  S.hapusBiaya(db, b.id)
+  assert.equal(S.daftarBiaya(db).length, 0)
+
+  // bentuk awal tabel (bayar + pakai token + tarif): pembayaran tetap, pemakaian dan tarif dibuang
+  const file = path.join(tmp, 'biaya-lama.db'), lama = S.buka(file)
+  lama.exec(`DROP TABLE biaya; CREATE TABLE biaya(id INTEGER PRIMARY KEY AUTOINCREMENT, waktu TEXT NOT NULL, jenis TEXT NOT NULL, layanan TEXT NOT NULL,
+    episode TEXT NOT NULL DEFAULT '', model TEXT NOT NULL DEFAULT '', token_masuk INTEGER, token_keluar INTEGER, rupiah REAL, keterangan TEXT NOT NULL DEFAULT '', oleh TEXT NOT NULL DEFAULT '');
+    CREATE TABLE tarif(model TEXT PRIMARY KEY, masuk REAL NOT NULL, keluar REAL NOT NULL, diubah TEXT NOT NULL, oleh TEXT NOT NULL DEFAULT '');
+    INSERT INTO biaya(waktu, jenis, layanan, rupiah, keterangan) VALUES ('2026-12-14T00:00:00Z', 'bayar', 'claude', 340000, 'Pro'), ('2026-12-14T01:00:00Z', 'pakai', 'gemini', NULL, 'TTS');`)
+  lama.close()
+  const baru = S.buka(file)
+  assert.deepEqual(S.daftarBiaya(baru).map(x => [x.layanan, x.rupiah]), [['claude', 340000]])
+  assert.ok(!baru.prepare("SELECT name FROM sqlite_master WHERE name = 'tarif'").get())
+  baru.close()
+
   const env = { ...process.env, KANTOR_DIR: path.join(tmp, 'kantor-biaya') }
   const jalan = (...a) => spawnSync(process.execPath, [path.join(import.meta.dirname, '..', '..', 'tools', 'unlayer.mjs'), 'biaya', ...a], { encoding: 'utf8', env })
   assert.equal(jalan('bayar', '--layanan', 'claude', '--rupiah', '300000', '--keterangan', 'Pro').status, 0)
-  assert.equal(jalan('pakai', '--layanan', 'gemini', '--model', 'm', '--token-keluar', '2000000').status, 0)
   const r = jalan()
   assert.equal(r.status, 0, r.stderr)
-  assert.match(r.stdout, /dibayar Rp 300\.000/); assert.match(r.stdout, /Belum ada tarif untuk: m/)
-  jalan('tarif', 'm', '--masuk', '0', '--keluar', '100000')
-  assert.match(jalan().stdout, /pemakaian API ±Rp 200\.000/)
+  assert.match(r.stdout, /Dibayar bulan ini: Rp 300\.000/)
 })
