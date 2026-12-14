@@ -11,7 +11,7 @@ const GRAPH = () => process.env.KANTOR_META_GRAPH ?? `https://graph.facebook.com
 const WWW = () => process.env.KANTOR_META_WWW ?? `https://www.facebook.com/${VERSI}`
 const RUPLOAD = () => process.env.KANTOR_META_RUPLOAD ?? 'https://rupload.facebook.com'
 const JEDA = () => Number(process.env.KANTOR_META_JEDA ?? 5000)   // jeda cek status pemrosesan video
-export const IZIN = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish', 'business_management']
+export const IZIN = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish', 'business_management', 'instagram_manage_insights', 'read_insights']
 export const KANAL_META = ['instagram', 'facebook']
 
 /** Panggil Graph API. Nilai rahasia yang dikirim disensor dari pesan galat. */

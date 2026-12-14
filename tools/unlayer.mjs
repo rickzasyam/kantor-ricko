@@ -24,6 +24,7 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   metrik <ID> <kanal> [--jenis <j>] --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N --follower N]
                                            --follower = follower baru dari postingan itu (analitik postingan)
   follower [<kanal> <jumlah>]              catat / lihat jumlah follower akun per kanal (target TikTok 600, Instagram 1.000)
+  tarik-metrik [<ID>|semua] [kanal|semua]   tarik angka postingan yang tayang + follower akun dari kanal (baca saja)
   catat <ID> "<pesan>"
   jadwal | jadwal tambah --karyawan <id> --nama "<t>" --hari 1,5 --jam HH:MM --perintah "<t>" | jadwal hapus <n> | jadwal aktif <n> ya|tidak
   siapkan
@@ -179,6 +180,30 @@ async function jalankan() {
           return [k, akhir ? akhir.jumlah : '-', minggu ? (akhir.jumlah - minggu.jumlah >= 0 ? '+' : '') + (akhir.jumlah - minggu.jumlah) : '-', target ?? '-', target && akhir ? Math.max(0, target - akhir.jumlah) : '-', tgl(akhir?.diambil)]
         }), ['KANAL', 'FOLLOWER', '7 HARI', 'TARGET', 'KURANG', 'DICEK']))
         return 0
+      }
+      case 'tarik-metrik': {
+        // tanpa ID = semua postingan yang tayang, lalu jumlah follower akun tiap kanal; hanya membaca
+        butuh(pos.length <= 2, 'tarik-metrik [<ID>|semua] [youtube|instagram|facebook|semua]')
+        const TM = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', 'tarik-metrik.mjs')).href)
+        const kanalDipilih = !pos[1] || pos[1] === 'semua' ? TM.KANAL_TARIK : [pos[1]]
+        butuh(kanalDipilih.every(k => TM.KANAL_TARIK.includes(k)), `Tarik otomatis untuk: ${TM.KANAL_TARIK.join(', ')}. TikTok menunggu izin video.list: catat manual dengan perintah metrik.`)
+        const semuaEp = !pos[0] || pos[0] === 'semua', id = semuaEp ? '' : S.idEpisode(pos[0])
+        const posting = S.ringkasan(db).tayang.filter(t => t.status === 'tayang' && /^https?:\/\//i.test(t.url) && kanalDipilih.includes(t.kanal) && (semuaEp || t.episode === id))
+        if (!posting.length) console.log('Belum ada postingan tayang dengan URL untuk kanal itu.')
+        let gagal = 0
+        for (const t of posting) {
+          const label = `${t.episode} ${t.kanal}${t.jenis === 'utama' ? '' : ' ' + t.jenis}`
+          try {
+            const angka = await TM.tarik(t.kanal, t.url)
+            S.catatMetrik(db, t.episode, t.kanal, { ...angka, jenis: t.jenis }, oleh)
+            console.log(`${label}: ${Object.entries(angka).map(([n, v]) => `${n} ${v}`).join(', ')}`)
+          } catch (err) { gagal++; console.log(`${label}: GAGAL ${err.message}`) }
+        }
+        if (semuaEp) for (const k of kanalDipilih) {
+          try { const n = await TM.tarikFollower(k); S.catatFollower(db, k, n, oleh); console.log(`follower ${k}: ${n}`) }
+          catch (err) { gagal++; console.log(`follower ${k}: GAGAL ${err.message}`) }
+        }
+        return gagal ? 1 : 0
       }
       case 'catat':
         butuh(pos.length >= 2, 'catat <ID> "<pesan>"')
