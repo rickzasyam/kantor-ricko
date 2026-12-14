@@ -14,6 +14,7 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
    - Minta Joko menyertakan hasil `cek-adegan.mjs` versi itu; temuan MASALAH yang tersisa = temuan utama.
 5. Cocokkan setiap klaim di layar/narasi dengan `facts.md`; cocokkan produk/CTA dengan kartu produk.
    - **Cek hook (strategi follower)**: lihat frame 0, 1, 2, dan 3 detik tanpa suara. Frame pertama bukan logo/benda diam, teks pertanyaan terbaca sejak frame pertama, bagian dalam/mekanisme sudah terlihat sebelum detik ke-3. Gagal salah satu = temuan utama, karena orang menggulir lewat sebelum detik ke-3. Penutup berisi janji lanjutan atau pertanyaan untuk komentar.
+   - **Cek retensi**: susuri video dan tulis waktu tiap pengait ulang (ganti teknik/gaya/skala, angka mengejutkan, pertanyaan baru). Jeda lebih dari 10 detik tanpa pengait ulang, gambar diam lebih dari 3 detik, tidak ada momen wow, atau penutup tanpa kartu seri/ajakan follow = temuan utama. Bandingkan juga dengan data retensi episode sebelumnya kalau ada (detik di mana penonton paling banyak pergi).
    - Postingan turunan (cuplikan, fakta, carousel) diperiksa dengan cek teknis dan cek hook yang sama; durasinya boleh di bawah 40 detik.
 6. Bandingkan dengan versi sebelumnya di timestamp yang sama (apakah temuan lama sudah beres, ada yang rusak baru?).
 

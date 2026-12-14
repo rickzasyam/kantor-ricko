@@ -105,6 +105,8 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
   2. **3–6 dtk, ...:** ...
   (4–8 babak, satu baris per babak)
 
+  **Penahan penonton:** frame pertama yang bikin berhenti menggulir, momen wow di detik berapa, dan ajakan di penutup (untuk storyboard dan final)
+
   **Yang berubah dari vNN:** satu baris (hapus untuk versi pertama)
 
   **Yang perlu Bapak putuskan:** 1–3 pertanyaan yang bisa dijawab ya/tidak

@@ -73,6 +73,25 @@ Satu shot biasanya memakai satu teknik utama. Urutan cerita yang khas: realistis
 6. **Setiap fenomena fisik yang disebut narasi harus terlihat** (uap, tekanan, panas, aliran).
 7. **Klaim di layar = klaim di `facts.md`**. Angka atau fitur model tertentu hanya kalau sudah terverifikasi; selain itu tampilkan sebagai ilustrasi.
 
+## Hook, retensi, dan penutup (strategi follower, 14 Des 2026)
+Video bagus yang ditinggal di detik ke-3 tidak menambah follower. Storyboard dirancang supaya orang **berhenti menggulir, bertahan sampai habis, lalu menekan Follow**. Peta untuk video 40–50 dtk:
+
+| Waktu | Fungsi | Yang harus terjadi di layar |
+|---|---|---|
+| frame 1 | **Penghenti gulir** | Gambar paling mengejutkan sudah tampil di frame pertama: cuplikan momen wow dari tengah video, benda terbelah, atau kejanggalan. Teks pertanyaan besar sudah terbaca. Tanpa logo, tanpa layar hitam, tanpa pembuka pelan. |
+| 0–3 dtk | **Hook** | Bagian dalam/mekanisme mulai terlihat sebelum detik ke-3 (X-ray kilat, retakan, potongan). |
+| 3–6 dtk | **Loop terbuka** | Janji jawaban: pertanyaan hook baru dijawab di akhir, dan penonton diberi tahu itu ("jawabannya ada di bagian paling dalam"). |
+| tiap 8–10 dtk | **Pengait ulang** | Satu perubahan besar: ganti teknik/gaya atau skala, angka mengejutkan di layar, atau pertanyaan kecil baru ("tapi kenapa nggak meledak?"). Untuk 45 dtk minimal 3 pengait ulang (±10, ±20, ±30 dtk). |
+| 55–70% durasi | **Momen wow** | Adegan paling berani dan paling indah, biasanya gabungan gaya (exploded → X-ray → simulasi, atau gaya lain dari Resep gaya). Gambar yang ingin di-screenshot dan dibagikan. Frame pertama video boleh mengambil sekilas dari sini. |
+| akhir −8 dtk | **Jawaban** | Pertanyaan hook dijawab dalam satu kalimat + kartu INTINYA. |
+| 3–5 dtk terakhir | **Penutup/CTA** | Kartu seri: "Bongkar #N berikutnya: <benda/topik>" + ajakan follow (atau pertanyaan untuk kolom komentar). Frame terakhir menyambung ke frame pertama supaya video berputar mulus dan ditonton ulang. CTA produk, kalau ada, setelah ini dan singkat. |
+
+Aturan tambahan:
+- **Tidak ada gambar diam lebih dari 3 detik.** Framing berganti tiap 2–4 dtk (potongan atau gerak kamera), tanpa melanggar aturan kamera di atas.
+- **Gabungkan gaya per adegan.** Satu video boleh (dan biasanya sebaiknya) memakai 2–4 teknik/gaya dari 37 gaya di "Resep gaya", masing-masing untuk satu tugas penjelasan. Dunia realistis tetap dasarnya. Patokannya harus naik kelas dari Moka Pot dan melampaui kitabedah.id.
+- **Dua pembuka**: storyboard menulis frame pembuka versi A (TikTok) dan B (Instagram), sesuai hook A/B di naskah.
+- **Kolom wajib di `storyboard.md`**: waktu · fungsi retensi (penghenti gulir / hook / loop terbuka / pengait ulang / wow / jawaban / penutup) · apa yang terlihat · teknik/gaya · kamera · label · alasan. Kalau ada jeda lebih dari 10 dtk tanpa pengait ulang, perbaiki sebelum minta oke.
+
 ## Pelajaran produksi dari kanal sejenis
 Dari tiga video "3D engineering explainer" yang dibuat kanal lain dengan cara yang sama (benda dirakit dari kode, gerak dari waktu kata):
 - **Satu kalimat narasi = satu perubahan di layar.** Benda muncul **saat disebut**, bukan sebelumnya. Istilah teknis mendapat label tepat saat diucapkan.
@@ -95,7 +114,8 @@ Dari tiga video "3D engineering explainer" yang dibuat kanal lain dengan cara ya
 - Video AI generatif atau aset tanpa lisensi jelas.
 
 ## Cek cepat sebelum menyerahkan visual
-- [ ] Hook terlihat ≤ 2 detik, benda dikenali dari siluetnya.
+- [ ] Hook terlihat ≤ 2 detik, benda dikenali dari siluetnya; frame pertama sudah mengejutkan tanpa suara.
+- [ ] Peta retensi lengkap: loop terbuka, pengait ulang tiap 8–10 dtk, momen wow, jawaban, penutup seri + ajakan follow yang menyambung ke frame pertama.
 - [ ] Setiap shot punya satu alasan yang bisa disebut dalam satu kalimat.
 - [ ] Teknik dipakai sesuai tabel; cutaway bertutup, X-ray tetap menampakkan bagian dalam yang padat.
 - [ ] Label pendek, berjangkar, terbaca di layar HP, di dalam safe area.
