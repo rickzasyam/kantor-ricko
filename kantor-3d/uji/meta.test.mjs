@@ -111,6 +111,8 @@ test('perintah unggah: ditolak tanpa oke final, --coba menampilkan caption, ungg
   assert.match((await jalankan('meta')).stderr, /Video tidak ada/)
   fs.copyFileSync(video, path.join(e.folder, 'renders', `${e.id}_v02.mp4`))
   assert.match((await jalankan('meta')).stderr, /Caption instagram tidak ditemukan/)
+  fs.writeFileSync(path.join(e.folder, 'publish.md'), '## Instagram Reels\nCaption: IG cap UNL-009\n')
+  assert.match((await jalankan('instagram', '--coba', 'ya')).stderr, /memuat nomor produksi UNL-NNN/)
   fs.writeFileSync(path.join(e.folder, 'publish.md'), '## Instagram Reels\nCaption: IG cap\n## Facebook Reels\nCaption: FB cap\n')
   assert.match((await jalankan('meta', '--coba', 'ya')).stdout, /\[coba\] instagram[\s\S]*IG cap[\s\S]*\[coba\] facebook[\s\S]*FB cap/)
   assert.equal(S.lihat(db, e.id).tayang.length, 0, 'coba tidak mencatat apa pun')
