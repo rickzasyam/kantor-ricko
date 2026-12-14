@@ -4,6 +4,7 @@
 import { h, pil, lalu, angka, ringkas, panel, kosong, memuat, galat, avatar, lencana, gambarSaatAman } from './ui.js'
 import { toko, ambil, segarkanStudio, menunggu, tertahan, namaOrang, TAHAP_AKTIF } from './data.js'
 import { kartuPersetujuan } from './persetujuan.js'
+import { biayaBulanIni, rupiah } from './pengeluaran.js'
 import { diagramAlur } from './alur.js'
 import { statusOrang, kuotaRinci, daftarAktivitas, teksKapan, berikutnya, teksJadwal } from './bersama.js'
 
@@ -75,6 +76,7 @@ export function pasang(wadah, rute, ctx) {
     const m7 = (s.metrik ?? []).filter(m => Date.parse(m.diambil) >= minggu)
     const komisi = (s.metrik ?? []).reduce((a, m) => a + (m.komisi || 0), 0)
     const tertua = minta.reduce((a, p) => Math.min(a, Date.parse(p.diminta) || Infinity), Infinity)
+    const biaya = biayaBulanIni(s)
     const jamak = (n, kata) => `${n} ${kata}${n === 1 ? '' : 's'}`
     const sel = (label, nilai, kaki, ke, aksen = false) => h('a', { class: 'kpi-sel' + (aksen ? ' aksen' : ''), href: ke }, h('span', 'kpi-label', label), h('b', 'kpi-nilai', nilai), h('span', 'kpi-kaki', kaki))
     kpi.append(
@@ -82,7 +84,8 @@ export function pasang(wadah, rute, ctx) {
       sel('Approvals waiting', angka(minta.length), minta.length ? 'Oldest ' + lalu(tertua) : 'All clear', '#/home', minta.length > 0),
       sel('Published, 7 days', angka(tayang7), `${eps.filter(e => e.tahap === 'siap').length} ready to post`, '#/production/publishing'),
       sel('Views, 7 days', ringkas(m7.reduce((a, m) => a + (m.tayangan || 0), 0)), m7.length ? jamak(new Set(m7.map(m => m.episode)).size, 'video') + ' measured' : 'No metrics this week', '#/analytics'),
-      sel('Commission', komisi.toLocaleString('en-US', { maximumFractionDigits: 2 }), 'Latest per channel', '#/analytics'))
+      sel('Commission', komisi.toLocaleString('en-US', { maximumFractionDigits: 2 }), 'Latest per channel', '#/analytics'),
+      sel('Spent this month', rupiah(biaya.bayar), `API usage ≈ ${rupiah(biaya.pakai)}`, '#/expenses'))
   }
 
   function gambarPipa() {

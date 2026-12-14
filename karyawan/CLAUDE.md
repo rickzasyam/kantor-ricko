@@ -142,6 +142,7 @@ node ../../tools/unlayer.mjs unggah UNL-002 tiktok --jenis cuplikan --video <mp4
 node ../../tools/unlayer.mjs metrik UNL-002 tiktok --tayangan 1200 --suka 80 --simpan 12 --follower 9
 node ../../tools/unlayer.mjs follower tiktok 152               # jumlah follower akun (sekali sehari); tanpa angka = lihat progres
 node ../../tools/unlayer.mjs tarik-metrik                      # tarik angka semua postingan + follower keempat kanal otomatis (baca saja)
+node ../../tools/unlayer.mjs biaya                             # pengeluaran bulan ini (Kokom yang mencatat: biaya bayar / pakai / tarif)
 ```
 
 Setiap kali tahap, PIC, atau versi berubah karena pekerjaanmu, catat di Task Control saat itu juga. Papan Tugas Google Sheet lama tidak dipakai lagi.

@@ -25,6 +25,13 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
                                            --follower = follower baru dari postingan itu (analitik postingan)
   follower [<kanal> <jumlah>]              catat / lihat jumlah follower akun per kanal (target TikTok 600, Instagram 1.000)
   tarik-metrik [<ID>|semua] [kanal|semua]   tarik angka postingan yang tayang + follower akun dari kanal (baca saja)
+  biaya [semua]                            ringkasan pengeluaran bulan ini (+ semua baris)
+  biaya bayar --layanan <l> --rupiah N [--keterangan "<t>"] [--tanggal YYYY-MM-DD] [--episode <ID>]
+                                           uang keluar: top up, langganan, tagihan (layanan: gemini, claude, elevenlabs, ...)
+  biaya pakai --layanan <l> [--model <m>] [--episode <ID>] [--token-masuk N --token-keluar N | --rupiah N] [--keterangan "<t>"]
+                                           pemakaian API (TTS Gemini dicatat otomatis oleh produksi/suara.mjs)
+  biaya tarif [<model> --masuk Rp --keluar Rp]   tarif Rupiah per 1 juta token, untuk perkiraan biaya pemakaian
+  biaya hapus <n>
   catat <ID> "<pesan>"
   jadwal | jadwal tambah --karyawan <id> --nama "<t>" --hari 1,5 --jam HH:MM --perintah "<t>" | jadwal hapus <n> | jadwal aktif <n> ya|tidak
   siapkan
@@ -206,6 +213,33 @@ async function jalankan() {
           catch (err) { gagal++; console.log(`follower ${k}: GAGAL ${err.message}`) }
         }
         return gagal ? 1 : 0
+      }
+      case 'biaya': {
+        const [sub, n] = pos, rp = x => x == null ? '-' : 'Rp ' + Math.round(x).toLocaleString('id-ID')
+        if (sub === 'bayar' || sub === 'pakai') {
+          const id = S.catatBiaya(db, { jenis: sub, layanan: opsi.layanan, rupiah: opsi.rupiah, episode: opsi.episode, model: opsi.model,
+            tokenMasuk: opsi['token-masuk'], tokenKeluar: opsi['token-keluar'], keterangan: opsi.keterangan, tanggal: opsi.tanggal, oleh })
+          console.log(`Biaya #${id} dicatat.`)
+          return 0
+        }
+        if (sub === 'hapus') { butuh(n, 'biaya hapus <n>'); S.hapusBiaya(db, n, oleh); console.log('Biaya dihapus.'); return 0 }
+        if (sub === 'tarif') {
+          if (n) { S.aturTarif(db, n, opsi, oleh); console.log('Tarif disimpan.') }
+          const t = S.daftarTarif(db)
+          console.log(t.length ? tabel(t.map(x => [x.model, rp(x.masuk), rp(x.keluar), tgl(x.diubah)]), ['MODEL', 'MASUK /1JT', 'KELUAR /1JT', 'DIUBAH']) : 'Belum ada tarif.')
+          return 0
+        }
+        butuh(!sub || sub === 'semua', 'biaya [semua] | biaya bayar|pakai ... | biaya tarif | biaya hapus <n>')
+        const b = S.daftarBiaya(db), d = new Date(), awal = new Date(d.getFullYear(), d.getMonth(), 1).getTime()
+        const bulan = b.filter(x => Date.parse(x.waktu) >= awal), jumlah = (l, j) => l.filter(x => x.jenis === j).reduce((a, x) => a + (x.nilai ?? 0), 0)
+        const tanpaTarif = new Set(b.filter(x => x.nilai == null).map(x => x.model || x.layanan))
+        console.log(`Bulan ini: dibayar ${rp(jumlah(bulan, 'bayar'))} · pemakaian API ±${rp(jumlah(bulan, 'pakai'))}`)
+        if (tanpaTarif.size) console.log(`Belum ada tarif untuk: ${[...tanpaTarif].join(', ')} (isi dengan: biaya tarif <model> --masuk Rp --keluar Rp)`)
+        const baris = sub === 'semua' ? b : b.slice(0, 15)
+        if (baris.length) console.log(tabel(baris.map(x => [x.id, tgl(x.waktu), x.jenis, x.layanan, x.episode || '-',
+          x.token_masuk == null && x.token_keluar == null ? '-' : ((x.token_masuk ?? 0) + (x.token_keluar ?? 0)).toLocaleString('id-ID'),
+          (x.perkiraan && x.nilai != null ? '±' : '') + rp(x.nilai), x.keterangan || x.model]), ['#', 'WAKTU', 'JENIS', 'LAYANAN', 'EPISODE', 'TOKEN', 'RUPIAH', 'KETERANGAN']))
+        return 0
       }
       case 'catat':
         butuh(pos.length >= 2, 'catat <ID> "<pesan>"')

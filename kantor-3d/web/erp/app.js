@@ -10,6 +10,7 @@ import * as produksi from './produksi.js'
 import * as konten from './konten.js'
 import * as kanal from './kanal.js'
 import * as analitik from './analitik.js'
+import * as pengeluaran from './pengeluaran.js'
 import * as tim from './tim.js'
 import * as pengaturan from './pengaturan.js'
 
@@ -20,6 +21,7 @@ export const HALAMAN = [
   { id: 'content', judul: 'Content', ikon: 'content', modul: konten, grup: 'Studio' },
   { id: 'channels', judul: 'Channels', ikon: 'channels', modul: kanal, grup: 'Studio' },
   { id: 'analytics', judul: 'Analytics', ikon: 'analytics', modul: analitik, grup: 'Studio' },
+  { id: 'expenses', judul: 'Expenses', ikon: 'expenses', modul: pengeluaran, grup: 'Studio' },
   { id: 'team', judul: 'Team', ikon: 'team', modul: tim, grup: 'Workspace' },
   { id: 'settings', judul: 'Settings', ikon: 'settings', modul: pengaturan, grup: 'Workspace' },
 ]

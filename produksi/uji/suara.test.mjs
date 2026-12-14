@@ -57,15 +57,17 @@ test('jalankan: server tiruan, ulang saat 429, cache per ketukan, timing.json te
       const n = 2400 * teks.length, s = new Int16Array(2400 + n + 4800);
       for (let i = 0; i < n; i++) s[2400 + i] = Math.round(6000 * Math.sin(i / 4));
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ steps: [{ type: 'model_output', content: [{ type: 'audio', mime_type: 'audio/wav', data: tulisWav(s, 24000).toString('base64') }] }] }));
+      res.end(JSON.stringify({ steps: [{ type: 'model_output', content: [{ type: 'audio', mime_type: 'audio/wav', data: tulisWav(s, 24000).toString('base64') }] }], usage: { total_input_tokens: 10, total_output_tokens: 100, total_tokens: 110 } }));
     });
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/v1beta`;
   const keluar = path.join(dir, 'audio'), log = [];
   try {
-    const t = await jalankan({ csv, keluar, kunci: KUNCI, base, jedaUlang: 5, log: (x) => log.push(x) });
+    const pakai = { permintaan: 0, masuk: 0, keluar: 0 };
+    const t = await jalankan({ csv, keluar, kunci: KUNCI, base, jedaUlang: 5, log: (x) => log.push(x), pakai });
     assert.equal(panggilan, 3);   // 1 ditolak 429 + 2 ketukan
+    assert.deepEqual(pakai, { permintaan: 2, masuk: 20, keluar: 200 });   // yang ditolak tidak dihitung
     assert.deepEqual(t.ketukan.map((b) => b.id), ['B01', 'B02']);
     const [b1, b2] = t.ketukan;
     assert.equal(b1.mulai, 0.15);
