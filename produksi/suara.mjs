@@ -71,18 +71,13 @@ export function ambilAudio(json) {
 }
 
 const SEMENTARA = new Set([429, 500, 502, 503, 504]);
-// pakai = penampung token terpakai (bidang usage jawaban Interactions API), untuk catatan biaya.
-export async function mintaAudio(permintaan, { coba = 4, jedaUlang = 2000, log = () => {}, pakai } = {}) {
+export async function mintaAudio(permintaan, { coba = 4, jedaUlang = 2000, log = () => {} } = {}) {
   for (let i = 1; ; i++) {
     let res, teks;
     try { res = await fetch(permintaan.url, permintaan.init); teks = await res.text(); }
     catch (e) { if (i >= coba) throw new Error(`Tidak bisa menghubungi Gemini: ${e.message}`); log(`  koneksi gagal, coba lagi (${i}/${coba})`); await tidur(jedaUlang * 2 ** (i - 1)); continue; }
     let json = null; try { json = JSON.parse(teks); } catch { /* bukan JSON: pakai teks mentah di pesan galat */ }
-    if (res.ok) {
-      const audio = ambilAudio(json);
-      if (pakai) { pakai.permintaan++; pakai.masuk += Number(json?.usage?.total_input_tokens) || 0; pakai.keluar += Number(json?.usage?.total_output_tokens) || 0; }
-      return audio;
-    }
+    if (res.ok) return ambilAudio(json);
     const pesan = (json?.error?.message || teks || '').slice(0, 300);
     if (SEMENTARA.has(res.status) && i < coba) { log(`  Gemini sibuk (${res.status}), coba lagi (${i}/${coba})`); await tidur(jedaUlang * 2 ** (i - 1)); continue; }
     const saran = res.status === 400 || res.status === 403 ? ' Periksa isi gemini-key.txt dan nama model/suara.' : res.status === 429 ? ' Kuota habis; tunggu lalu jalankan lagi (ketukan yang sudah jadi tidak diulang).' : '';
@@ -130,7 +125,7 @@ export function cariBeats(masukan) {
 }
 
 export async function jalankan({ csv, keluar, suara = BAKU.suara, gaya = BAKU.gaya, model = BAKU.model, jeda = BAKU.jeda, ulang = false,
-  kunci, base = process.env.GEMINI_API_BASE || BAKU.base, jedaUlang, log = console.log, pakai }) {
+  kunci, base = process.env.GEMINI_API_BASE || BAKU.base, jedaUlang, log = console.log }) {
   const beats = bacaBeats(csv);
   const dirBeat = path.join(keluar, 'beats');
   const fileTiming = path.join(keluar, 'timing.json');
@@ -148,7 +143,7 @@ export async function jalankan({ csv, keluar, suara = BAKU.suara, gaya = BAKU.ga
     if (!baru(b)) log(`${b.id} · sama seperti sebelumnya, dipakai ulang`);
     else {
       const t0 = Date.now();
-      const audio = await mintaAudio(buatPermintaan({ teks: b.teks, arahan: b.arahan, gaya, suara, model, kunci, base }), { jedaUlang, log, pakai });
+      const audio = await mintaAudio(buatPermintaan({ teks: b.teks, arahan: b.arahan, gaya, suara, model, kunci, base }), { jedaUlang, log });
       const w = bacaWav(audio);
       fs.writeFileSync(file, tulisWav(w.sampel, w.sampleRate));
       log(`${b.id} · dibuat (${(w.sampel.length / w.sampleRate).toFixed(1)} dtk audio, ${((Date.now() - t0) / 1000).toFixed(1)} dtk tunggu)`);
@@ -169,20 +164,6 @@ export async function jalankan({ csv, keluar, suara = BAKU.suara, gaya = BAKU.ga
   fs.writeFileSync(fileTiming, JSON.stringify(timing, null, 1) + '\n');
   log(`Selesai: ${hasil.length} ketukan, narasi ${n.durasi.toFixed(2)} dtk -> ${keluar}`);
   return timing;
-}
-
-// Token yang terpakai masuk ke tabel biaya Task Control (tab Expenses), juga kalau proses gagal di tengah jalan.
-// Gagal mencatat tidak menggagalkan narasi.
-async function catatPakai(csv, model, pakai) {
-  try {
-    const S = await import(new URL('../kantor-3d/studio.mjs', import.meta.url).href);
-    const db = S.buka();
-    try {
-      S.catatBiaya(db, { jenis: 'pakai', layanan: 'gemini', model, episode: S.episodeDariPath(db, path.resolve(csv)), tokenMasuk: pakai.masuk, tokenKeluar: pakai.keluar,
-        keterangan: `Narasi TTS, ${pakai.permintaan} permintaan` });
-    } finally { db.close(); }
-    console.log(`Biaya dicatat: ${(pakai.masuk + pakai.keluar).toLocaleString('id-ID')} token Gemini (lihat: node tools/unlayer.mjs biaya).`);
-  } catch (e) { console.error(`Peringatan: pemakaian token tidak tercatat di Task Control: ${e.message}`); }
 }
 
 function bacaArgumen(argv) {
@@ -207,8 +188,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const a = bacaArgumen(process.argv.slice(2));
     if (a.bantuan || !a.masukan) { console.log(BANTUAN); process.exit(a.bantuan ? 0 : 1); }
     const { csv, keluar } = cariBeats(a.masukan);
-    const pakai = { permintaan: 0, masuk: 0, keluar: 0 };
-    try { await jalankan({ ...a, csv, keluar: a.keluar || keluar, pakai }); }
-    finally { if (pakai.permintaan) await catatPakai(csv, a.model || BAKU.model, pakai); }
+    await jalankan({ ...a, csv, keluar: a.keluar || keluar });
   } catch (e) { console.error(`GAGAL: ${e.message}`); process.exit(1); }
 }

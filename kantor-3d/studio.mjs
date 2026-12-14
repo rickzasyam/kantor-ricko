@@ -55,10 +55,8 @@ CREATE TABLE IF NOT EXISTS jadwal(id INTEGER PRIMARY KEY AUTOINCREMENT, karyawan
   jam TEXT NOT NULL, perintah TEXT NOT NULL, aktif INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS jalan_jadwal(jadwal_id INTEGER NOT NULL, slot TEXT NOT NULL, waktu TEXT NOT NULL, PRIMARY KEY(jadwal_id, slot));
 CREATE TABLE IF NOT EXISTS penjaga(id INTEGER PRIMARY KEY CHECK(id = 1), token TEXT NOT NULL, pid INTEGER, sejak TEXT);
-CREATE TABLE IF NOT EXISTS biaya(id INTEGER PRIMARY KEY AUTOINCREMENT, waktu TEXT NOT NULL, jenis TEXT NOT NULL, layanan TEXT NOT NULL,
-  episode TEXT NOT NULL DEFAULT '', model TEXT NOT NULL DEFAULT '', token_masuk INTEGER, token_keluar INTEGER, rupiah REAL,
-  keterangan TEXT NOT NULL DEFAULT '', oleh TEXT NOT NULL DEFAULT '');
-CREATE TABLE IF NOT EXISTS tarif(model TEXT PRIMARY KEY, masuk REAL NOT NULL, keluar REAL NOT NULL, diubah TEXT NOT NULL, oleh TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS biaya(id INTEGER PRIMARY KEY AUTOINCREMENT, waktu TEXT NOT NULL, layanan TEXT NOT NULL, episode TEXT NOT NULL DEFAULT '',
+  rupiah REAL NOT NULL, keterangan TEXT NOT NULL DEFAULT '', oleh TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY AUTOINCREMENT, waktu TEXT NOT NULL, episode TEXT NOT NULL DEFAULT '', oleh TEXT NOT NULL DEFAULT '', pesan TEXT NOT NULL);
 `
 
@@ -68,6 +66,7 @@ export function buka(file = path.join(dirKantor(), 'unlayer.db')) {
   const db = new DatabaseSync(file)
   db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL')
   pindahSkema(db)
+  buangPemakaian(db)
   db.exec(SKEMA)
   return db
 }
@@ -94,6 +93,16 @@ function pindahSkema(db) {
       WHERE jenis = 'utama' AND status IN ('tayang','dijadwalkan') GROUP BY episode ORDER BY awal, episode`).all()
     urut.forEach((t, i) => db.prepare('UPDATE episode SET nomor = ? WHERE id = ?').run(i + 1, t.episode))
   })
+}
+
+/** Bentuk awal tabel biaya (14 Des 2026) ikut mencatat token API; Pak Ricko hanya mau uang yang benar-benar keluar. */
+function buangPemakaian(db) {
+  const kolom = db.prepare('PRAGMA table_info(biaya)').all().map(k => k.name)
+  if (kolom.includes('jenis')) transaksi(db, () => db.exec(`ALTER TABLE biaya RENAME TO biaya_lama;
+    CREATE TABLE biaya(id INTEGER PRIMARY KEY AUTOINCREMENT, waktu TEXT NOT NULL, layanan TEXT NOT NULL, episode TEXT NOT NULL DEFAULT '',
+      rupiah REAL NOT NULL, keterangan TEXT NOT NULL DEFAULT '', oleh TEXT NOT NULL DEFAULT '');
+    INSERT INTO biaya(id, waktu, layanan, episode, rupiah, keterangan, oleh) SELECT id, waktu, layanan, episode, rupiah, keterangan, oleh FROM biaya_lama WHERE jenis = 'bayar' AND rupiah IS NOT NULL;
+    DROP TABLE biaya_lama; DROP TABLE IF EXISTS tarif;`))
 }
 
 /** Nomor tayang episode: yang sudah ada, atau nomor berikutnya (belum disimpan) untuk caption sebelum diunggah. */
@@ -336,33 +345,23 @@ export const daftarFollower = db => db.prepare('SELECT kanal, diambil, jumlah FR
 
 // ---------- pengeluaran ----------
 
-// bayar = uang yang benar-benar keluar (top up, langganan, tagihan); pakai = token API yang terpakai.
-// Rupiah pemakaian tanpa angka pasti dihitung saat dibaca dari tarif model (Rp per 1 juta token), jadi
-// tarif yang diisi belakangan ikut memperbaiki baris lama.
-export const JENIS_BIAYA = ['bayar', 'pakai']
-const angkaBiaya = (v, nama) => {
-  if (v === undefined || v === null || v === '') return null
-  const n = Number(String(v).replace(/[_.](?=\d{3}(\D|$))/g, ''))   // "150.000" / "150_000" = 150000
-  if (!Number.isFinite(n) || n < 0) throw new Error(`--${nama} harus angka >= 0.`)
+// Hanya uang yang benar-benar keluar dari Pak Ricko (top up, langganan, tagihan), bukan perkiraan pemakaian token.
+const rupiahSah = v => {
+  const n = Number(String(v ?? '').replace(/[_.](?=\d{3}(\D|$))/g, ''))   // "150.000" / "150_000" = 150000
+  if (v === undefined || v === null || v === '' || !Number.isFinite(n) || n <= 0) throw new Error('--rupiah harus angka lebih dari 0.')
   return n
 }
 
-export function catatBiaya(db, { jenis, layanan, rupiah, episode = '', model = '', tokenMasuk, tokenKeluar, keterangan = '', tanggal = '', oleh } = {}) {
-  pilih(jenis, JENIS_BIAYA, 'Jenis biaya')
+export function catatBiaya(db, { layanan, rupiah, episode = '', keterangan = '', tanggal = '', oleh } = {}) {
   layanan = bersih(layanan).toLowerCase()
   if (!/^[a-z0-9][a-z0-9 .-]{1,29}$/.test(layanan)) throw new Error('Isi --layanan, misalnya gemini, claude, elevenlabs.')
-  const ep = episode ? ambilEpisode(db, episode).id : ''
-  const masuk = angkaBiaya(tokenMasuk, 'token-masuk'), keluar = angkaBiaya(tokenKeluar, 'token-keluar'), rp = angkaBiaya(rupiah, 'rupiah')
-  if (jenis === 'bayar' && rp === null) throw new Error('Pembayaran butuh --rupiah.')
-  if (jenis === 'pakai' && masuk === null && keluar === null && rp === null) throw new Error('Pemakaian butuh --token-masuk/--token-keluar atau --rupiah.')
+  const ep = episode ? ambilEpisode(db, episode).id : '', rp = rupiahSah(rupiah)
   if (tanggal && !/^\d{4}-\d{2}-\d{2}$/.test(bersih(tanggal))) throw new Error('--tanggal harus YYYY-MM-DD.')
   // tanggal tanpa jam: tengah hari waktu lokal supaya tetap jatuh di hari & bulan yang sama
   const waktu = tanggal ? new Date(bersih(tanggal) + 'T12:00:00').toISOString() : iso()
   return transaksi(db, () => {
-    const r = db.prepare('INSERT INTO biaya(waktu, jenis, layanan, episode, model, token_masuk, token_keluar, rupiah, keterangan, oleh) VALUES (?,?,?,?,?,?,?,?,?,?)')
-      .run(waktu, jenis, layanan, ep, bersih(model), masuk, keluar, rp, bersih(keterangan), pelaku(oleh))
-    const isi = rp !== null ? `Rp ${Math.round(rp).toLocaleString('id-ID')}` : `${((masuk ?? 0) + (keluar ?? 0)).toLocaleString('id-ID')} token`
-    tulisLog(db, ep, pelaku(oleh), `Biaya #${r.lastInsertRowid} ${jenis === 'bayar' ? 'dibayar' : 'terpakai'}: ${layanan} ${isi}${bersih(keterangan) ? ' (' + bersih(keterangan) + ')' : ''}`)
+    const r = db.prepare('INSERT INTO biaya(waktu, layanan, episode, rupiah, keterangan, oleh) VALUES (?,?,?,?,?,?)').run(waktu, layanan, ep, rp, bersih(keterangan), pelaku(oleh))
+    tulisLog(db, ep, pelaku(oleh), `Biaya #${r.lastInsertRowid}: ${layanan} Rp ${Math.round(rp).toLocaleString('id-ID')}${bersih(keterangan) ? ' (' + bersih(keterangan) + ')' : ''}`)
     return Number(r.lastInsertRowid)
   })
 }
@@ -373,29 +372,8 @@ export function hapusBiaya(db, n, oleh) {
   tulisLog(db, '', pelaku(oleh), `Biaya #${n} dihapus`)
 }
 
-/** Tarif model dalam Rupiah per 1 juta token (masuk = teks yang dikirim, keluar = hasil, misalnya token audio). */
-export function aturTarif(db, model, { masuk, keluar } = {}, oleh) {
-  model = bersih(model)
-  if (!model) throw new Error('Isi nama model, misalnya gemini-3.8-flash-tts.')
-  const m = angkaBiaya(masuk, 'masuk'), k = angkaBiaya(keluar, 'keluar')
-  if (m === null || k === null) throw new Error('Tarif butuh --masuk dan --keluar (Rupiah per 1 juta token).')
-  db.prepare('INSERT INTO tarif(model, masuk, keluar, diubah, oleh) VALUES (?,?,?,?,?) ON CONFLICT(model) DO UPDATE SET masuk = excluded.masuk, keluar = excluded.keluar, diubah = excluded.diubah, oleh = excluded.oleh')
-    .run(model, m, k, iso(), pelaku(oleh))
-  tulisLog(db, '', pelaku(oleh), `Tarif ${model}: Rp ${m} masuk / Rp ${k} keluar per 1 juta token`)
-}
-export const daftarTarif = db => db.prepare('SELECT * FROM tarif ORDER BY model').all()
-
-/** Semua biaya, terbaru dulu. nilai = rupiah pasti, atau perkiraan dari tarif (perkiraan = 1), atau null kalau tarif belum ada. */
-export const daftarBiaya = db => db.prepare(`SELECT b.*, COALESCE(b.rupiah, (COALESCE(b.token_masuk, 0) * t.masuk + COALESCE(b.token_keluar, 0) * t.keluar) / 1e6) AS nilai,
-  b.rupiah IS NULL AS perkiraan FROM biaya b LEFT JOIN tarif t ON t.model = b.model ORDER BY b.waktu DESC, b.id DESC`).all()
-
-/** Episode dari path kerja alat produksi: folder D:\\Unlayer\\UNL-007\\... atau "Episode 007 - ..." di Drive. */
-export function episodeDariPath(db, p) {
-  const m = /(?:^|[\\/])UNL-(\d{3,})(?=[\\/]|$)/i.exec(p) ?? /(?:^|[\\/])Episode (\d{3,})\b/i.exec(p)
-  if (!m) return ''
-  const id = 'UNL-' + m[1]
-  return db.prepare('SELECT id FROM episode WHERE id = ?').get(id) ? id : ''
-}
+/** Semua pembayaran, terbaru dulu. */
+export const daftarBiaya = db => db.prepare('SELECT * FROM biaya ORDER BY waktu DESC, id DESC').all()
 
 // ---------- jadwal ----------
 
@@ -529,7 +507,6 @@ export function ringkasan(db) {
     metrik: db.prepare('SELECT episode, kanal, jenis, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi, follower FROM metrik WHERE id IN (SELECT MAX(id) FROM metrik GROUP BY episode, kanal, jenis) ORDER BY episode, kanal, jenis').all(),
     follower: daftarFollower(db),
     biaya: daftarBiaya(db),
-    tarif: daftarTarif(db),
     targetFollower: TARGET_FOLLOWER,
     jadwal: daftarJadwal(db),
     log: db.prepare('SELECT * FROM log ORDER BY id DESC LIMIT 40').all(),
