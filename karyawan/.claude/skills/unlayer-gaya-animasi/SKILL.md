@@ -84,7 +84,7 @@ Video bagus yang ditinggal di detik ke-3 tidak menambah follower. Storyboard dir
 | tiap 8–10 dtk | **Pengait ulang** | Satu perubahan besar: ganti teknik/gaya atau skala, angka mengejutkan di layar, atau pertanyaan kecil baru ("tapi kenapa nggak meledak?"). Untuk 45 dtk minimal 3 pengait ulang (±10, ±20, ±30 dtk). |
 | 55–70% durasi | **Momen wow** | Adegan paling berani dan paling indah, biasanya gabungan gaya (exploded → X-ray → simulasi, atau gaya lain dari Resep gaya). Gambar yang ingin di-screenshot dan dibagikan. Frame pertama video boleh mengambil sekilas dari sini. |
 | akhir −8 dtk | **Jawaban** | Pertanyaan hook dijawab dalam satu kalimat + kartu INTINYA. |
-| 3–5 dtk terakhir | **Penutup/CTA** | Kartu seri: "Bongkar #N berikutnya: <benda/topik>" + ajakan follow (atau pertanyaan untuk kolom komentar). Frame terakhir menyambung ke frame pertama supaya video berputar mulus dan ditonton ulang. CTA produk, kalau ada, setelah ini dan singkat. |
+| 3–5 dtk terakhir | **Penutup/CTA** | Kartu seri **tanpa nomor**: "Berikutnya: <benda/topik>" + ajakan follow (atau pertanyaan untuk kolom komentar). Frame terakhir menyambung ke frame pertama supaya video berputar mulus dan ditonton ulang. CTA produk, kalau ada, setelah ini dan singkat. |
 
 Aturan tambahan:
 - **Tidak ada gambar diam lebih dari 3 detik.** Framing berganti tiap 2–4 dtk (potongan atau gerak kamera), tanpa melanggar aturan kamera di atas.

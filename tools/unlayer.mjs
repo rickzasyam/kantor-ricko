@@ -69,7 +69,7 @@ async function jalankan() {
       case 'lihat': {
         butuh(pos[0], 'lihat <ID>')
         const r = S.lihat(db, pos[0]), e = r.episode
-        console.log(`${e.id}  ${e.judul}\nTahap: ${e.tahap}   PIC: ${e.pic || '-'}   Versi: ${e.versi || '-'}   Tenggat: ${e.tenggat || '-'}\nTopik: ${e.topik || '-'}\nFolder: ${e.folder || '-'}\nCatatan: ${e.catatan || '-'}`)
+        console.log(`${e.id}  ${e.judul}${e.nomor ? `  (Bongkar #${e.nomor})` : ''}\nTahap: ${e.tahap}   PIC: ${e.pic || '-'}   Versi: ${e.versi || '-'}   Tenggat: ${e.tenggat || '-'}\nTopik: ${e.topik || '-'}\nFolder: ${e.folder || '-'}\nCatatan: ${e.catatan || '-'}`)
         console.log('\nPersetujuan:' + (r.persetujuan.length ? '\n' + r.persetujuan.map(p => `  #${p.id} ${p.gerbang} ${p.versi} [${p.status}] diminta ${p.diminta_oleh} ${tgl(p.diminta)}${p.file ? ' file ' + p.file : ''}${p.catatan_putus ? ' catatan: ' + p.catatan_putus : ''}`).join('\n') : ' -'))
         console.log('Tayang:' + (r.tayang.length ? '\n' + r.tayang.map(t => `  ${t.kanal}${t.jenis === 'utama' ? '' : ' ' + t.jenis}${t.hook ? ' [hook ' + t.hook + ']' : ''}: ${t.status}${t.url ? ' ' + t.url : ''}${t.waktu ? ' (' + tgl(t.waktu) + ')' : ''}`).join('\n') : ' -'))
         console.log('Log terakhir:' + (r.log.length ? '\n' + r.log.map(l => `  ${tgl(l.waktu)} ${l.oleh}: ${l.pesan}`).join('\n') : ' -'))
@@ -133,7 +133,9 @@ async function jalankan() {
           // Sudah tayang, atau sudah terunggah tapi menunggu (private YouTube, draf TikTok): jangan unggah dobel.
           const ada = r.tayang.find(t => t.kanal === k && t.jenis === jenis && (t.status === 'tayang' || t.status === 'dijadwalkan'))
           if (ada) { console.log(`${k}: sudah terunggah (${ada.status}), dilewati: ${ada.url || 'tanpa URL'}`); continue }
-          const caption = publish ? M.captionPublish(fs.existsSync(publish) ? fs.readFileSync(publish, 'utf8') : '', k) : fs.readFileSync(opsi['caption-file'], 'utf8').trim()
+          const mentah = publish ? M.captionPublish(fs.existsSync(publish) ? fs.readFileSync(publish, 'utf8') : '', k) : fs.readFileSync(opsi['caption-file'], 'utf8').trim()
+          // shortcut: nomor dihitung sebelum unggah dan baru disimpan setelah berhasil; aman selama hanya satu orang mengunggah sekaligus
+          const caption = mentah && S.captionBernomor(mentah, S.nomorTayang(db, e.id))
           if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
           if (opsi.coba) { console.log(`[coba] ${k}: ${video}\n--- caption ---\n${caption}\n---------------`); continue }
           console.log(`${k}: mengunggah ${path.basename(video)} ...`)

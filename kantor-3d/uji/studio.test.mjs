@@ -152,6 +152,36 @@ test('DB lama (tayang berkunci episode+kanal) dipindah tanpa kehilangan data', a
   S.buka(file).close()   // dibuka ulang: tidak dipindah dua kali
 })
 
+test('nomor tayang publik: urut menurut tayang (bukan UNL), sekali per episode, caption bernomor, DB lama diisi', async () => {
+  const db = baruDb(), ep = j => { const { id } = S.baru(db, { judul: j, oleh: 'ricko' }); S.mintaOke(db, id, 'final', { versi: 'v01' }); S.putus(db, id, 'final', 'v01', 'setuju'); return id }
+  const a = ep('A'), b = ep('B'), c = ep('C')
+  assert.equal(S.nomorTayang(db, c), 1)   // belum ada yang tayang: calon #1, belum disimpan
+  S.setTayang(db, c, 'youtube', { status: 'dijadwalkan', url: 'https://y.example/c' })
+  S.setTayang(db, c, 'tiktok', { status: 'tayang' })   // kanal kedua: nomor tetap
+  S.setTayang(db, b, 'tiktok', { status: 'tayang', jenis: 'cuplikan' })   // turunan tidak memberi nomor
+  S.setTayang(db, a, 'instagram', { status: 'tayang' })
+  const nomor = id => S.lihat(db, id).episode.nomor
+  assert.deepEqual([nomor(c), nomor(a), nomor(b)], [1, 2, null])
+  assert.equal(S.nomorTayang(db, b), 3)
+  assert.equal(S.captionBernomor('Kenapa moka pot bisa?', 3), 'Bongkar #3: Kenapa moka pot bisa?')
+  assert.equal(S.captionBernomor('Bongkar #13: salah nomor', 3), 'Bongkar #3: salah nomor')
+  db.close()
+
+  const { DatabaseSync } = await import('node:sqlite')
+  const file = path.join(tmp, 'tanpa-nomor.db'), lama = new DatabaseSync(file)
+  lama.exec(`CREATE TABLE episode(id TEXT PRIMARY KEY, judul TEXT NOT NULL, topik TEXT NOT NULL DEFAULT '', tahap TEXT NOT NULL DEFAULT 'ide',
+      pic TEXT NOT NULL DEFAULT '', versi TEXT NOT NULL DEFAULT '', tenggat TEXT NOT NULL DEFAULT '', folder TEXT NOT NULL DEFAULT '',
+      catatan TEXT NOT NULL DEFAULT '', dibuat TEXT NOT NULL, diubah TEXT NOT NULL);
+    CREATE TABLE tayang(episode TEXT NOT NULL, kanal TEXT NOT NULL, jenis TEXT NOT NULL DEFAULT 'utama', status TEXT NOT NULL DEFAULT 'belum', url TEXT NOT NULL DEFAULT '',
+      waktu TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '', hook TEXT NOT NULL DEFAULT '', PRIMARY KEY(episode, kanal, jenis));
+    INSERT INTO episode(id, judul, dibuat, diubah) VALUES ('UNL-001','Moka','x','x'), ('UNL-004','LPG','x','x'), ('UNL-007','Air fryer','x','x');
+    INSERT INTO tayang(episode, kanal, status, waktu) VALUES ('UNL-007','tiktok','tayang','2026-12-01T00:00:00Z'), ('UNL-001','tiktok','tayang','2026-12-13T00:00:00Z'), ('UNL-001','youtube','tayang','2026-11-30T00:00:00Z');`)
+  lama.close()
+  const db2 = S.buka(file)
+  assert.deepEqual(db2.prepare('SELECT id, nomor FROM episode ORDER BY id').all().map(x => [x.id, x.nomor]), [['UNL-001', 1], ['UNL-004', null], ['UNL-007', 2]])
+  db2.close()
+})
+
 test('jadwal: tiap slot (tanggal lokal + jam) dikeluarkan sekali, hari dicocokkan, slot lama tidak dikejar', () => {
   const db = baruDb()
   const senin = S.tambahJadwal(db, { karyawan: 'pak-asep', nama: 'Slate', hari: '1', jam: '09:05', perintah: 'susun ide' })

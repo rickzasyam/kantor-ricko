@@ -38,7 +38,8 @@ const PINDAH = { 'topik/setuju': 'riset', 'topik/tolak': 'batal', 'storyboard/se
 const SKEMA = `
 CREATE TABLE IF NOT EXISTS episode(id TEXT PRIMARY KEY, judul TEXT NOT NULL, topik TEXT NOT NULL DEFAULT '', tahap TEXT NOT NULL DEFAULT 'ide',
   pic TEXT NOT NULL DEFAULT '', versi TEXT NOT NULL DEFAULT '', tenggat TEXT NOT NULL DEFAULT '', folder TEXT NOT NULL DEFAULT '',
-  catatan TEXT NOT NULL DEFAULT '', dibuat TEXT NOT NULL, diubah TEXT NOT NULL);
+  catatan TEXT NOT NULL DEFAULT '', dibuat TEXT NOT NULL, diubah TEXT NOT NULL, nomor INTEGER);
+CREATE UNIQUE INDEX IF NOT EXISTS episode_nomor ON episode(nomor);
 CREATE TABLE IF NOT EXISTS persetujuan(id INTEGER PRIMARY KEY AUTOINCREMENT, episode TEXT NOT NULL, gerbang TEXT NOT NULL, versi TEXT NOT NULL,
   file TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'menunggu', catatan TEXT NOT NULL DEFAULT '', diminta_oleh TEXT NOT NULL DEFAULT '',
   diminta TEXT NOT NULL, diputus_oleh TEXT NOT NULL DEFAULT '', diputus TEXT NOT NULL DEFAULT '', catatan_putus TEXT NOT NULL DEFAULT '',
@@ -81,6 +82,26 @@ function pindahSkema(db) {
   })
   const metrik = kolom('metrik')
   if (metrik.length && !metrik.includes('jenis')) db.exec("ALTER TABLE metrik ADD COLUMN jenis TEXT NOT NULL DEFAULT 'utama'; ALTER TABLE metrik ADD COLUMN follower INTEGER")
+  // nomor tayang publik (#1, #2, ...): episode yang sudah terunggah diberi nomor menurut urutan tayangnya
+  const episode = kolom('episode')
+  if (episode.length && !episode.includes('nomor')) transaksi(db, () => {
+    db.exec('ALTER TABLE episode ADD COLUMN nomor INTEGER')
+    const urut = db.prepare(`SELECT episode, MIN(CASE WHEN waktu = '' THEN '9999' ELSE waktu END) AS awal FROM tayang
+      WHERE jenis = 'utama' AND status IN ('tayang','dijadwalkan') GROUP BY episode ORDER BY awal, episode`).all()
+    urut.forEach((t, i) => db.prepare('UPDATE episode SET nomor = ? WHERE id = ?').run(i + 1, t.episode))
+  })
+}
+
+/** Nomor tayang episode: yang sudah ada, atau nomor berikutnya (belum disimpan) untuk caption sebelum diunggah. */
+export function nomorTayang(db, id) {
+  const e = ambilEpisode(db, id)
+  return e.nomor ?? db.prepare('SELECT COALESCE(MAX(nomor), 0) + 1 AS n FROM episode').get().n
+}
+
+/** "Bongkar #N" di baris pertama caption (jadi judul YouTube). Nomor yang salah ditulis di caption dibetulkan. */
+export function captionBernomor(caption, nomor) {
+  if (/Bongkar #\d+/i.test(caption)) return caption.replace(/Bongkar #\d+/gi, `Bongkar #${nomor}`)
+  return `Bongkar #${nomor}: ${caption}`
 }
 
 /** Penanda perubahan oleh koneksi LAIN (PRAGMA data_version tidak berubah oleh tulisan sendiri). */
@@ -277,6 +298,12 @@ export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', u
       ON CONFLICT(episode, kanal, jenis) DO UPDATE SET status = excluded.status, url = excluded.url, waktu = excluded.waktu, catatan = excluded.catatan,
         hook = CASE WHEN excluded.hook = '' THEN tayang.hook ELSE excluded.hook END`).run(e.id, kanal, jenis, status, bersih(url), waktu, bersih(catatan), bersih(hook))
     tulisLog(db, e.id, pelaku(oleh), `${kanal}${jenis === 'utama' ? '' : ' ' + jenis}: ${status}${url ? ' ' + bersih(url) : ''}`)
+    // postingan utama pertama yang terunggah memberi episode nomor tayang publik berikutnya
+    if (jenis === 'utama' && (status === 'tayang' || status === 'dijadwalkan') && e.nomor == null) {
+      const n = nomorTayang(db, e.id)
+      db.prepare('UPDATE episode SET nomor = ? WHERE id = ?').run(n, e.id)
+      tulisLog(db, e.id, pelaku(oleh), `Nomor tayang: Bongkar #${n}`)
+    }
   })
 }
 

@@ -113,7 +113,7 @@ test('perintah unggah tiktok: dicatat dijadwalkan, caption dicetak untuk Pak Ric
   const jalankan = async (...a) => { try { const r = await promisify(execFile)(process.execPath, [path.resolve(import.meta.dirname, '..', '..', 'tools', 'unlayer.mjs'), 'unggah', e.id, ...a, '--oleh', 'ujang'], { env: process.env }); return { kode: 0, ...r } } catch (x) { return { kode: x.code, stdout: x.stdout, stderr: x.stderr } } }
   const r = await jalankan('tiktok')
   assert.equal(r.kode, 0, r.stderr)
-  assert.match(r.stdout, /draf\/inbox TikTok[\s\S]*Kenapa toren hijau\?\n\n#fyp/)
+  assert.match(r.stdout, /draf\/inbox TikTok[\s\S]*Bongkar #1: Kenapa toren hijau\?\n\n#fyp/)
   assert.deepEqual(S.lihat(db, e.id).tayang.map(t => [t.kanal, t.status]), [['tiktok', 'dijadwalkan']])
   const n = catat.init.length
   assert.match((await jalankan('tiktok')).stdout, /sudah terunggah \(dijadwalkan\), dilewati/)

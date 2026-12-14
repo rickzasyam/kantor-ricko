@@ -103,7 +103,7 @@ test('perintah unggah youtube: video private dicatat dijadwalkan + URL, lalu tid
   assert.match((await jalankan('shopee')).stderr, /TikTok masih manual|tersedia untuk instagram, facebook, youtube, tiktok/)
   const r = await jalankan('youtube')
   assert.equal(r.kode, 0, r.stderr); assert.match(r.stdout, /PRIVATE https:\/\/www.youtube.com\/shorts\/VID1/)
-  assert.equal(catat.meta.at(-1).isi.snippet.description, 'Kenapa toren hijau?\n\n#shorts')
+  assert.equal(catat.meta.at(-1).isi.snippet.description, 'Bongkar #1: Kenapa toren hijau?\n\n#shorts')
   assert.deepEqual(S.lihat(db, e.id).tayang.map(t => [t.kanal, t.status, t.url]), [['youtube', 'dijadwalkan', 'https://www.youtube.com/shorts/VID1']])
   const n = catat.unggah.length
   assert.match((await jalankan('youtube')).stdout, /sudah terunggah \(dijadwalkan\), dilewati/)
