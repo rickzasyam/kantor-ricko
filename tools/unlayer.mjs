@@ -185,10 +185,10 @@ async function jalankan() {
       }
       case 'tarik-metrik': {
         // tanpa ID = semua postingan yang tayang, lalu jumlah follower akun tiap kanal; hanya membaca
-        butuh(pos.length <= 2, 'tarik-metrik [<ID>|semua] [youtube|instagram|facebook|semua]')
+        butuh(pos.length <= 2, 'tarik-metrik [<ID>|semua] [youtube|instagram|facebook|tiktok|semua]')
         const TM = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', 'tarik-metrik.mjs')).href)
         const kanalDipilih = !pos[1] || pos[1] === 'semua' ? TM.KANAL_TARIK : [pos[1]]
-        butuh(kanalDipilih.every(k => TM.KANAL_TARIK.includes(k)), `Tarik otomatis untuk: ${TM.KANAL_TARIK.join(', ')}. TikTok menunggu izin video.list: catat manual dengan perintah metrik.`)
+        butuh(kanalDipilih.every(k => TM.KANAL_TARIK.includes(k)), `Tarik otomatis untuk: ${TM.KANAL_TARIK.join(', ')}.`)
         const semuaEp = !pos[0] || pos[0] === 'semua', id = semuaEp ? '' : S.idEpisode(pos[0])
         const posting = S.ringkasan(db).tayang.filter(t => t.status === 'tayang' && /^https?:\/\//i.test(t.url) && kanalDipilih.includes(t.kanal) && (semuaEp || t.episode === id))
         if (!posting.length) console.log('Belum ada postingan tayang dengan URL untuk kanal itu.')

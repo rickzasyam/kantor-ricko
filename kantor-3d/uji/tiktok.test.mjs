@@ -73,7 +73,7 @@ test('Connect TikTok: butuh client key + secret, minta video.upload, simpan refr
   assert.throws(() => T.mulaiConnect('https://kantor.x.ts.net/oauth/tiktok'), /Client key and Client secret/)
   K.ubahKanal('tiktok', { nilai: { client_key: 'KUNCI' }, rahasia: { client_secret: 'RAHASIA' } })
   const a = new URL(T.mulaiConnect('https://kantor.x.ts.net/oauth/tiktok')).searchParams
-  assert.equal(a.get('client_key'), 'KUNCI'); assert.equal(a.get('scope'), 'user.info.basic,video.upload')
+  assert.equal(a.get('client_key'), 'KUNCI'); assert.equal(a.get('scope'), 'user.info.basic,user.info.stats,video.upload,video.list')
   assert.equal(a.get('redirect_uri'), 'https://kantor.x.ts.net/oauth/tiktok')
   assert.deepEqual(await T.selesaiConnect(a.get('state'), 'KODE'), { akun: 'Unlayer' })
   await assert.rejects(T.selesaiConnect(a.get('state'), 'KODE'), /expired or was already used/)

@@ -8,7 +8,8 @@ import { kredensial, ubahKanal } from './kanal.mjs'
 
 const AUTH = () => process.env.KANTOR_TIKTOK_AUTH ?? 'https://www.tiktok.com/v2/auth/authorize/'
 const API = () => process.env.KANTOR_TIKTOK_API ?? 'https://open.tiktokapis.com'
-export const IZIN = ['user.info.basic', 'video.upload']
+// user.info.stats + video.list hanya untuk membaca angka (tarik-metrik); keduanya harus sudah ditambahkan di aplikasi TikTok
+export const IZIN = ['user.info.basic', 'user.info.stats', 'video.upload', 'video.list']
 const MB = 1024 * 1024
 const JEDA = () => Number(process.env.KANTOR_TIKTOK_JEDA ?? 5000)
 
@@ -25,6 +26,19 @@ async function tukarToken(param) {
   const res = await fetch(`${API()}/v2/oauth/token/`, { method: 'POST', body: new URLSearchParams(param), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
   return jsonAtauGalat(res, 'TikTok', param.client_secret, param.refresh_token, param.code)
 }
+/** Token akses dari refresh token (dipakai ulang selama proses ini hidup). TikTok memutar refresh token tiap dipakai. */
+let akses = null
+export async function aksesTiktok() {
+  if (akses && akses.sampai > Date.now()) return akses.token
+  const k = kredensial('tiktok')
+  if (!k.client_key || !k.client_secret || !k.refresh_token) throw new Error('TikTok belum tersambung: Pak Ricko perlu klik Connect di kartu TikTok, halaman Channels.')
+  const t = await tukarToken({ client_key: k.client_key, client_secret: k.client_secret, grant_type: 'refresh_token', refresh_token: k.refresh_token })
+  // yang lama langsung tidak berlaku, jadi simpan yang baru dulu
+  if (t.refresh_token && t.refresh_token !== k.refresh_token) ubahKanal('tiktok', { rahasia: { refresh_token: t.refresh_token } })
+  akses = { token: t.access_token, sampai: Date.now() + Math.max(0, (Number(t.expires_in) || 0) - 300) * 1000 }
+  return akses.token
+}
+export { jsonAtauGalat }
 const api = (jalur, token, isi) => fetch(`${API()}${jalur}`, { method: 'POST', body: JSON.stringify(isi ?? {}), headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8' } })
 
 /** Potongan unggah aturan TikTok: <= 64 MB satu potong; lebih besar dipotong 10 MB, sisa ikut potongan terakhir. */
@@ -36,12 +50,7 @@ export function potongan(ukuran) {
 /** Kirim satu video ke draf TikTok. Hasil: { id, url: '', draf: true }. Caption ditulis Pak Ricko saat menekan Post. */
 export async function unggahKe(kanal, { video }) {
   if (kanal !== 'tiktok') throw new Error(`Unggah otomatis belum tersedia untuk ${kanal}.`)
-  const k = kredensial('tiktok')
-  if (!k.client_key || !k.client_secret || !k.refresh_token) throw new Error('TikTok belum tersambung: Pak Ricko perlu klik Connect di kartu TikTok, halaman Channels.')
-  const t = await tukarToken({ client_key: k.client_key, client_secret: k.client_secret, grant_type: 'refresh_token', refresh_token: k.refresh_token })
-  // TikTok memutar refresh token setiap dipakai: yang lama langsung tidak berlaku, jadi simpan yang baru dulu
-  if (t.refresh_token && t.refresh_token !== k.refresh_token) ubahKanal('tiktok', { rahasia: { refresh_token: t.refresh_token } })
-  const token = t.access_token
+  const token = await aksesTiktok()
   const buf = fs.readFileSync(video)
   const { chunk_size, total_chunk_count } = potongan(buf.length)
   const { data } = await jsonAtauGalat(await api('/v2/post/publish/inbox/video/init/', token, { source_info: { source: 'FILE_UPLOAD', video_size: buf.length, chunk_size, total_chunk_count } }), 'TikTok', token)
@@ -82,6 +91,7 @@ export async function selesaiConnect(state, code) {
   if (!t.refresh_token) throw new Error('TikTok did not give a long-term key. Try Connect again.')
   if (!String(t.scope ?? '').split(',').includes('video.upload')) throw new Error('TikTok did not grant "Upload videos". Connect again and allow every permission.')
   const u = await jsonAtauGalat(await fetch(`${API()}/v2/user/info/?fields=open_id,display_name`, { headers: { Authorization: `Bearer ${t.access_token}` } }), 'TikTok', t.access_token)
-  ubahKanal('tiktok', { status: 'api', nilai: { open_id: t.open_id }, rahasia: { refresh_token: t.refresh_token } })
+  akses = null
+  ubahKanal('tiktok', { status: 'api', nilai: { open_id: t.open_id, izin: String(t.scope ?? '') }, rahasia: { refresh_token: t.refresh_token } })
   return { akun: u.data?.user?.display_name ?? t.open_id }
 }

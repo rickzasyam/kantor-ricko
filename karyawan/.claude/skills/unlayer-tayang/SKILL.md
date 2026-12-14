@@ -78,5 +78,5 @@ Selama akun/API belum siap: siapkan paket lengkap + file video/cover di folder e
 1. Buka posting yang sebenarnya (akun penonton bila bisa): video jalan, caption benar, tautan bisa diketuk dan menuju listing yang benar.
 2. `node ../../tools/unlayer.mjs tayang UNL-NNN <kanal> --status tayang --url <url> --waktu <iso>` (gagal → `--status gagal --catatan "..."`; ulang hanya kanal yang gagal).
 3. Metrik 48 jam & 7 hari: `metrik UNL-NNN <kanal> [--jenis cuplikan] --tayangan ... --suka ... --komentar ... --bagikan ... --simpan ... --klik ... --komisi ... --follower ...` (`--follower` = follower baru dari postingan itu, ada di analitik postingan TikTok/IG). Angka yang belum tersedia jangan diisi nol — kosongkan.
-   Untuk YouTube, Instagram, dan Facebook cukup `tarik-metrik` (tanpa argumen = semua postingan + follower akun); TikTok dicatat manual.
-4. Jumlah follower akun tiap kanal dicatat sekali sehari: `follower <kanal> <jumlah>` (YouTube/IG/FB otomatis lewat `tarik-metrik`) (tampil di Analytics, menuju target TikTok 600 / IG 1.000).
+   Untuk YouTube, Instagram, Facebook, dan TikTok cukup `tarik-metrik` (tanpa argumen = semua postingan + follower akun). Catat manual hanya kalau kanal itu GAGAL.
+4. Jumlah follower akun tiap kanal dicatat sekali sehari: `follower <kanal> <jumlah>` (otomatis lewat `tarik-metrik`) (tampil di Analytics, menuju target TikTok 600 / IG 1.000).
