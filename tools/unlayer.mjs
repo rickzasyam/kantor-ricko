@@ -137,6 +137,7 @@ async function jalankan() {
           // shortcut: nomor dihitung sebelum unggah dan baru disimpan setelah berhasil; aman selama hanya satu orang mengunggah sekaligus
           const caption = mentah && S.captionBernomor(mentah, S.nomorTayang(db, e.id))
           if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
+          butuh(!/\bUNL-\d+/i.test(caption), `Caption ${k} memuat nomor produksi UNL-NNN; penonton hanya boleh melihat "Bongkar #N". Hapus dari caption.`)
           if (opsi.coba) { console.log(`[coba] ${k}: ${video}\n--- caption ---\n${caption}\n---------------`); continue }
           console.log(`${k}: mengunggah ${path.basename(video)} ...`)
           const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption })
