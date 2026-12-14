@@ -21,6 +21,7 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   tautan-shopee <ID> <link produk shopee.co.id> [--kanal semua|tiktok,instagram,...]
                                            link affiliate Shopee per kanal (kunci di kartu Shopee), dicatat di riwayat episode
   metrik <ID> <kanal> --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N]
+  tarik-metrik <ID> [youtube|instagram|semua]   tarik tayangan/suka/komentar dari kanal (baca saja) lalu catat ke metrik
   catat <ID> "<pesan>"
   jadwal | jadwal tambah --karyawan <id> --nama "<t>" --hari 1,5 --jam HH:MM --perintah "<t>" | jadwal hapus <n> | jadwal aktif <n> ya|tidak
   siapkan
@@ -161,6 +162,24 @@ async function jalankan() {
         S.catatMetrik(db, pos[0], pos[1], opsi, oleh)
         console.log('Metrik dicatat.')
         return 0
+      }
+      case 'tarik-metrik': {
+        butuh(pos.length >= 1 && pos.length <= 2, 'tarik-metrik <ID> [youtube|instagram|semua]')
+        const TM = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', 'tarik-metrik.mjs')).href)
+        const kanalDipilih = !pos[1] || pos[1] === 'semua' ? TM.KANAL_TARIK : [pos[1]]
+        butuh(kanalDipilih.every(k => TM.KANAL_TARIK.includes(k)), `Tarik otomatis baru untuk: ${TM.KANAL_TARIK.join(', ')} (Facebook dan TikTok menunggu izin API).`)
+        const r = S.lihat(db, pos[0])
+        let gagal = 0
+        for (const k of kanalDipilih) {
+          const t = r.tayang.find(x => x.kanal === k && x.status === 'tayang' && x.url)
+          if (!t) { console.log(`${k}: belum tayang atau tanpa URL, dilewati`); continue }
+          try {
+            const angka = await TM.tarik(k, t.url)
+            S.catatMetrik(db, r.episode.id, k, angka, oleh)
+            console.log(`${k}: ${Object.entries(angka).map(([n, v]) => `${n} ${v}`).join(', ')}`)
+          } catch (err) { gagal++; console.log(`${k}: GAGAL ${err.message}`) }
+        }
+        return gagal ? 1 : 0
       }
       case 'catat':
         butuh(pos.length >= 2, 'catat <ID> "<pesan>"')
