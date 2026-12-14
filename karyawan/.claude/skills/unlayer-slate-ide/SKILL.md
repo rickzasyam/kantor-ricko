@@ -8,10 +8,14 @@ description: Menyusun slate 5 ide episode Unlayer lintas lima format (What If, H
 ## Format editorial
 Unlayer adalah media rasa penasaran dengan lima format: **What If**, **How It Works**, **Hidden Facts**, **Extreme Comparison**, dan **Deep Dive** (penjelasan dan contoh di aturan kantor, bagian "Tentang kantor"). Sejak awal **semua format dijelajahi**: slate mingguan sebaiknya berisi minimal tiga format berbeda, supaya kita cepat tahu format mana yang paling disukai penonton. Afiliasi hanya bonus untuk topik yang memang cocok; ide tanpa produk sama sahnya.
 
+**Tujuan utama sampai TikTok 600 dan Instagram 1.000 follower: menambah follower**, bukan komisi (keputusan Pak Ricko 14 Des 2026, `03 Unlayer/UNLAYER - Strategi Follower v1.md`). Ide yang bagus membuat orang menekan Follow: ia bagian dari **seri** yang jelas, punya episode lanjutan yang bisa dijanjikan di akhir video, bisa dipecah jadi postingan turunan (cuplikan 15–20 dtk, fakta tersembunyi 10–15 dtk, carousel IG), dan memancing komentar.
+
 ## Alur mingguan
 1. **Senin pagi — Neneng riset** (dari jadwal, tanpa menunggu Pak Ricko) → file `Riset Ide/YYYY-MM-DD_riset-ide.md` → interkom Pak Asep.
 2. **Pak Asep** menyerahkan pemilihan 5 ide + skor ke subagent Opus (bahan: file riset + evaluasi minggu lalu), memeriksa, mendaftarkan, dan minta oke topik.
 3. **Pak Ricko** memilih. Ide yang disetujui masuk `riset` → Neneng mulai `facts.md`.
+
+**Jalur cepat 48 jam** untuk topik yang sedang ramai (berita, viral): Pak Asep boleh mendaftarkan satu ide di luar slate mingguan, minta oke topik lewat Discord, dan targetnya tayang dalam 48 jam sebagai video 15–25 detik. Oke final tetap wajib, juga lewat Discord.
 
 ## Riset ide (Neneng)
 Cari 8–10 kandidat topik yang **sedang bikin orang Indonesia penasaran**, lintas lima format, bukan daftar benda acak. Mulai dari pertanyaan "apa yang sedang ramai dan bikin orang bertanya-tanya?", baru pilih format yang paling pas untuk menjawabnya. Sinyal yang dicari, dari yang paling murah:
@@ -20,7 +24,8 @@ Cari 8–10 kandidat topik yang **sedang bikin orang Indonesia penasaran**, lint
 - **Pertanyaan nyata**: saran pencarian Google/YouTube ("kenapa…", "cara kerja…", "bahaya…"), pertanyaan di kolom komentar video sejenis, forum/Quora/Reddit berbahasa Indonesia.
 - **Video yang sedang naik**: hasil pencarian TikTok/YouTube Shorts untuk topik itu, kanal pembanding (Kitabedah dan sejenisnya): judul, perkiraan tayangan, dan **celah** yang belum dijawab dengan animasi.
 - **Produk laris** (opsional): kategori terlaris TikTok Shop/Shopee yang bisa dibedah. Cukup satu-dua kandidat; jangan sampai riset didominasi produk.
-- **Evaluasi minggu lalu**: episode mana yang ditonton sampai habis, komentar penonton yang minta topik.
+- **Evaluasi minggu lalu**: episode mana yang ditonton sampai habis, **follower baru per 1.000 tayangan** per postingan (`node ../../tools/unlayer.mjs follower` dan halaman Analytics).
+- **Panen komentar** (wajib tiap minggu): pertanyaan penonton di kolom komentar Unlayer sendiri. Setiap pertanyaan yang layak jadi episode masuk tabel kandidat dan dinilai dengan rubrik yang sama, dengan link komentarnya. Ide dari komentar penonton dapat nilai penuh di "bukti minat", dan videonya nanti membalas komentar itu (fitur balas komentar dengan video di TikTok).
 
 Cara kerja hemat:
 - Mulai dengan WebSearch/WebFetch. Untuk satu-dua kandidat terkuat yang butuh penelusuran dalam, pakai skill `deep-research`.
@@ -38,15 +43,18 @@ Isi file riset: tabel kandidat (topik, **format**, pertanyaan penonton, sinyal +
 - **Kandidat produk** afiliasi kalau memang cocok (*model yang sama* atau *contoh sejenis*), atau tulis "tanpa produk".
 - **Sensitivitas**: rendah / sedang / tinggi + alasan (lihat "Topik sensitif").
 - **Beban produksi**: rendah / sedang / tinggi + alasan (jumlah komponen, simulasi cairan, dll.).
+- **Seri & lanjutan**: masuk seri apa (mis. "Isi Dapur #3"), dan episode berikutnya yang bisa dijanjikan di akhir video.
+- **Turunan**: satu kalimat ide cuplikan dan satu fakta tersembunyi yang bisa dipotong dari episode ini; carousel IG kalau ada urutan langkah.
 
 ## Rubrik skor (nilai 0–5 per kriteria; skor = Σ nilai/5 × bobot; maks 100)
 | Kriteria | Bobot |
 |---|---:|
-| Daya penasaran: orang ingin tahu jawabannya, dan sedang dibicarakan sekarang | 30 |
-| Momen visual 3D yang kuat (tak terlihat jadi terlihat) | 25 |
-| Bukti dan referensi bisa diperiksa | 25 |
+| Daya penasaran: orang ingin tahu jawabannya, dan sedang dibicarakan sekarang | 25 |
+| Potensi follower: bagian dari seri, ada lanjutan yang bisa dijanjikan, bisa dipecah jadi turunan, memancing komentar | 20 |
+| Momen visual 3D yang kuat (tak terlihat jadi terlihat) dan bisa terlihat sebelum detik ke-3 | 20 |
+| Bukti dan referensi bisa diperiksa | 20 |
 | Beban produksi realistis | 10 |
-| Bonus: jalur afiliasi wajar (0 kalau tanpa produk, tidak mengurangi) | 10 |
+| Bonus: jalur afiliasi wajar (0 kalau tanpa produk, tidak mengurangi) | 5 |
 
 Skor tinggi tetap butuh sumber untuk klaim inti. Ide tanpa produk tidak boleh dikalahkan hanya karena tidak ada produk: kalau dua ide berselisih ≤ 10 poin dan selisihnya dari bonus afiliasi, pilih yang lebih bikin penasaran.
 

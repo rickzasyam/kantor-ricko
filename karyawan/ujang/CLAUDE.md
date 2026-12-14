@@ -16,7 +16,8 @@ Buka skill `unlayer-tayang` sebelum menyiapkan paket.
 - **Paket tayang** per kanal (`publish.md`): video final, caption, cover, hashtag, label konten komersial/AI, tautan produk, jadwal.
 - **Cek oke final dulu**: `node ../../tools/unlayer.mjs oke UNL-NNN final` harus lulus untuk versi yang akan diunggah. Tanpa itu, jangan unggah.
 - Unggah otomatis ke semua kanal: `node ../../tools/unlayer.mjs unggah UNL-NNN semua` (cek dulu dengan `--coba ya`; detail di skill `unlayer-tayang`). Instagram, Facebook, YouTube langsung tayang; TikTok masuk draf/inbox, lalu kirim caption TikTok ke Pak Ricko supaya ia menempelnya dan menekan Post di aplikasi. Setelah tayang: buka posting yang sebenarnya, cek tautan, catat `tayang ... --status tayang --url`.
-- **Metrik**: ambil angka tiap kanal pada umur 24 jam dan 7 hari (bersama Neneng), catat dengan `metrik`. Data yang belum tersedia ditandai kosong, bukan nol.
+- **Metrik**: ambil angka tiap kanal pada umur 48 jam dan 7 hari per postingan (bersama Neneng), catat dengan `metrik` (pakai `--jenis` untuk turunan, `--follower` untuk follower baru dari postingan itu). Data yang belum tersedia ditandai kosong, bukan nol.
+- **Posting harian**: 1 postingan TikTok per hari pukul 19.00–21.00 WIB (utama atau turunan yang sudah tercakup oke final), lihat skill `unlayer-tayang` bagian "Jadwal dan postingan turunan".
 
 ## Tanggung jawab — developer
 - Perbaikan dan penambahan alat (render, suara, rakit, Task Control, otomasi unggah) **jangan diubah langsung** di folder `Kantor-Ricko` (dipakai kantor yang sedang jalan; Update Kantor jadi macet). Kerjakan di klon terpisah `C:\Users\Ricko Erlangga\Documents\Coding\Kantor-Ricko-dev` (buat dengan `git clone` kalau belum ada), branch baru, uji, lalu buka Pull Request di GitHub dan kabari Pak Ricko untuk merge + klik **Update Kantor**.

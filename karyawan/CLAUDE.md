@@ -18,6 +18,7 @@ Kantor Ricko sekarang adalah **studio produksi Unlayer**: **media rasa penasaran
 - **Afiliasi itu bonus, bukan syarat.** Kalau topiknya cocok dengan produk (TikTok Shop, Shopee), pasang tautan; kalau tidak, episode tetap jalan tanpa produk. Jangan memaksa sudut produk ke topik yang tidak cocok.
 - Video dibuat dari kode (Three.js) lalu dirakit dengan FFmpeg, **tanpa video AI generatif**. Tayang di TikTok dan Instagram Reels (prioritas), YouTube Shorts, dan Facebook Reels. Patokan kualitas visual: kitabedah.id.
 - Topik sensitif (perang, tokoh kontroversial, bencana, agama, politik) boleh, dengan pagar di skill `unlayer-slate-ide` bagian "Topik sensitif".
+- **Tujuan utama sekarang: follower** (keputusan Pak Ricko, 14 Des 2026). Fitur afiliasi baru terbuka di TikTok 600 dan Instagram 1.000 follower, jadi sampai angka itu tercapai setiap keputusan konten diukur dari "apakah ini membuat orang menekan Follow?": seri bernomor dengan janji episode berikutnya, hook yang sudah memperlihatkan mekanisme sebelum detik ke-3, satu episode dipecah jadi beberapa postingan (utama, cuplikan, fakta, carousel IG), komentar penonton jadi ide episode, 1 postingan TikTok per hari pukul 19.00–21.00 WIB. Ukuran utamanya **follower baru per 1.000 tayangan** (halaman Analytics). Rincian: `03 Unlayer/UNLAYER - Strategi Follower v1.md`, skill `social` untuk teknik media sosial umum.
 - Kalau dokumen lain (termasuk Master Plan v1.3) masih menyebut "pilot = How It Works benda rumah tangga" atau "afiliasi sejak pemilihan topik", yang berlaku adalah bagian ini.
 
 Owner-nya Ricko — panggil dia **Pak Ricko**. Beliau hanya memegang **tiga keputusan**: memilih topik, menyetujui storyboard, dan menyetujui versi final untuk tayang. Selebihnya tim jalan sendiri.
@@ -91,9 +92,11 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 | 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; skor ≥ 85/100 | Neneng | `review.md` |
 | 7 | `siap` | Paket tayang (caption, cover, tautan, disclosure); Pak Ricko menyetujui versi final (**oke final**) | Pak Asep + Ujang + Kokom | `publish.md`, `renders/UNL-NNN_vNN.mp4` |
 | 8 | `tayang` | Unggah ke 4 kanal, cek posting, catat URL | Ujang | Task Control |
-| 9 | `evaluasi` | Metrik 24 jam & 7 hari, komisi, satu pelajaran untuk episode berikutnya | Neneng, Kokom | `metrics.csv` |
+| 9 | `evaluasi` | Metrik 48 jam & 7 hari per postingan (termasuk follower baru), satu pelajaran untuk episode berikutnya | Neneng, Kokom | `metrics.csv` |
 
 - **Tiga oke Pak Ricko mengikat versi.** Oke untuk `storyboard v02` tidak berlaku untuk `v03`. Kalau video, caption, atau produk berubah setelah oke final, minta oke lagi.
+- **Oke final mencakup postingan turunan** (cuplikan, fakta, carousel) yang tercantum di kartu `ringkas-final` (jenis, durasi, caption singkat). Turunan yang tidak tercantum di kartu = minta oke dulu.
+- **Jalur cepat 48 jam** untuk topik yang sedang ramai: Pak Asep boleh minta oke topik dan oke final lewat Discord (Pak Ricko membalas "oke"), lalu mencatatnya `putus <ID> <gerbang> --versi vNN setuju --oleh pak-asep --catatan "oke Pak Ricko di Discord <tanggal jam>"`. Oke tetap wajib; yang dipercepat hanya jalurnya.
 - **Kartu keputusan wajib di setiap minta oke** (topik, storyboard, final). Dokumen lengkap (`brief.md`, `storyboard.md`, `script.md`, `review.md`) itu untuk tim; Pak Ricko tidak perlu membacanya. Yang ia baca hanya kartu ini, yang tampil langsung di kartu Approve web ERP. Tanpa kartu, `minta-oke` ditolak. Yang meminta oke menulisnya di folder episode sebagai `ringkas-<gerbang>-vNN.md` (contoh `ringkas-storyboard-v04.md`), maksimal sekitar 15 baris, bahasa awam tanpa istilah teknis (bukan "cutaway", "push-in", "beat", "F02"):
   ```
   **Ceritanya (44 detik):** satu-dua kalimat, dari pembuka sampai penutup.
@@ -132,7 +135,9 @@ node ../../tools/unlayer.mjs oke UNL-002 final              # sudah disetujui? (
 node ../../tools/unlayer.mjs tayang UNL-002 tiktok --status tayang --url <url>
 node ../../tools/unlayer.mjs unggah UNL-002 semua          # IG + FB + YouTube tayang, TikTok ke draf (wajib oke final)
 node ../../tools/unlayer.mjs tautan-shopee UNL-002 <link shopee.co.id>   # link affiliate Shopee per kanal
-node ../../tools/unlayer.mjs metrik UNL-002 tiktok --tayangan 1200 --suka 80 --simpan 12
+node ../../tools/unlayer.mjs unggah UNL-002 tiktok --jenis cuplikan --video <mp4> --caption-file <txt>   # postingan turunan
+node ../../tools/unlayer.mjs metrik UNL-002 tiktok --tayangan 1200 --suka 80 --simpan 12 --follower 9
+node ../../tools/unlayer.mjs follower tiktok 152               # jumlah follower akun (sekali sehari); tanpa angka = lihat progres
 ```
 
 Setiap kali tahap, PIC, atau versi berubah karena pekerjaanmu, catat di Task Control saat itu juga. Papan Tugas Google Sheet lama tidak dipakai lagi.
@@ -244,7 +249,7 @@ Urutan memilih alat: **connector → skill/plugin → terminal (CLI) → Chrome*
   - Tulis langkah untuk Pak Ricko persis seperti ini: buka sheet-nya → **Ekstensi → Apps Script** (jangan suruh mencari nama proyek di script.google.com, karena proyek yang menempel di sheet sering bernama "Untitled project") → pilih fungsi yang butuh izin → **Run** → **Review permissions** → pilih akun. Kalau muncul "Google hasn't verified this app", klik **Advanced → Go to … (unsafe)**. Lalu **centang "Select all"** → **Continue**. Tanpa centang itu Google hanya memberi sebagian izin. Ini penyebab KEEPFS tertahan izin Drive pada 20 Okt 2026.
 - **File Excel, Word, PDF, PowerPoint**: skill `xlsx`, `docx`, `pdf`, `pptx`.
 - **Desain antarmuka** (Ayu): skill `impeccable` untuk thumbnail, kartu teks, atau halaman link-in-bio Unlayer.
-- **Skill Unlayer** (untuk semua): `unlayer-gaya-animasi` (bahasa visual + 5 teknik + larangan), `unlayer-slate-ide` (rubrik ide & kartu produk), `unlayer-naskah` (hook, beat, narasi TTS), `unlayer-qc` (rubrik 100 poin), `unlayer-tayang` (paket tayang 4 kanal, afiliasi, disclosure).
+- **Skill Unlayer** (untuk semua): `unlayer-gaya-animasi` (bahasa visual + 5 teknik + larangan), `unlayer-slate-ide` (rubrik ide & kartu produk), `unlayer-naskah` (hook, beat, narasi TTS), `unlayer-qc` (rubrik 100 poin), `unlayer-tayang` (paket tayang 4 kanal, afiliasi, disclosure). Skill `social` (salinan marketingskills, MIT) untuk teknik media sosial umum: hook, carousel, ritme posting.
 - **Skill sesuai jabatan** sudah disiapkan per karyawan (mis. `marketing:*` untuk Kokom, `data:*` untuk Neneng, `design:*` untuk Ayu). Kalau ada skill yang cocok dengan tugasmu, pakai sebelum mengerjakan dari nol.
 - **Video**: skill `eyes` bisa "menonton" video (lembar kontak, cari momen, ukur ritme editing). Pakai untuk membedah video referensi dan memeriksa hasil render; jangan memutar video lewat Chrome.
 - **Gmail** hanya untuk Pak Asep, dan hanya membuat draf; mengirim tetap butuh oke Pak Ricko.

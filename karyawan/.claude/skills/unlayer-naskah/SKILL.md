@@ -14,9 +14,19 @@ Batas keras 50 detik untuk video final: Instagram menolak unggah otomatis (API) 
 | Masuk | 3–7 dtk | "Rahasianya ada di dalam…" — alasan untuk membuka benda. |
 | Mekanisme | 7–30 dtk | Sebab → akibat, satu langkah per beat, mengikuti urutan fisik. Istilah teknis didefinisikan saat pertama muncul. |
 | Jawaban | akhir | Jawab pertanyaan hook dalam satu kalimat yang bisa diingat. |
-| CTA (opsional) | 2–3 dtk | Ajakan ringan sesuai paket tayang, mis. "Lagi pilih panci presto? Cek varian yang kami periksa." |
+| Penutup | 3–5 dtk | **Janji lanjutan** seri ("Besok kita bongkar isi rice cooker.") **atau** satu pertanyaan untuk kolom komentar ("Benda apa di dapurmu yang mau kita bongkar?"). Ini yang membuat orang menekan Follow. |
+| CTA produk (opsional) | 2–3 dtk | Ajakan ringan sesuai paket tayang, mis. "Lagi pilih panci presto? Cek varian yang kami periksa." Sampai 600/1.000 follower, penutup follower didahulukan. |
 
 Cuplikan pembuktian 15–20 detik: 0–3 pertanyaan, 3–7 membuka bagian dalam, 7–15 mekanisme, sisa jawaban.
+
+## Hook dan postingan turunan (strategi follower, 14 Des 2026)
+- **Mekanisme sudah terlihat sebelum detik ke-3.** Frame pertama sudah menarik tanpa suara (bukan logo, bukan benda utuh diam). Teks pertanyaan muncul di layar sejak frame pertama.
+- **Dua versi hook** di `script.md`: hook A (TikTok) dan hook B (Instagram), beda kalimat pembuka atau beda frame pertama. Isi videonya sama; Joko cukup merender detik-detik awal dua kali. Catat versinya saat tayang (`--hook A|B`) supaya Neneng bisa membandingkan.
+- **Naskah turunan** ditulis bersama naskah utama, potongan dari render yang sama (tanpa adegan baru):
+  - *Cuplikan* 15–20 dtk: satu momen terkuat + pertanyaan di awal + "versi lengkapnya di profil".
+  - *Fakta tersembunyi* 10–15 dtk: satu fakta mengejutkan dari `facts.md` + janji "masih ada X lagi".
+  - *Carousel IG* 5–7 slide: hook, 3–5 langkah mekanisme (frame dari render), slide penutup dengan pertanyaan.
+  Semua turunan dicantumkan di kartu `ringkas-final`: oke final episode berlaku untuk turunan yang tercantum.
 
 ## Gaya bahasa
 - Bahasa Indonesia baku yang hangat, kalimat pendek (≤ 15 kata), aktif, konkret. Tanpa logat, tanpa bercanda kantor.
@@ -41,7 +51,8 @@ B02,"Rahasianya ada pada uap yang terkunci di dalam.","tenang","X-ray tutup panc
 Judul, pertanyaan, durasi perkiraan, naskah utuh (bentuk caption), daftar klaim yang dipakai, versi + catatan revisi, caption per kanal (hook singkat + 1 kalimat penjelasan + disclosure afiliasi bila ada tautan).
 
 ## Cek sebelum menyerahkan
-- [ ] Hook ≤ 2–3 detik dan berupa pertanyaan/kejanggalan.
+- [ ] Hook ≤ 2–3 detik dan berupa pertanyaan/kejanggalan; mekanisme sudah terlihat sebelum detik ke-3; ada hook A dan B.
+- [ ] Penutup berisi janji lanjutan seri atau pertanyaan untuk komentar.
 - [ ] Setiap klaim punya ID di `facts.md`.
 - [ ] Dibaca keras-keras dalam durasi target (±2,7 kata/detik). Bahasa Indonesia rata-rata ±2,2 suku kata per kata, jadi hitung juga suku katanya: sasaran ±6 suku kata/detik. Narasi yang lambat (±4,5) terasa menyeret di video pendek.
 - [ ] Hindari singkatan tanpa huruf hidup ("CR-V", "PVC") di tengah kalimat penting, atau tulis bentuk ucapnya: waktu kata di subtitle diperkirakan dari jumlah suku kata.

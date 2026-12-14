@@ -13,12 +13,14 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
    - Gambar diam yang bersih tidak menjamin animasinya bersih. Jalankan `node produksi\pindai-frame.mjs <video.mp4>`: setiap frame tercurigai dilihat di `kejanggalan.jpg` dan dicatat (wajar / cacat) di review.
    - Minta Joko menyertakan hasil `cek-adegan.mjs` versi itu; temuan MASALAH yang tersisa = temuan utama.
 5. Cocokkan setiap klaim di layar/narasi dengan `facts.md`; cocokkan produk/CTA dengan kartu produk.
+   - **Cek hook (strategi follower)**: lihat frame 0, 1, 2, dan 3 detik tanpa suara. Frame pertama bukan logo/benda diam, teks pertanyaan terbaca sejak frame pertama, bagian dalam/mekanisme sudah terlihat sebelum detik ke-3. Gagal salah satu = temuan utama, karena orang menggulir lewat sebelum detik ke-3. Penutup berisi janji lanjutan atau pertanyaan untuk komentar.
+   - Postingan turunan (cuplikan, fakta, carousel) diperiksa dengan cek teknis dan cek hook yang sama; durasinya boleh di bawah 40 detik.
 6. Bandingkan dengan versi sebelumnya di timestamp yang sama (apakah temuan lama sudah beres, ada yang rusak baru?).
 
 ## Rubrik (100 poin, bobot dari scorecard Production Brief V2)
 | Bagian | Poin | Yang dinilai |
 |---|---:|---|
-| Cerita & daya tarik | 15 | Hook ≤ 2–3 dtk; alur pertanyaan → dalam → mekanisme → jawaban; tiap shot memberi info baru; tidak ada bagian mubazir |
+| Cerita & daya tarik | 15 | Hook ≤ 2–3 dtk, mekanisme terlihat sebelum detik ke-3, penutup mengajak follow/komentar; alur pertanyaan → dalam → mekanisme → jawaban; tiap shot memberi info baru; tidak ada bagian mubazir |
 | Akurasi & kejelasan ilmiah | 15 | Klaim cocok dengan `facts.md`; penonton paham sebab-akibatnya; setiap fenomena yang disebut terlihat |
 | Kualitas model 3D | 10 | Bentuk dan proporsi benar, detail cukup dilihat dari dekat, material tidak seperti plastik mainan |
 | Lingkungan & kehidupan dunia | 10 | Benda hidup di dunia yang meyakinkan (bukan studio kosong sepanjang video); dunia tidak beku |
