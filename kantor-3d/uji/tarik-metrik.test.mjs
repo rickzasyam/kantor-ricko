@@ -13,11 +13,13 @@ const { ubahKanal } = await import('../kanal.mjs')
 ubahKanal('youtube', { rahasia: { client_secret: 'RAHASIA', refresh_token: 'SEGAR' } })
 ubahKanal('instagram', { rahasia: { access_token: 'TOK' } })
 ubahKanal('facebook', { rahasia: { page_access_token: 'PTOK' } })
+ubahKanal('tiktok', { nilai: { client_key: 'CK' }, rahasia: { client_secret: 'CS', refresh_token: 'RT1' } })
+let putaran = 0   // tiap tukar token TikTok memberi refresh token baru
 let izinInsight = false   // false = Meta menolak insights seperti sebelum Connect ulang
 
 const metode = []
 const tiruan = http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://x'); metode.push(req.method)
+  const u = new URL(req.url, 'http://x'); metode.push(`${req.method} ${u.pathname}`)
   const kirim = (d, k = 200) => { res.writeHead(k, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(d)) }
   if (u.pathname === '/token') return kirim({ access_token: 'AKSES' })
   if (u.pathname === '/youtube/v3/videos') return req.headers.authorization === 'Bearer AKSES' ? kirim({ items: u.searchParams.get('id') === 'VID1' ? [{ statistics: { viewCount: '8', likeCount: '2', commentCount: '1' } }] : [] }) : kirim({ error: { message: 'auth' } }, 401)
@@ -29,11 +31,20 @@ const tiruan = http.createServer((req, res) => {
   if (u.pathname === '/PG1') return u.searchParams.get('access_token') === 'PTOK' ? kirim({ followers_count: 12 }) : kirim({ error: { message: 'token' } }, 400)
   if (u.pathname === '/V9') return kirim({ likes: { summary: { total_count: 4 } }, comments: { summary: { total_count: 1 } } })
   if (u.pathname === '/V9/video_insights') return izinInsight ? kirim({ data: [{ name: 'fb_reels_total_plays', values: [{ value: 320 }] }] }) : tolak()
+  // TikTok: galat selalu berbentuk { error: { code } }, code "ok" saat sukses
+  const okTT = d => kirim({ data: d, error: { code: 'ok', message: '' } })
+  if (u.pathname === '/v2/oauth/token/') { putaran++; return kirim({ access_token: 'TTAKSES', refresh_token: 'RT' + (putaran + 1), expires_in: 86400 }) }
+  if (u.pathname === '/v2/video/query/') {
+    let isi = ''; req.on('data', c => isi += c)
+    return req.on('end', () => req.headers.authorization !== 'Bearer TTAKSES' ? kirim({ error: { code: 'access_token_invalid' } }, 401)
+      : okTT({ videos: JSON.parse(isi).filters.video_ids.includes('771') ? [{ id: '771', view_count: 1500, like_count: 90, comment_count: 4, share_count: 6 }] : [] }))
+  }
+  if (u.pathname === '/v2/user/info/') return okTT({ user: { follower_count: 184 } })
   kirim({ error: { message: 'unknown ' + u.pathname } }, 404)
 })
 await new Promise(r => tiruan.listen(0, r))
 const base = `http://127.0.0.1:${tiruan.address().port}`
-Object.assign(process.env, { KANTOR_GOOGLE_TOKEN: `${base}/token`, KANTOR_YOUTUBE_API: base, KANTOR_META_GRAPH: base })
+Object.assign(process.env, { KANTOR_GOOGLE_TOKEN: `${base}/token`, KANTOR_YOUTUBE_API: base, KANTOR_META_GRAPH: base, KANTOR_TIKTOK_API: base })
 const { tarik, tarikFollower } = await import('../tarik-metrik.mjs')
 test.after(() => tiruan.close())
 
@@ -55,11 +66,23 @@ test('Facebook Reel: suka + komentar, tayangan kalau read_insights ada', async (
   assert.deepEqual(await tarik('facebook', 'https://www.facebook.com/reel/V9'), { suka: 4, komentar: 1, tayangan: 320 })
   izinInsight = false
 })
-test('follower akun: YouTube, Instagram, Facebook; TikTok ditolak jelas', async () => {
-  assert.deepEqual([await tarikFollower('youtube'), await tarikFollower('instagram'), await tarikFollower('facebook')], [41, 342, 12])
-  await assert.rejects(tarikFollower('tiktok'), /belum bisa/)
+test('TikTok: angka video + follower, refresh token yang berputar disimpan, Connect lama tanpa izin diberi tahu', async () => {
+  const { kredensial } = await import('../kanal.mjs')
+  assert.deepEqual(await tarik('tiktok', 'https://www.tiktok.com/@unlayer.id/video/771'), { tayangan: 1500, suka: 90, komentar: 4, bagikan: 6 })
+  assert.equal(await tarikFollower('tiktok'), 184)
+  assert.equal(putaran, 1)   // token akses dipakai ulang dalam satu proses
+  assert.equal(kredensial('tiktok').refresh_token, 'RT2')
+  await assert.rejects(tarik('tiktok', 'https://www.tiktok.com/@unlayer.id/video/999'), /tidak ditemukan/)
+  ubahKanal('tiktok', { nilai: { izin: 'user.info.basic,video.upload' } })
+  await assert.rejects(tarik('tiktok', 'https://www.tiktok.com/@unlayer.id/video/771'), /video.list belum diberikan.*Connect ulang/)
+  await assert.rejects(tarikFollower('tiktok'), /user.info.stats belum diberikan/)
 })
-test('hanya membaca (GET/token POST), tidak ada unggah', () => {
-  assert.ok(metode.every(m => m === 'GET' || m === 'POST'))
-  assert.equal(metode.filter(m => m === 'POST').length, 3)   // tiga kali tukar token YouTube (2 video + 1 follower)
+test('follower akun: YouTube, Instagram, Facebook', async () => {
+  assert.deepEqual([await tarikFollower('youtube'), await tarikFollower('instagram'), await tarikFollower('facebook')], [41, 342, 12])
+  await assert.rejects(tarikFollower('x'), /belum bisa/)
+})
+test('hanya membaca (GET, tukar token, query video), tidak ada unggah', () => {
+  const post = metode.filter(m => m.startsWith('POST '))
+  assert.ok(metode.every(m => m.startsWith('GET ') || ['POST /token', 'POST /v2/oauth/token/', 'POST /v2/video/query/'].includes(m)), metode.join(', '))
+  assert.equal(post.filter(m => m === 'POST /token').length, 3)   // tiga kali tukar token YouTube (2 video + 1 follower)
 })

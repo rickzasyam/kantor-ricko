@@ -1,13 +1,15 @@
 // Tarik angka postingan dan jumlah follower akun dari kanal, BACA SAJA (tidak mengunggah apa pun). Kunci lewat kanal.mjs; tidak pernah dicetak.
 // YouTube: tayangan+suka+komentar. Instagram/Facebook: suka+komentar selalu; tayangan/simpan/bagikan hanya kalau izin
 // instagram_manage_insights / read_insights sudah diberikan saat Connect (kalau belum, angka itu dilewati dengan catatan).
-// TikTok belum: butuh izin video.list + user.info.stats dari TikTok (dan refresh token-nya berputar tiap dipakai).
+// TikTok: tayangan+suka+komentar+bagikan (video.list) dan follower (user.info.stats), lewat token dari tiktok.mjs.
 import { kredensial } from './kanal.mjs'
+import { aksesTiktok, jsonAtauGalat } from './tiktok.mjs'
 
 const TOKEN = () => process.env.KANTOR_GOOGLE_TOKEN ?? 'https://oauth2.googleapis.com/token'
 const YT = () => process.env.KANTOR_YOUTUBE_API ?? 'https://www.googleapis.com'
 const GRAPH = () => process.env.KANTOR_META_GRAPH ?? 'https://graph.facebook.com/v26.0'
-export const KANAL_TARIK = ['youtube', 'instagram', 'facebook']
+export const KANAL_TARIK = ['youtube', 'instagram', 'facebook', 'tiktok']
+const TT = () => process.env.KANTOR_TIKTOK_API ?? 'https://open.tiktokapis.com'
 
 async function json(res, awalan, ...rahasia) {
   const d = await res.json().catch(() => ({}))
@@ -72,7 +74,25 @@ async function facebook(url) {
   return hasil
 }
 
-const TARIK = { youtube, instagram, facebook }
+// Connect lama hanya memberi izin unggah: beri tahu apa yang harus diklik, bukan galat API mentah
+function izinTiktok(perlu) {
+  const izin = kredensial('tiktok').izin
+  if (izin !== undefined && !String(izin).split(',').includes(perlu)) throw new Error(`izin ${perlu} belum diberikan: Pak Ricko klik Connect ulang di kartu TikTok (Channels)`)
+}
+async function apiTiktok(jalur, isi) {
+  const token = await aksesTiktok()
+  const res = await fetch(`${TT()}${jalur}`, isi ? { method: 'POST', body: JSON.stringify(isi), headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8' } } : { headers: { Authorization: `Bearer ${token}` } })
+  return (await jsonAtauGalat(res, 'TikTok', token)).data ?? {}
+}
+async function tiktok(url) {
+  izinTiktok('video.list')
+  const id = segmen(url).pop()
+  const v = (await apiTiktok('/v2/video/query/?fields=id,view_count,like_count,comment_count,share_count', { filters: { video_ids: [id] } })).videos?.find(x => x.id === id)
+  if (!v) throw new Error(`TikTok: video ${id} tidak ditemukan di akun yang tersambung.`)
+  return { tayangan: v.view_count, suka: v.like_count, komentar: v.comment_count, bagikan: v.share_count }
+}
+
+const TARIK = { youtube, instagram, facebook, tiktok }
 export const tarik = (kanal, url) => TARIK[kanal](url)
 
 /** Jumlah follower/subscriber akun sekarang. */
@@ -91,6 +111,12 @@ export async function tarikFollower(kanal) {
     const k = kredensial('facebook')
     if (!k.page_id || !k.page_access_token) throw new Error('Facebook belum tersambung (Channels).')
     return (await graf(k.page_id, { fields: 'followers_count' }, k.page_access_token)).followers_count
+  }
+  if (kanal === 'tiktok') {
+    izinTiktok('user.info.stats')
+    const n = (await apiTiktok('/v2/user/info/?fields=follower_count')).user?.follower_count
+    if (n === undefined) throw new Error('TikTok: jumlah follower tidak diberikan.')
+    return n
   }
   throw new Error(`Follower ${kanal} belum bisa ditarik otomatis.`)
 }
