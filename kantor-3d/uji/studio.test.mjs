@@ -300,7 +300,7 @@ test('CLI: perintah utama, kode keluar, dan pelaku dari nama folder', () => {
   fs.writeFileSync(path.join(baru.stdout.split('\n')[1].slice('Folder: '.length), 'ringkas-topik-v01.md'), '# Kartu\n')
   assert.equal(jalan(['minta-oke', 'UNL-001', 'topik', '--versi', 'v01', '--file', 'D:\\a.pdf'], dirAyu).status, 0)
   assert.match(jalan(['lihat', 'UNL-001']).stdout, /diminta ayu/, 'pelaku = nama folder karyawan')
-  // oke storyboard: selain kartu, wajib papan referensi (referensi.md + 5 foto) dan putaran model
+  // oke storyboard: selain kartu, wajib papan referensi (referensi.md + 5 foto), putaran model, dan lembar banding Kitabedah
   const folder = baru.stdout.split('\n')[1].slice('Folder: '.length)
   fs.writeFileSync(path.join(folder, 'ringkas-storyboard-v01.md'), '# Kartu\n')
   const tanpaRef = jalan(['minta-oke', 'UNL-001', 'storyboard', '--versi', 'v01'], dirAyu)
@@ -310,6 +310,8 @@ test('CLI: perintah utama, kode keluar, dan pelaku dari nama folder', () => {
   for (let i = 1; i <= 5; i++) fs.writeFileSync(path.join(folder, 'referensi', `foto-${i}.jpg`), '')
   assert.match(jalan(['minta-oke', 'UNL-001', 'storyboard', '--versi', 'v01'], dirAyu).stderr, /model-vNN/)
   fs.writeFileSync(path.join(folder, 'renders', 'model-v01.png'), '')
+  assert.match(jalan(['minta-oke', 'UNL-001', 'storyboard', '--versi', 'v01'], dirAyu).stderr, /banding-<previz>\.jpg[\s\S]*banding\.mjs/)
+  fs.writeFileSync(path.join(folder, 'renders', 'banding-previz-v01.jpg'), '')
   assert.equal(jalan(['minta-oke', 'UNL-001', 'storyboard', '--versi', 'v01'], dirAyu).status, 0)
   assert.match(jalan(['putus', 'UNL-001', 'topik', '--versi', 'v09', 'setuju']).stderr, /Gagal/)
   assert.equal(jalan(['putus', 'UNL-001', 'topik', '--versi', 'v01', 'setuju', '--catatan', 'oke']).status, 0)

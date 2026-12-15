@@ -25,7 +25,7 @@ Kode untuk semua teknik di bawah ada di kit `produksi/kit/` (lihat `produksi/REA
 - Kit `produksi/kit/` belum punya set rumah dan rig tangan atau karakter. Joko membangun **Rumah Unlayer** sekali di `G:\My Drive\Kantor Ricko\03 Unlayer\Aset\rumah\` dari aset berlisensi (SimReady, Scanned Objects, Sketchfab CC0/CC BY) + bentuk kit, lalu memakai ulang dan memperkayanya tiap episode. Bagian kode yang terbukti bagus diusulkan masuk kit lewat Pull Request (Ujang).
 
 ## Patokan Kitabedah (dibedah 12 Des 2026)
-Dua reel acuan: toren air ("Toren murah, air ijo", 58 dtk) dan mobil matic ditarik tali (44 dtk). Yang membuat mereka di atas kita:
+Reelnya ada di `03 Unlayer\Acuan Kitabedah\` (toren, mobil ditarik, motor matic, meteran air); jajarkan video kita dengan `node produksi\banding.mjs <video.mp4>`. Moka Pot bukan pembanding. Dua reel yang dibedah: toren air ("Toren murah, air ijo", 58 dtk) dan mobil matic ditarik tali (44 dtk). Yang membuat mereka di atas kita:
 1. **Satu dunia Indonesia yang utuh.** Toren berdiri di menara besi di atas rumah: atap genteng, dinding bata, dan di bawahnya rumah dibelah memperlihatkan dapur (rice cooker, rak piring, wajan) dan kamar mandi (gayung). Mobil mogok di jalan beraspal retak dengan trotoar, mobil tetangga, dan truk derek. Benda utama selalu berada di tempat penonton memakainya.
 2. **Benda utama sangat detail.** Ruang mesin lengkap (baut tutup mesin, selang, pegas suspensi, karet as roda, aki), jelas dirakit dari banyak bagian dan aset jadi, bukan kotak dan tabung.
 3. **Kamera mengalir.** Toren: 2 potongan dalam 58 dtk. Mobil: satu gerakan 34 dtk dari jalan masuk ke transmisi lalu keluar. Skala berpindah dengan mulus: rumah → dinding toren → ikut sinar matahari menembus dinding → masuk air → sel lumut membelah.
@@ -88,7 +88,7 @@ Video bagus yang ditinggal di detik ke-3 tidak menambah follower. Storyboard dir
 
 Aturan tambahan:
 - **Tidak ada gambar diam lebih dari 3 detik.** Framing berganti tiap 2–4 dtk (potongan atau gerak kamera), tanpa melanggar aturan kamera di atas.
-- **Gabungkan gaya per adegan.** Satu video boleh (dan biasanya sebaiknya) memakai 2–4 teknik/gaya dari 37 gaya di "Resep gaya", masing-masing untuk satu tugas penjelasan. Dunia realistis tetap dasarnya. Patokannya harus naik kelas dari Moka Pot dan melampaui kitabedah.id.
+- **Gabungkan gaya per adegan.** Satu video boleh (dan biasanya sebaiknya) memakai 2–4 teknik/gaya dari 37 gaya di "Resep gaya", masing-masing untuk satu tugas penjelasan. Dunia realistis tetap dasarnya. Patokannya kitabedah.id, dan targetnya melampauinya.
 - **Dua pembuka**: storyboard menulis frame pembuka versi A (TikTok) dan B (Instagram), sesuai hook A/B di naskah.
 - **Kolom wajib di `storyboard.md`**: waktu · fungsi retensi (penghenti gulir / hook / loop terbuka / pengait ulang / wow / jawaban / penutup) · apa yang terlihat · teknik/gaya · kamera · label · alasan. Kalau ada jeda lebih dari 10 dtk tanpa pengait ulang, perbaiki sebelum minta oke.
 
