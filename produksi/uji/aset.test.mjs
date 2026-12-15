@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+
+// Poly Haven, Hugging Face, dan Sketchfab tiruan dalam satu server
+function serverTiruan() {
+  const tanya = [];
+  const kirim = (res, isi, tipe = 'application/json') => { res.writeHead(200, { 'Content-Type': tipe }); res.end(typeof isi === 'string' || Buffer.isBuffer(isi) ? isi : JSON.stringify(isi)); };
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x'), p = u.pathname, a = `http://127.0.0.1:${srv.address().port}`;
+    tanya.push({ p, auth: req.headers.authorization });
+    if (p === '/ph/assets') return kirim(res, u.searchParams.get('t') === 'models'
+      ? { potted_plant_01: { name: 'Potted Plant 01', categories: ['plants'], tags: ['pot'], authors: { Rico: 'All' } } }
+      : u.searchParams.get('t') === 'hdris' ? { malam_puresky: { name: 'Malam', categories: ['night'], tags: ['sky'] } } : {});
+    if (p === '/ph/info/potted_plant_01') return kirim(res, { name: 'Potted Plant 01', authors: { 'Rico Cilliers': 'All' } });
+    if (p === '/ph/files/potted_plant_01') return kirim(res, { gltf: { '1k': { gltf: { url: `${a}/f/pot.gltf`, include: { 'textures/daun.jpg': { url: `${a}/f/daun.jpg` } } } } } });
+    if (p === '/hf/datasets/codepawl/simready-glb/resolve/main/metadata.jsonl')
+      return kirim(res, JSON.stringify({ asset: 'bucket_utility_gray_a01', category: 'bucket', glb: 'glb/bucket_utility_gray_a01.glb', thumbnail: 'thumbs/x.webp', triangles: 10 }) + '\n', 'text/plain');
+    if (p === '/hf/datasets/codepawl/scanned-objects-glb/resolve/main/metadata.jsonl') return kirim(res, '', 'text/plain');
+    if (p === '/sf/v3/search') return kirim(res, { results: [
+      { uid: 'bebas1', name: 'Scooter Matic', license: { label: 'CC Attribution' }, user: { displayName: 'Ana' }, faceCount: 5 },
+      { uid: 'nc1', name: 'Scooter NC', license: { label: 'CC Attribution-NonCommercial' }, user: { displayName: 'Budi' } },
+    ] });
+    if (p === '/sf/v3/models/bebas1') return kirim(res, { name: 'Scooter Matic', license: { slug: 'by' }, user: { displayName: 'Ana' }, viewerUrl: 'https://sketchfab.com/3d-models/scooter-bebas1' });
+    if (p === '/sf/v3/models/nc1') return kirim(res, { name: 'Scooter NC', license: { slug: 'by-nc', label: 'CC Attribution-NonCommercial' } });
+    if (p === '/sf/v3/models/bebas1/download') return req.headers.authorization === 'Token kunci-uji' ? kirim(res, { glb: { url: `${a}/f/motor.glb` } }) : (res.writeHead(401), res.end());
+    if (p.startsWith('/f/') || p.endsWith('.glb')) return kirim(res, 'isi ' + p, 'application/octet-stream');
+    res.writeHead(404); res.end();
+  });
+  return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok({ srv, tanya, a: `http://127.0.0.1:${srv.address().port}` })));
+}
+
+test('gudang aset: cari lintas sumber, tolak NonCommercial, ambil + kredit + baris caption', async () => {
+  const { srv, tanya, a } = await serverTiruan();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-aset-'));
+  Object.assign(process.env, { UNLAYER_ASET: path.join(tmp, 'gudang'), UNLAYER_POLYHAVEN_API: `${a}/ph`, UNLAYER_POLYHAVEN_CDN: `${a}/cdn`,
+    UNLAYER_HF: `${a}/hf`, UNLAYER_SKETCHFAB_API: `${a}/sf`, KANTOR_DIR: path.join(tmp, 'kantor') });
+  try {
+    const A = await import('../aset.mjs');
+    const hasil = await A.cari('scooter pot sky');
+    const kode = hasil.map((h) => h.kode);
+    assert.ok(kode.includes('polyhaven:potted_plant_01') && kode.includes('hdri:malam_puresky') && kode.includes('sketchfab:bebas1'));
+    assert.ok(!kode.includes('sketchfab:nc1'), 'model NonCommercial tidak boleh muncul');
+    // gambar mini gagal diunduh (404) tetap jadi lembar bernomor, kotak abu-abu
+    const lembar = await A.lembarCari(hasil.slice(0, 3), path.join(tmp, 'lembar.jpg'));
+    assert.ok(fs.statSync(lembar).size > 0);
+
+    assert.equal(await A.ambil('polyhaven:potted_plant_01'), 'polyhaven/potted_plant_01/potted_plant_01.gltf');
+    assert.ok(fs.existsSync(path.join(tmp, 'gudang', 'polyhaven', 'potted_plant_01', 'textures', 'daun.jpg')));
+    assert.equal(await A.ambil('simready:bucket_utility_gray_a01'), 'simready/bucket_utility_gray_a01.glb');
+    await assert.rejects(A.ambil('sketchfab:bebas1'), /Kunci Sketchfab belum ada/);
+    fs.mkdirSync(path.join(tmp, 'kantor', 'rahasia'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'kantor', 'rahasia', 'sketchfab-token.txt'), 'kunci-uji\n');
+    assert.equal(await A.ambil('sketchfab:bebas1'), 'sketchfab/bebas1/bebas1.glb');
+    assert.ok(tanya.some((t) => t.p === '/sf/v3/models/bebas1/download' && t.auth === 'Token kunci-uji'));
+    assert.ok(!tanya.some((t) => t.p === '/f/motor.glb' && t.auth), 'link unduhan Sketchfab tidak ikut membawa kunci');
+    await assert.rejects(A.ambil('sketchfab:nc1'), /NonCommercial.*tidak boleh/);
+    await assert.rejects(A.ambil('simready:../../x'), /Kode tidak sah/);
+
+    // kredit: hanya aset yang disebut adegan; CC BY masuk baris caption, CC0 tidak wajib
+    const adegan = path.join(tmp, 'Episode 099 - Uji', 'scene'); fs.mkdirSync(adegan, { recursive: true });
+    fs.writeFileSync(path.join(adegan, 'adegan.js'), "muatModel('simready/bucket_utility_gray_a01.glb'); muatModel('sketchfab/bebas1/bebas1.glb'); muatModel('polyhaven/potted_plant_01/potted_plant_01.gltf');");
+    const k = A.tulisKredit(adegan);
+    assert.equal(k.daftar.length, 3);
+    assert.equal(k.caption, 'Model 3D: NVIDIA SimReady (NVIDIA), "Scooter Matic" oleh Ana (Sketchfab), CC BY 4.0.');
+    assert.match(fs.readFileSync(path.join(tmp, 'Episode 099 - Uji', 'kredit.md'), 'utf8'), /Potted Plant 01 karya Rico Cilliers, Poly Haven, CC0/);
+  } finally { srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+});
