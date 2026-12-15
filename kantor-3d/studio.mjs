@@ -338,6 +338,11 @@ export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', u
       db.prepare('UPDATE episode SET nomor = ? WHERE id = ?').run(n, e.id)
       tulisLog(db, e.id, pelaku(oleh), `Nomor tayang: Bongkar #${n}`)
     }
+    // kartu episode ikut pindah ke Published begitu postingan utama pertama tayang (dulu manual dan sering terlupa)
+    if (jenis === 'utama' && status === 'tayang' && e.tahap === 'siap') {
+      db.prepare('UPDATE episode SET tahap = ?, diubah = ? WHERE id = ?').run('tayang', iso(), e.id)
+      tulisLog(db, e.id, pelaku(oleh), 'Tahap siap -> tayang (postingan utama pertama tayang)')
+    }
   })
 }
 
