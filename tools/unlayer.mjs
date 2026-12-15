@@ -145,7 +145,11 @@ async function jalankan() {
         const publish = opsi['caption-file'] ? null : path.join(e.folder || '', 'publish.md')
         for (const k of daftarKanal) {
           // Sudah tayang, atau sudah terunggah tapi menunggu (private YouTube, draf TikTok): jangan unggah dobel.
-          const ada = r.tayang.find(t => t.kanal === k && t.jenis === jenis && (t.status === 'tayang' || t.status === 'dijadwalkan'))
+          // Kunci per episode+kanal+jenis dipegang selama unggah, lalu baca ulang status: dua sesi yang mulai bersamaan tidak bisa sama-sama lolos (carousel UNL-014 dobel, 15 Des).
+          const lepas = opsi.coba ? () => {} : S.kunciUnggah(e.id, k, jenis)
+          if (!lepas) { console.log(`${k}: ${jenis} sedang diunggah sesi lain, dilewati (kunci di ${path.join(S.dirKantor(), 'kunci')}; kalau macet >15 menit akan dibuka sendiri).`); continue }
+          try {
+          const ada = S.lihat(db, e.id).tayang.find(t => t.kanal === k && t.jenis === jenis && (t.status === 'tayang' || t.status === 'dijadwalkan'))
           if (ada) { console.log(`${k}: sudah terunggah (${ada.status}), dilewati: ${ada.url || 'tanpa URL'}`); continue }
           const mentah = publish ? M.captionPublish(fs.existsSync(publish) ? fs.readFileSync(publish, 'utf8') : '', k) : fs.readFileSync(opsi['caption-file'], 'utf8').trim()
           // shortcut: nomor dihitung sebelum unggah dan baru disimpan setelah berhasil; aman selama hanya satu orang mengunggah sekaligus
@@ -166,6 +170,7 @@ async function jalankan() {
             S.setTayang(db, e.id, k, { status: 'tayang', jenis, hook, url: hasil.url, catatan: `otomatis lewat API (${v})`, oleh })
             console.log(`${k}: tayang ${hasil.url}`)
           }
+          } finally { lepas() }
         }
         return 0
       }
