@@ -19,6 +19,9 @@ dengan FFmpeg.
 | `subtitle.mjs` | `timing.json` → `narasi.srt` + `narasi.ass` (kata menyala satu per satu, kata `sorot` kuning) |
 | `cek-adegan.mjs` | periksa adegan **sebelum** render (±30 dtk): kedipan, loncatan, label yang tidak hilang, narasi terpotong |
 | `pindai-frame.mjs` | pindai **semua** frame setelah render (folder JPG atau MP4): frame yang berbeda sendiri + gambar bukti |
+| `aset.mjs` | gudang aset: cari, ambil, dan catat kredit model jadi, tekstur foto, HDRI (Poly Haven, NVIDIA SimReady, Google Scanned Objects, Sketchfab) |
+| `kit\aset.js` | `muatModel`, `pasangHdri`, `bahanTekstur` untuk memakai isi gudang di adegan |
+| `contoh-aset\` | contoh adegan teras malam dari isi gudang |
 | `banding.mjs` | video kita di atas reel Kitabedah (`03 Unlayer\Acuan Kitabedah\`) pada detik yang sama → `banding-<nama>.jpg`; wajib sebelum `minta-oke storyboard` |
 | `papan-cerita.mjs` | video previz/preview → satu gambar berderet ala komik (panel bernomor) untuk kartu keputusan Pak Ricko (`ringkas-<gerbang>-vNN.png`) |
 | `rakit.mjs` | frame + narasi + musik/SFX + subtitle → `UNL-NNN_vNN.mp4` |
@@ -107,6 +110,33 @@ Potongan pendek (maks 2 baris) di pita zona aman. Di dalam potongan, kata menyal
 (karaoke): kata yang belum diucap putih tembus, yang sudah diucap putih penuh, kata `sorot` kuning. Waktu kata
 diperkirakan dari jumlah suku kata di dalam rentang ketukan yang terukur. Jadi tulis angka dan singkatan dalam
 bentuk ucapnya ("seratus dua puluh", bukan "120") supaya perkiraannya pas.
+
+## Gudang aset (model jadi, tekstur, HDRI)
+Dunia dan benda pendukung tidak dirakit dari kotak: ambil model jadi berlisensi, sama dengan sumber kitabedah.id.
+Gudang ada di `D:\Unlayer\aset\` (env `UNLAYER_ASET`), kreditnya di `kredit.json` gudang.
+
+| Sumber | Isi | Lisensi |
+|---|---|---|
+| `polyhaven` / `tekstur` / `hdri` | model, tekstur foto 2k (warna, normal, kekasaran), HDRI 2k | CC0 |
+| `simready` | 2.595 model NVIDIA (dapur, alat, bengkel, mobil per bagian, gudang) | CC BY 4.0 |
+| `gso` | 1.031 pindaian Google (barang rumah tangga, mainan, sepatu) | CC BY 4.0 |
+| `sketchfab` | model unduhan gratis; hanya CC0 / CC BY, NonCommercial dan NoDerivs ditolak | CC0 / CC BY |
+
+```powershell
+node produksi\aset.mjs cari motor scooter --sumber sketchfab     # kata bahasa Inggris; hasil bernomor + lembar gambar mini
+node produksi\aset.mjs ambil sketchfab:057405f6dd1247ab88dc8e26ee9da462 tekstur:asphalt_02 hdri:kloppenheim_07_puresky
+node produksi\aset.mjs kredit "<episode>\scene"                 # kredit.md + baris caption CC BY
+```
+Buka lembar gambar mininya sebelum memilih: nama menipu ("Scooter" bisa skuter tendang). Di adegan:
+```js
+import { muatModel, pasangHdri, bahanTekstur } from 'kit/aset.js';
+await pasangHdri(S, 'hdri/kloppenheim_07_puresky-2k.hdr', { latar: true, intensitas: 0.6 });   // cahaya + langit
+const aspal = await bahanTekstur('tekstur/asphalt_02', { ulang: [8, 6] });                     // ulang sesuai ukuran bidang
+const motor = await muatModel('sketchfab/<uid>/scene.gltf', { tinggi: 1.1 });                   // titik nol tengah bawah, meter
+```
+SimReady dan Google sudah berukuran meter; model Sketchfab sering tidak, jadi beri `tinggi` atau `lebar`.
+Kunci Sketchfab ada di `~\.kantor-ricko\rahasia\sketchfab-token.txt` (jangan dibaca ke log). CDN Sketchfab ke PC kantor
+lambat (pernah ~25 KB/dtk), jadi alat memilih arsip yang lebih kecil dan menunggu sampai 20 menit per file.
 
 ## Bagian rumit dari sculta (tanpa Blender)
 Joko punya tool MCP `sculta` (modeler 3D ringan, versi dikunci `sculta-3d@0.4.6` di `karyawan\joko\.mcp.json`).

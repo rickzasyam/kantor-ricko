@@ -10,11 +10,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirAset } from './aset.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const AKAR = { kit: path.join(DIR, 'kit'), three: path.resolve(DIR, '..', 'kantor-3d', 'node_modules', 'three') };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf',
-  '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.csv': 'text/csv', '.wav': 'audio/wav', '.glb': 'model/gltf-binary' };
+  '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.csv': 'text/csv', '.wav': 'audio/wav', '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.hdr': 'application/octet-stream', '.webp': 'image/webp', '.jpeg': 'image/jpeg' };
 
 const BANTUAN = `Pakai: node produksi/render.mjs <folder-adegan> [pilihan]
   --lebar N      lebar frame, kelipatan 9 (720 = pratinjau, 1080 = final). Tinggi = lebar x 16/9
@@ -57,7 +59,7 @@ export function bacaArgumen(argv) {
 
 // Server statis hanya di 127.0.0.1. Setiap rute dikunci ke akarnya supaya ../ tidak bisa keluar folder.
 export function mulaiServer(folderAdegan) {
-  const akar = { ...AKAR, adegan: folderAdegan, episode: path.dirname(folderAdegan) };
+  const akar = { ...AKAR, adegan: folderAdegan, episode: path.dirname(folderAdegan), aset: dirAset() };   // aset = gudang produksi/aset.mjs
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     let [, rute, ...sisa] = decodeURIComponent(url.pathname).split('/');

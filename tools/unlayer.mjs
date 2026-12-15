@@ -151,6 +151,10 @@ async function jalankan() {
           // shortcut: nomor dihitung sebelum unggah dan baru disimpan setelah berhasil; aman selama hanya satu orang mengunggah sekaligus
           const caption = mentah && S.captionBernomor(mentah, S.nomorTayang(db, e.id))
           if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
+          // aset 3D CC BY (produksi/aset.mjs kredit): lisensinya wajib disebut di setiap postingan
+          const kredit = path.join(e.folder || '', 'kredit.md')
+          const barisKredit = fs.existsSync(kredit) ? fs.readFileSync(kredit, 'utf8').match(/^Baris caption: (Model 3D: .+)$/m)?.[1].trim() : null
+          if (barisKredit && !caption.includes('CC BY')) throw new Error(`Caption ${k} belum memuat kredit aset 3D. Tambahkan baris ini (dari ${kredit}):\n${barisKredit}`)
           if (opsi.coba) { console.log(`[coba] ${k}: ${gambar ? gambar.join(', ') : video}\n--- caption ---\n${caption}\n---------------`); continue }
           console.log(`${k}: mengunggah ${isi} ...`)
           const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption, gambar })
