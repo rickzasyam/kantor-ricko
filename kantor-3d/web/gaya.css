@@ -317,6 +317,24 @@ a.kpi-sel:hover { background: var(--muka-2); }
 .daftar-setuju:empty + .daftar-tahan .tahan-baris:first-child { margin-top: 0; }
 .tahan-teks small { display: block; margin-top: 1px; color: var(--teks-2); font-size: 12px; }
 
+/* Ready to post (Home): tugas posting Pak Ricko */
+.beranda > .panel-siap { grid-column: 1 / -1; }
+.siap-kelompok + .siap-kelompok { margin-top: 14px; }
+.siap-kelompok h3 { margin: 0 0 6px; color: var(--teks-2); font-size: 12px; font-weight: 500; }
+.siap-daftar, .siap-baru { margin: 0; padding: 0; list-style: none; }
+.siap-daftar { border: 1px solid var(--garis); border-radius: 6px; }
+.siap-baris { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; }
+.siap-baris + .siap-baris { border-top: 1px solid var(--garis); }
+.siap-baris.gagal { background: var(--merah-lembut); }
+.siap-teks small { display: block; margin-top: 2px; color: var(--teks-2); font-size: 12px; }
+.siap-teks small.redup { color: var(--teks-3); }
+.siap-teks .path { margin-top: 4px; }
+.siap-aksi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.siap-aksi .masuk { width: 260px; }
+.siap-baru { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.teks-merah { color: var(--merah); }
+@media (max-width: 700px) { .siap-baris { grid-template-columns: minmax(0, 1fr); } .siap-aksi { justify-content: flex-start; } .siap-aksi .masuk { width: 100%; } }
+
 .daftar-tim, .tim-baris-semua, .daftar-polos, .pipa, .aliran, .jadwal-mini, .riwayat, .kanal-mini { margin: 0; padding: 0; list-style: none; }
 .daftar-tim { margin: -4px -6px; }
 .tim-baris { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; text-decoration: none; }

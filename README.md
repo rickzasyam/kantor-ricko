@@ -172,7 +172,7 @@ Alamat Kantor 3D sekarang berupa web ERP bertema gelap (tema terang bisa dipilih
 
 | Halaman | Isi |
 |---|---|
-| **Home** | Yang butuh Pak Ricko (persetujuan: kartu keputusan ringkas + papan cerita langsung di kartu, Approve / Request changes / Reject + catatan, buka video/dokumen di tempat; karyawan yang menunggu izin), status tim, angka penting, diagram alur (episode per tahap dan karyawan, belah ketupat = gerbang oke; menyala kalau menunggu Bapak), aktivitas, jadwal berikutnya, kuota |
+| **Home** | Yang butuh Pak Ricko (persetujuan: kartu keputusan ringkas + papan cerita langsung di kartu, Approve / Request changes / Reject + catatan, buka video/dokumen di tempat; karyawan yang menunggu izin), status tim, angka penting, diagram alur (episode per tahap dan karyawan, belah ketupat = gerbang oke; menyala kalau menunggu Bapak), aktivitas, jadwal berikutnya, kuota, dan **Ready to post**: draf TikTok yang tinggal di-Post (caption bisa disalin), YouTube yang masih private, unggahan manual (carousel), postingan gagal, dan yang tayang 24 jam terakhir. Server memeriksa akun TikTok tiap 10 menit selama ada draf (izin `video.list`, baca saja) dan mencatat video yang sudah di-Post sebagai tayang sendiri; tombol Done = tempel link kalau tidak ketemu |
 | **Office** | Kantor 3D (di bawah) + kontrol kamera, label nama, kualitas grafis. Render 3D dijeda saat halaman lain dibuka supaya PC ringan. |
 | **Production** | Tabel episode + panel detail (tahap, persetujuan, tayang, metrik, file), matriks publishing, jadwal rutin (bisa dijeda), aktivitas |
 | **Content** | Bank konten: video hasil render (bisa diputar), ide, aset luar beserta lisensinya |

@@ -17,7 +17,7 @@ process.env.KANTOR_TIKTOK_JEDA = '1'
 
 // --- TikTok tiruan: refresh token berputar (yang lama mati setelah dipakai), unggah per potongan ---
 const catat = { init: [], potong: [], status: 0 }
-let refreshSah = 'SEGAR1', nomor = 1, gagal = null
+let refreshSah = 'SEGAR1', nomor = 1, gagal = null, videoAkun = []
 const tiruan = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), potong = []
   for await (const c of req) potong.push(c)
@@ -46,6 +46,7 @@ const tiruan = http.createServer(async (req, res) => {
     const total = Number(req.headers['content-range'].split('/')[1]), akhir = Number(req.headers['content-range'].split('-')[1].split('/')[0])
     res.writeHead(akhir + 1 === total ? 201 : 206); return res.end()
   }
+  if (u.pathname === '/v2/video/list/') return ok({ videos: videoAkun, has_more: false })
   if (u.pathname === '/v2/post/publish/status/fetch/') {
     catat.status++
     if (gagal) return ok({ status: 'FAILED', fail_reason: gagal })
@@ -119,6 +120,27 @@ test('perintah unggah tiktok: dicatat dijadwalkan, caption dicetak untuk Pak Ric
   assert.match((await jalankan('tiktok')).stdout, /sudah terunggah \(dijadwalkan\), dilewati/)
   assert.equal(catat.init.length, n, 'tidak dikirim dua kali')
   db.close()
+})
+
+test('server menemukan draf yang sudah di-Post Pak Ricko di akun TikTok dan mencatatnya tayang', async () => {
+  const db = S.buka(), draf = S.drafTiktok(db)[0]
+  assert.match(draf.caption, /^Bongkar #1: Kenapa toren hijau\?/, 'caption draf disimpan untuk Home')
+  assert.ok(draf.berkas.endsWith('_v02.mp4') && draf.diunggah)
+  videoAkun = [{ id: '7001', title: 'Bongkar #1: kenapa TOREN hijau? #fyp', create_time: Math.floor(Date.now() / 1000), share_url: 'https://www.tiktok.com/@unlayer.id/video/7001?utm_source=x', duration: 3 }]
+  process.env.KANTOR_TIKTOK_CEK = '100'
+  const { mulaiServer } = await import('../server.mjs')
+  // izin lama (tanpa video.list): server melapor, tidak menebak
+  const sv = await mulaiServer({ port: 0 })
+  try {
+    const ambil = async () => (await fetch(`http://127.0.0.1:${sv.port}/api/studio`, { headers: { Authorization: 'Bearer ' + sv.token } })).json()
+    const tunggu = async cek => { for (let i = 0; i < 40 && !cek(await ambil()); i++) await new Promise(r => setTimeout(r, 100)); return ambil() }
+    assert.match((await tunggu(r => r.cekTiktok.galat)).cekTiktok.galat, /video\.list/)
+    K.ubahKanal('tiktok', { nilai: { izin: 'user.info.basic,video.upload,video.list' } })
+    const r = await tunggu(r => r.tayang.some(t => t.kanal === 'tiktok' && t.status === 'tayang'))
+    const t = r.tayang.find(t => t.kanal === 'tiktok')
+    assert.deepEqual([t.status, t.url, t.caption.slice(0, 10)], ['tayang', 'https://www.tiktok.com/@unlayer.id/video/7001', 'Bongkar #1'])
+    assert.equal(r.cekTiktok.galat, '')
+  } finally { sv.tutup(); delete process.env.KANTOR_TIKTOK_CEK; db.close() }
 })
 
 test('server: Connect TikTok wajib token kantor, redirect ke TikTok dengan alamat kembali /oauth/tiktok', async () => {

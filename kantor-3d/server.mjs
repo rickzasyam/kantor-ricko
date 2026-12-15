@@ -37,6 +37,7 @@ import * as kanal from './kanal.mjs'
 import * as meta from './meta.mjs'
 import * as youtube from './youtube.mjs'
 import * as tiktok from './tiktok.mjs'
+import { videoTiktokTerbaru } from './tarik-metrik.mjs'
 const PENYEDIA = { meta, youtube, tiktok }   // tombol Connect di halaman Channels
 import { pindaiKonten, sajikanBerkas } from './konten.mjs'
 const POLA_MODEL = /^[A-Za-z0-9._\[\]-]{1,80}$/
@@ -277,6 +278,9 @@ export async function mulaiServer({ port = 3737 } = {}) {
   // --- Studio: satu koneksi DB tetap; dibuka ulang di putaran berikut kalau gagal ---
   let db = null, versiDb = -1
   const dbStudio = () => { if (!db && studio) { try { db = studio.buka() } catch (e) { db = null } } return db }
+  // Draf TikTok: Pak Ricko menekan Post di aplikasi; server mencari videonya di akun (baca saja) dan mencatatnya tayang.
+  const cekTiktok = { waktu: '', galat: '' }
+  const isiStudio = d => ({ ...studio.ringkasan(d), cekTiktok })
   const siarStudio = (paksa = false) => {
     const d = dbStudio()
     if (!d) return
@@ -284,7 +288,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
       const v = studio.versiData(d)
       if (!paksa && v === versiDb) return
       versiDb = v
-      siar('studio', studio.ringkasan(d))
+      siar('studio', isiStudio(d))
     } catch { try { db.close() } catch {}; db = null }
   }
   const tayangKanal = () => { try { return dbStudio()?.prepare('SELECT * FROM tayang').all() ?? [] } catch { return [] } }
@@ -295,6 +299,29 @@ export async function mulaiServer({ port = 3737 } = {}) {
     if (!b || !POLA_ID.test(String(b.episode)) || !studio.GERBANG.includes(b.gerbang) || !studio.KEPUTUSAN.includes(b.keputusan) || !/^v\d{2,3}$/.test(String(b.versi))) return [400, { error: 'Invalid request' }]
     if (b.catatan !== undefined && typeof b.catatan !== 'string') return [400, { error: 'Invalid note' }]
     try { studio.putus(d, b.episode, b.gerbang, b.versi, b.keputusan, { catatan: (b.catatan || '').slice(0, 500), oleh: 'ricko' }) } catch (e) { return [409, { error: e.message }] }
+    siarStudio(true)
+    return [200, { ok: true }]
+  }
+  let sedangCek = false
+  const periksaTiktok = async () => {
+    const d = dbStudio()
+    if (!d || sedangCek || !studio.drafTiktok(d).length) return
+    sedangCek = true
+    try { studio.catatTiktokDitemukan(d, await videoTiktokTerbaru()); cekTiktok.galat = '' }
+    catch (e) { cekTiktok.galat = String(e.message).slice(0, 200) }
+    finally { cekTiktok.waktu = new Date().toISOString(); sedangCek = false; siarStudio(true) }
+  }
+  // Tombol Done di Home: Pak Ricko menempel link postingan yang ia unggah sendiri (atau yang tidak ditemukan otomatis).
+  const HOST_KANAL = { tiktok: /(^|\.)tiktok\.com$/, instagram: /(^|\.)instagram\.com$/, youtube: /(^|\.)(youtube\.com|youtu\.be)$/, facebook: /(^|\.)(facebook\.com|fb\.watch)$/ }
+  const tayangStudio = b => {
+    const d = dbStudio()
+    if (!d) return [503, { error: 'Studio database is unavailable' }]
+    const jenis = b?.jenis ?? 'utama'
+    if (!b || !POLA_ID.test(String(b.episode)) || !HOST_KANAL[b.kanal] || !studio.JENIS_POSTING.includes(jenis)) return [400, { error: 'Invalid request' }]
+    let alamat
+    try { alamat = new URL(String(b.url ?? '').trim()) } catch { return [400, { error: 'Paste the link of the post (https://...)' }] }
+    if (alamat.protocol !== 'https:' || !HOST_KANAL[b.kanal].test(alamat.hostname)) return [400, { error: `That link isn't from ${({ tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook' })[b.kanal]}.` }]
+    try { studio.setTayang(d, b.episode, b.kanal, { status: 'tayang', jenis, url: alamat.href, catatan: 'ditandai tayang oleh Pak Ricko dari Home', oleh: 'ricko' }) } catch (e) { return [409, { error: e.message }] }
     siarStudio(true)
     return [200, { ok: true }]
   }
@@ -344,8 +371,9 @@ export async function mulaiServer({ port = 3737 } = {}) {
       if (req.method === 'GET' && jalur === '/api/studio') {
         const d = dbStudio()
         if (!d) return json(res, 503, { error: 'Studio database is unavailable' })
-        return json(res, 200, studio.ringkasan(d))
+        return json(res, 200, isiStudio(d))
       }
+      if (req.method === 'POST' && jalur === '/api/studio/tayang') return json(res, ...tayangStudio(await bacaBadan(req)))
       if (req.method === 'POST' && jalur === '/api/studio/putus') return json(res, ...putusStudio(await bacaBadan(req)))
       const mj = /^\/api\/studio\/jadwal\/(\d{1,9})$/.exec(jalur)
       if (req.method === 'POST' && mj) return json(res, ...jadwalStudio(Number(mj[1]), await bacaBadan(req)))
@@ -389,6 +417,8 @@ export async function mulaiServer({ port = 3737 } = {}) {
     if (teks !== teksKeadaan) { teksKeadaan = teks; siar('state', keadaan) }
   }, 1500))
   jam.push(setInterval(() => siarStudio(), 1500))
+  // tiap 10 menit (dan sekali sesaat setelah menyala), hanya kalau ada draf TikTok yang menunggu
+  jam.push(setInterval(periksaTiktok, Number(process.env.KANTOR_TIKTOK_CEK ?? 600e3)), setTimeout(periksaTiktok, 10e3))
   jam.push(setInterval(() => { for (const res of pendengar) res.write(': hidup\n\n') }, 20000))
   // Interkom: baca hanya baris yang baru ditambahkan sejak pemeriksaan terakhir.
   const fInterkom = path.join(dir, 'kantor-interkom.jsonl')

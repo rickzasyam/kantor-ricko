@@ -148,8 +148,45 @@ test('DB lama (tayang berkunci episode+kanal) dipindah tanpa kehilangan data', a
   assert.deepEqual(db.prepare('SELECT episode, kanal, jenis, status, url, catatan, hook FROM tayang').all().map(x => ({ ...x })),
     [{ episode: 'UNL-001', kanal: 'tiktok', jenis: 'utama', status: 'tayang', url: 'https://t.example/x', catatan: 'manual', hook: '' }])
   assert.deepEqual({ ...db.prepare('SELECT jenis, tayangan, follower FROM metrik').get() }, { jenis: 'utama', tayangan: 77, follower: null })
+  assert.ok(['caption', 'berkas', 'durasi', 'diunggah'].every(k => db.prepare('PRAGMA table_info(tayang)').all().some(c => c.name === k)), 'kolom Ready to post ditambahkan')
   db.close()
   S.buka(file).close()   // dibuka ulang: tidak dipindah dua kali
+})
+
+test('Ready to post: draf menyimpan caption/berkas/durasi, video TikTok dicocokkan otomatis, durasi MP4 terbaca', () => {
+  const db = baruDb(), { id } = S.baru(db, { judul: 'Langit', oleh: 'ricko' })
+  S.mintaOke(db, id, 'final', { versi: 'v01' }); S.putus(db, id, 'final', 'v01', 'setuju')
+  S.setTayang(db, id, 'tiktok', { status: 'dijadwalkan', caption: 'Bongkar #1: Kenapa langit biru?\nBaris dua', berkas: 'G:\\x\\UNL_v01.mp4', durasi: 48.5 })
+  S.setTayang(db, id, 'tiktok', { status: 'dijadwalkan', jenis: 'cuplikan', caption: 'Cuplikan langit', durasi: 20.4 })
+  const utama = S.drafTiktok(db).find(t => t.jenis === 'utama')
+  assert.deepEqual([utama.caption, utama.berkas, utama.durasi], ['Bongkar #1: Kenapa langit biru?\nBaris dua', 'G:\\x\\UNL_v01.mp4', 48.5])
+  assert.ok(Date.parse(utama.diunggah) > Date.now() - 60e3)
+  galat(() => S.setTayang(db, id, 'tiktok', { status: 'belum', durasi: 'lama' }), /Durasi/)
+  const t = Math.floor(Date.now() / 1000), url = n => `https://www.tiktok.com/@u/video/${n}?utm_x=1`
+  const video = [
+    { id: '9001', title: 'Bongkar #1: Kenapa langit biru? Baris dua', create_time: t - 86400, share_url: url(9001), duration: 48 },   // sebelum draf dikirim
+    { id: '9002', title: 'BONGKAR #1 — kenapa langit biru?? baris dua #sains', create_time: t, share_url: url(9002), duration: 48 },
+    { id: '9003', title: 'cuplikan langit!!', create_time: t, share_url: url(9003), duration: 35 },                              // durasi jauh beda
+  ]
+  assert.equal(S.catatTiktokDitemukan(db, video), 1)
+  const r = S.lihat(db, id).tayang
+  const u = r.find(x => x.jenis === 'utama'), c = r.find(x => x.jenis === 'cuplikan')
+  assert.deepEqual([u.status, u.url, u.caption.slice(0, 10), u.durasi], ['tayang', 'https://www.tiktok.com/@u/video/9002', 'Bongkar #1', 48.5])
+  assert.equal(c.status, 'dijadwalkan')
+  assert.equal(S.catatTiktokDitemukan(db, video), 0, 'video yang sudah tercatat tidak dipakai lagi')
+  // data lama tanpa caption: hanya lewat durasi, dan hanya kalau calonnya tepat satu
+  const lama = { episode: id, jenis: 'fakta', caption: '', durasi: 15, diunggah: '' }
+  const v15 = n => ({ id: n, title: 'x', create_time: t, share_url: url(n), duration: 15 })
+  assert.equal(S.cocokkanTiktok([lama], [v15('1')]).length, 1)
+  assert.equal(S.cocokkanTiktok([lama], [v15('1'), v15('2')]).length, 0)
+  // durasi MP4 dari kotak mvhd (versi 0): timescale 1000, durasi 48500
+  const mvhd = Buffer.alloc(100); mvhd.writeUInt32BE(1000, 12); mvhd.writeUInt32BE(48500, 16)
+  const kotak = (nama, isi) => { const k = Buffer.alloc(8); k.writeUInt32BE(8 + isi.length, 0); k.write(nama, 4, 'latin1'); return Buffer.concat([k, isi]) }
+  const mp4 = path.join(tmp, 'kecil.mp4'), bukan = path.join(tmp, 'bukan.mp4')
+  fs.writeFileSync(mp4, Buffer.concat([kotak('ftyp', Buffer.alloc(8)), kotak('moov', kotak('mvhd', mvhd))]))
+  fs.writeFileSync(bukan, Buffer.from('bukan video sama sekali'))
+  assert.equal(S.durasiMp4(mp4), 48.5)
+  assert.equal(S.durasiMp4(bukan), null)
 })
 
 test('nomor tayang publik: urut menurut tayang (bukan UNL), sekali per episode, caption bernomor, DB lama diisi', async () => {
@@ -327,6 +364,11 @@ test('server: rute /api/studio wajib token, memvalidasi, menyiarkan perubahan da
     assert.equal((await pos('/api/studio/jadwal/1', { aktif: 'ya' })).status, 400)
     assert.equal((await pos('/api/studio/jadwal/999', { aktif: true })).status, 404)
     assert.equal(S.daftarJadwal(db)[0].aktif, 0)
+    // tombol Done di Home: link harus milik kanalnya, dan episode harus sudah oke final
+    assert.equal((await pos('/api/studio/tayang', { episode: id, kanal: 'instagram', jenis: 'carousel', url: 'https://contoh.com/p/1' })).status, 400)
+    assert.equal((await pos('/api/studio/tayang', { episode: id, kanal: 'instagram', jenis: 'carousel', url: 'bukan link' })).status, 400)
+    assert.equal((await pos('/api/studio/tayang', { episode: id, kanal: 'instagram', jenis: 'carousel', url: 'https://www.instagram.com/p/abc/' })).status, 409)
+    assert.ok('cekTiktok' in (await (await fetch(dasar + '/api/studio', { headers: kunci })).json()))
     await baca.cancel()
   } finally { await s.tutup(); db.close() }
 

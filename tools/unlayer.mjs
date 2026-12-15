@@ -15,7 +15,7 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   minta-oke <ID> <gerbang> --versi vNN [--file <path>] [--catatan "<t>"]   gerbang: ${S.GERBANG.join(' | ')}
   putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan "<t>"]
   oke <ID> <gerbang>                       cetak versi yang disetujui, atau BELUM (exit 1)
-  tayang <ID> <kanal> --status <s> [--jenis <j>] [--hook A|B] [--url <u>] [--waktu <iso>] [--catatan "<t>"]   kanal: ${S.KANAL.join(' | ')}
+  tayang <ID> <kanal> --status <s> [--jenis <j>] [--hook A|B] [--url <u>] [--waktu <iso>] [--catatan "<t>"] [--berkas <file/folder>] [--caption-file <txt>]   kanal: ${S.KANAL.join(' | ')}
                                            jenis postingan: ${S.JENIS_POSTING.join(' | ')} (bawaan utama; carousel hanya instagram)
   unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--jenis cuplikan|fakta --video <mp4> --caption-file <txt>] [--hook A|B] [--coba ya]
                                            unggah otomatis lewat API; wajib oke final, caption dari publish.md (turunan: caption dari file)
@@ -111,8 +111,9 @@ async function jalankan() {
         return v ? 0 : 1
       }
       case 'tayang':
-        butuh(pos.length === 2 && opsi.status, 'tayang <ID> <kanal> --status <s> [--jenis ..] [--hook ..] [--url ..] [--waktu ..] [--catatan ..]')
-        S.setTayang(db, pos[0], pos[1], { status: opsi.status, jenis: opsi.jenis, hook: opsi.hook, url: opsi.url, waktu: opsi.waktu, catatan: opsi.catatan, oleh })
+        butuh(pos.length === 2 && opsi.status, 'tayang <ID> <kanal> --status <s> [--jenis ..] [--hook ..] [--url ..] [--waktu ..] [--catatan ..] [--berkas <file/folder>] [--caption-file <txt>]')
+        S.setTayang(db, pos[0], pos[1], { status: opsi.status, jenis: opsi.jenis, hook: opsi.hook, url: opsi.url, waktu: opsi.waktu, catatan: opsi.catatan, oleh,
+          berkas: opsi.berkas ? path.resolve(opsi.berkas) : '', caption: opsi['caption-file'] ? fs.readFileSync(opsi['caption-file'], 'utf8') : '' })
         console.log(`${S.idEpisode(pos[0])} ${pos[1]}${opsi.jenis && opsi.jenis !== 'utama' ? ' ' + opsi.jenis : ''}: ${opsi.status}.`)
         return 0
       case 'unggah': {
@@ -124,7 +125,7 @@ async function jalankan() {
         butuh(daftarKanal.every(k => PENGUNGGAH[k]), 'Unggah otomatis tersedia untuk instagram, facebook, youtube, tiktok (meta = IG+FB, semua = keempatnya).')
         const r = S.lihat(db, pos[0]), e = r.episode, jenis = opsi.jenis ?? 'utama', hook = opsi.hook
         butuh(S.JENIS_POSTING.includes(jenis), `Jenis postingan: ${S.JENIS_POSTING.join(', ')}`)
-        butuh(jenis !== 'carousel', 'Carousel diunggah manual dari aplikasi Instagram, lalu dicatat: tayang <ID> instagram --jenis carousel --status tayang --url <u>')
+        butuh(jenis !== 'carousel', 'Carousel diunggah manual oleh Pak Ricko. Taruh di Home-nya: tayang <ID> instagram --jenis carousel --status belum --berkas <folder slide> --caption-file <txt>')
         // turunan tidak punya nama berkas baku atau bagian publish.md sendiri
         butuh(jenis === 'utama' || (opsi.video && opsi['caption-file']), 'Postingan turunan butuh --video <mp4> dan --caption-file <txt>.')
         const v = S.oke(db, e.id, 'final')
@@ -146,10 +147,12 @@ async function jalankan() {
           console.log(`${k}: mengunggah ${path.basename(video)} ...`)
           const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption })
           if (hasil.draf) {   // TikTok: video ada di inbox, Pak Ricko menempel caption lalu menekan Post
-            S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, catatan: `draf di inbox TikTok (${v}); Pak Ricko tempel caption lalu Post`, oleh })
-            console.log(`${k}: terkirim ke draf/inbox TikTok. Kirim caption ini ke Pak Ricko untuk ditempel saat menekan Post:\n--- caption ---\n${caption}\n---------------\nSetelah tayang, catat URL-nya: tayang ${e.id} tiktok${jenis === 'utama' ? '' : ' --jenis ' + jenis} --status tayang --url <url>`)
+            // baris Label: publish.md (konten AI / komersial) ikut tampil di Home supaya setelannya tidak terlupa
+            const label = publish && fs.existsSync(publish) ? (fs.readFileSync(publish, 'utf8').split(/^(?=## )/m).find(b => new RegExp(`^## +${k}`, 'i').test(b))?.match(/^Label:[ \t]*(.+)$/m)?.[1] ?? '').trim() : ''
+            S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, caption, berkas: video, durasi: S.durasiMp4(video), catatan: `draf di inbox TikTok (${v}); tempel caption lalu Post${label ? '; Label: ' + label : ''}`, oleh })
+            console.log(`${k}: terkirim ke draf/inbox TikTok. Kirim caption ini ke Pak Ricko untuk ditempel saat menekan Post:\n--- caption ---\n${caption}\n---------------\nCaption dan file tampil di Home Pak Ricko (Ready to post). Setelah ia menekan Post, server Kantor 3D menemukan videonya di akun TikTok dan mencatatnya tayang sendiri.`)
           } else if (hasil.privat) {   // proyek Google belum lolos audit YouTube: video dikunci private
-            S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, url: hasil.url, catatan: `terunggah PRIVATE lewat API (${v}); Pak Ricko ubah ke Public di YouTube Studio`, oleh })
+            S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, url: hasil.url, caption, berkas: video, catatan: `terunggah PRIVATE lewat API (${v}); Pak Ricko ubah ke Public di YouTube Studio`, oleh })
             console.log(`${k}: terunggah tapi PRIVATE ${hasil.url}. Minta Pak Ricko mengubahnya ke Public di YouTube Studio.`)
           } else {
             S.setTayang(db, e.id, k, { status: 'tayang', jenis, hook, url: hasil.url, catatan: `otomatis lewat API (${v})`, oleh })

@@ -75,6 +75,9 @@ if (perintah === 'siapkan') {
   S.setTayang(db, e4, 'tiktok', { status: 'tayang', url: 'https://www.tiktok.com/@unlayer/video/1', oleh: 'neneng' })
   S.setTayang(db, e4, 'instagram', { status: 'dijadwalkan', waktu: '2026-07-02T19:00', oleh: 'neneng' })
   S.setTayang(db, e4, 'youtube', { status: 'gagal', catatan: 'Upload ditolak', oleh: 'neneng' })
+  // Ready to post di Home: draf TikTok (dicocokkan otomatis setelah di-Post) dan carousel yang diunggah manual
+  S.setTayang(db, e4, 'tiktok', { status: 'dijadwalkan', jenis: 'cuplikan', caption: 'Bongkar #1: Kenapa panci presto bisa meledak?\n\nVersi lengkap di profil.\n\n#sains #fyp', durasi: 20.4, catatan: 'draf di inbox TikTok (v03); tempel caption lalu Post; Label: konten AI ✓ · konten komersial ✗', oleh: 'ujang' })
+  S.setTayang(db, e4, 'instagram', { status: 'belum', jenis: 'carousel', berkas: path.join(HOME, 'Unlayer', 'carousel'), caption: 'Bongkar #1 dalam 6 slide. Geser sampai habis.', oleh: 'ujang' })
   S.catatMetrik(db, e4, 'tiktok', { tayangan: 900, suka: 60, komentar: 4, bagikan: 3, simpan: 8, klik: 20, komisi: 0 }, 'neneng')
   S.catatMetrik(db, e4, 'tiktok', { tayangan: 12400, suka: 830, komentar: 41, bagikan: 57, simpan: 120, klik: 310, komisi: 18.5 }, 'neneng')
   S.catatMetrik(db, e4, 'instagram', { tayangan: 3100, suka: 210, komentar: 9, bagikan: 14, simpan: 33, klik: 40, komisi: 2.25 }, 'neneng')

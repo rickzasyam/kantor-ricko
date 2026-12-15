@@ -46,7 +46,8 @@ CREATE TABLE IF NOT EXISTS persetujuan(id INTEGER PRIMARY KEY AUTOINCREMENT, epi
   dikabarkan INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS ix_persetujuan ON persetujuan(episode, gerbang, id);
 CREATE TABLE IF NOT EXISTS tayang(episode TEXT NOT NULL, kanal TEXT NOT NULL, jenis TEXT NOT NULL DEFAULT 'utama', status TEXT NOT NULL DEFAULT 'belum', url TEXT NOT NULL DEFAULT '',
-  waktu TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '', hook TEXT NOT NULL DEFAULT '', PRIMARY KEY(episode, kanal, jenis));
+  waktu TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '', hook TEXT NOT NULL DEFAULT '',
+  caption TEXT NOT NULL DEFAULT '', berkas TEXT NOT NULL DEFAULT '', durasi REAL, diunggah TEXT NOT NULL DEFAULT '', PRIMARY KEY(episode, kanal, jenis));
 CREATE TABLE IF NOT EXISTS metrik(id INTEGER PRIMARY KEY AUTOINCREMENT, episode TEXT NOT NULL, kanal TEXT NOT NULL, diambil TEXT NOT NULL,
   tayangan INTEGER, suka INTEGER, komentar INTEGER, bagikan INTEGER, simpan INTEGER, klik INTEGER, komisi REAL,
   jenis TEXT NOT NULL DEFAULT 'utama', follower INTEGER);
@@ -85,6 +86,11 @@ function pindahSkema(db) {
       INSERT INTO tayang(episode, kanal, status, url, waktu, catatan) SELECT episode, kanal, status, url, waktu, catatan FROM tayang_lama;
       DROP TABLE tayang_lama;`)
   })
+  // 15 Des 2026: caption/berkas/durasi/waktu draf disimpan supaya Home bisa menampilkan tugas posting Pak Ricko
+  // dan video TikTok yang ia post bisa dicocokkan otomatis
+  const tayangKini = kolom('tayang')
+  if (tayangKini.length) for (const [k, def] of [['caption', "TEXT NOT NULL DEFAULT ''"], ['berkas', "TEXT NOT NULL DEFAULT ''"], ['durasi', 'REAL'], ['diunggah', "TEXT NOT NULL DEFAULT ''"]])
+    if (!tayangKini.includes(k)) db.exec(`ALTER TABLE tayang ADD COLUMN ${k} ${def}`)
   const metrik = kolom('metrik')
   if (metrik.length && !metrik.includes('jenis')) db.exec("ALTER TABLE metrik ADD COLUMN jenis TEXT NOT NULL DEFAULT 'utama'; ALTER TABLE metrik ADD COLUMN follower INTEGER")
   // nomor tayang publik (#1, #2, ...): episode yang sudah terunggah diberi nomor menurut urutan tayangnya
@@ -305,16 +311,24 @@ const jenisSah = (jenis, kanal) => {
 }
 
 /** Satu baris per postingan: episode + kanal + jenis. Oke final episode mencakup postingan turunannya. */
-export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', url = '', waktu = '', catatan = '', oleh } = {}) {
+export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', url = '', waktu = '', catatan = '', caption = '', berkas = '', durasi = null, oleh } = {}) {
   const e = ambilEpisode(db, id)
   pilih(kanal, KANAL, 'Kanal'); pilih(status, STATUS_TAYANG, 'Status'); jenisSah(jenis, kanal)
   if ((status === 'dijadwalkan' || status === 'tayang') && !oke(db, e.id, 'final')) throw new Error(`${e.id} belum disetujui Pak Ricko di gerbang final: tidak boleh ${status}.`)
   if (waktu && Number.isNaN(Date.parse(waktu))) throw new Error('Waktu harus berformat ISO, mis. 2026-07-01T19:00.')
   if (!waktu && status === 'tayang') waktu = iso()
+  if (durasi !== null && !(Number(durasi) > 0)) throw new Error('Durasi harus angka detik.')
+  // caption disimpan utuh (baris baru dipertahankan) supaya bisa disalin Pak Ricko dari Home
+  const teksCaption = String(caption ?? '').trim().slice(0, 5000)
   transaksi(db, () => {
-    db.prepare(`INSERT INTO tayang(episode, kanal, jenis, status, url, waktu, catatan, hook) VALUES (?,?,?,?,?,?,?,?)
+    db.prepare(`INSERT INTO tayang(episode, kanal, jenis, status, url, waktu, catatan, hook, caption, berkas, durasi, diunggah) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(episode, kanal, jenis) DO UPDATE SET status = excluded.status, url = excluded.url, waktu = excluded.waktu, catatan = excluded.catatan,
-        hook = CASE WHEN excluded.hook = '' THEN tayang.hook ELSE excluded.hook END`).run(e.id, kanal, jenis, status, bersih(url), waktu, bersih(catatan), bersih(hook))
+        hook = CASE WHEN excluded.hook = '' THEN tayang.hook ELSE excluded.hook END,
+        caption = CASE WHEN excluded.caption = '' THEN tayang.caption ELSE excluded.caption END,
+        berkas = CASE WHEN excluded.berkas = '' THEN tayang.berkas ELSE excluded.berkas END,
+        durasi = COALESCE(excluded.durasi, tayang.durasi),
+        diunggah = CASE WHEN excluded.diunggah = '' THEN tayang.diunggah ELSE excluded.diunggah END`)
+      .run(e.id, kanal, jenis, status, bersih(url), waktu, bersih(catatan), bersih(hook), teksCaption, String(berkas ?? '').trim(), durasi === null ? null : Number(durasi), status === 'dijadwalkan' ? iso() : '')
     tulisLog(db, e.id, pelaku(oleh), `${kanal}${jenis === 'utama' ? '' : ' ' + jenis}: ${status}${url ? ' ' + bersih(url) : ''}`)
     // postingan utama pertama yang terunggah memberi episode nomor tayang publik berikutnya
     if (jenis === 'utama' && (status === 'tayang' || status === 'dijadwalkan') && e.nomor == null) {
@@ -323,6 +337,64 @@ export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', u
       tulisLog(db, e.id, pelaku(oleh), `Nomor tayang: Bongkar #${n}`)
     }
   })
+}
+
+// Teks dibandingkan tanpa huruf besar, tanda baca, dan spasi: Pak Ricko menempel caption di aplikasi, kadang sedikit diubah.
+const intiTeks = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '')
+
+/** Cocokkan draf TikTok yang menunggu (status dijadwalkan) dengan video di akun. Murni hitungan, tanpa jaringan.
+ *  draf: baris tayang; video: { id, title, create_time (detik), share_url, duration (detik) }; terpakai: id video yang sudah tercatat.
+ *  Video baru dianggap milik draf kalau dibuat setelah draf dikirim dan 30 huruf pertama captionnya sama; draf tanpa caption
+ *  (data lama) hanya dicocokkan lewat durasi kalau calonnya tepat satu. Durasi yang jelas beda selalu menolak. */
+export function cocokkanTiktok(draf, video, terpakai = new Set()) {
+  const pakai = new Set(terpakai), hasil = []
+  for (const d of draf) {
+    const sejak = d.diunggah ? Date.parse(d.diunggah) - 5 * 60e3 : 0
+    const awal = intiTeks(d.caption).slice(0, 30)
+    const calon = video.filter(v => !pakai.has(String(v.id)) && v.create_time * 1000 >= sejak &&
+      !(d.durasi && v.duration && Math.abs(v.duration - d.durasi) > 1.5))
+    const v = awal ? calon.find(v => intiTeks(v.title || v.video_description).includes(awal))
+      : d.durasi && calon.length === 1 ? calon[0] : null
+    if (!v) continue
+    pakai.add(String(v.id))
+    hasil.push({ draf: d, video: v, url: `https://www.tiktok.com/${new URL(v.share_url).pathname.replace(/^\/+/, '')}`, waktu: new Date(v.create_time * 1000).toISOString() })
+  }
+  return hasil
+}
+
+/** Durasi video MP4 dalam detik dari kotak moov/mvhd (tanpa ffprobe); null kalau tidak terbaca. */
+export function durasiMp4(file) {
+  const fd = fs.openSync(file, 'r')
+  try {
+    const b = Buffer.alloc(16)
+    const cari = (awal, akhir, nama) => {
+      for (let o = awal; o + 8 <= akhir;) {
+        fs.readSync(fd, b, 0, 16, o)
+        let n = b.readUInt32BE(0), kepala = 8
+        if (n === 1) { n = Number(b.readBigUInt64BE(8)); kepala = 16 } else if (n === 0) n = akhir - o
+        if (n < 8) return null
+        if (b.toString('latin1', 4, 8) === nama) return [o + kepala, o + n]
+        o += n
+      }
+      return null
+    }
+    const moov = cari(0, fs.fstatSync(fd).size, 'moov'), mvhd = moov && cari(moov[0], moov[1], 'mvhd')
+    if (!mvhd) return null
+    const m = Buffer.alloc(32); fs.readSync(fd, m, 0, 32, mvhd[0])
+    const v1 = m[0] === 1, skala = m.readUInt32BE(v1 ? 20 : 12), lama = v1 ? Number(m.readBigUInt64BE(24)) : m.readUInt32BE(16)
+    return skala ? Math.round(lama / skala * 100) / 100 : null
+  } finally { fs.closeSync(fd) }
+}
+
+/** Draf TikTok yang menunggu Pak Ricko menekan Post (dicek otomatis oleh server Kantor 3D). */
+export const drafTiktok = db => db.prepare("SELECT * FROM tayang WHERE kanal = 'tiktok' AND status = 'dijadwalkan'").all()
+
+/** Catat video TikTok yang ditemukan di akun sebagai tayang; kembalikan jumlahnya. */
+export function catatTiktokDitemukan(db, video) {
+  const terpakai = new Set(db.prepare("SELECT url FROM tayang WHERE kanal = 'tiktok' AND url <> ''").all().map(t => t.url.split('/').filter(Boolean).pop().split('?')[0]))
+  const cocok = cocokkanTiktok(drafTiktok(db), video, terpakai)
+  for (const c of cocok) setTayang(db, c.draf.episode, 'tiktok', { status: 'tayang', jenis: c.draf.jenis, url: c.url, waktu: c.waktu, catatan: 'ditemukan otomatis di akun TikTok setelah Pak Ricko menekan Post', oleh: 'sistem' })
+  return cocok.length
 }
 
 export function catatMetrik(db, id, kanal, angka, oleh) {

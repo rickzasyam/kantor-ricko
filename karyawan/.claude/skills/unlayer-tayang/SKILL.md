@@ -37,7 +37,7 @@ Tujuan sampai TikTok 600 dan Instagram 1.000 follower: **follower**, bukan komis
 
 - **Ritme awal: 1 postingan per hari di TikTok, pukul 19.00–21.00 WIB** (utama atau turunan). Kanal lain boleh ikut. Naik ke 2 per hari hanya kalau postingan rata-rata tembus 1.000 tayangan dalam 48 jam; kalau seminggu tetap di bawah beberapa ratus tayangan, ubah format, jangan menambah jumlah.
 - **Oke final episode berlaku untuk turunannya** asal setiap turunan (jenis, durasi, caption) tercantum di kartu `ringkas-final`. Turunan yang tidak tercantum = minta oke dulu.
-- Unggah turunan: `node ../../tools/unlayer.mjs unggah UNL-NNN <kanal> --jenis cuplikan --video <mp4> --caption-file <txt>` (TikTok tetap ke draf). Carousel diunggah manual lalu dicatat `tayang UNL-NNN instagram --jenis carousel --status tayang --url <u>`. Versi hook dicatat dengan `--hook A|B`.
+- Unggah turunan: `node ../../tools/unlayer.mjs unggah UNL-NNN <kanal> --jenis cuplikan --video <mp4> --caption-file <txt>` (TikTok tetap ke draf). Carousel diunggah manual oleh Pak Ricko: taruh di Home-nya dengan `tayang UNL-NNN instagram --jenis carousel --status belum --berkas <folder slide> --caption-file <txt>` (ia menekan Done + link setelah posting). Draf TikTok tidak perlu dikejar: caption-nya tampil di Home Pak Ricko, dan server Kantor 3D mencatat videonya tayang sendiri begitu ia menekan Post; jangan minta link ke Pak Ricko. Versi hook dicatat dengan `--hook A|B`.
 - **Komentar tersemat** di setiap postingan: satu pertanyaan yang mengundang jawaban ("Benda apa yang mau kita bongkar berikutnya?"). Balas komentar dalam 1 jam pertama kalau bisa.
 - Yang tidak dilakukan: membeli follower, follow-back massal, bot, judul menipu, musik tanpa lisensi.
 
