@@ -28,8 +28,10 @@ Cari 8–10 kandidat topik yang **sedang bikin orang Indonesia penasaran**, lint
 - **Panen komentar** (wajib tiap minggu): pertanyaan penonton di kolom komentar Unlayer sendiri. Setiap pertanyaan yang layak jadi episode masuk tabel kandidat dan dinilai dengan rubrik yang sama, dengan link komentarnya. Ide dari komentar penonton dapat nilai penuh di "bukti minat", dan videonya nanti membalas komentar itu (fitur balas komentar dengan video di TikTok).
 
 Cara kerja hemat:
-- Mulai dengan WebSearch/WebFetch. Untuk satu-dua kandidat terkuat yang butuh penelusuran dalam, pakai skill `deep-research`.
-- Chrome hanya untuk halaman yang tidak bisa dibaca lewat web (mis. hasil pencarian TikTok), maksimal ±10 halaman per riset, baca teks dulu sebelum screenshot. Video referensi ditonton dengan skill `eyes`, bukan diputar di Chrome.
+- Mulai dengan WebSearch/WebFetch untuk menyaring 8–10 kandidat.
+- **Wajib:** dua kandidat teratas diperdalam dengan skill `deep-research` sebelum file riset dikirim. Tulis "deep-research: ya" dan 2–3 sumber utamanya di baris kandidat itu. Kandidat lain cukup WebSearch.
+- **Wajib:** setiap video yang dijadikan sinyal (video yang sedang naik, kanal pembanding) ditonton dengan skill `eyes` (`eyes index <url>` lalu lembar kontak dan transkrip), bukan dinilai dari judul atau thumbnail. Catat di tabel apa yang membuatnya ditonton: hook 2 detik pertama, durasi, celah yang belum dijawab. Jangan memutarnya di Chrome.
+- Chrome hanya untuk halaman yang tidak bisa dibaca lewat web (mis. hasil pencarian TikTok), maksimal ±10 halaman per riset, baca teks dulu sebelum screenshot.
 - Setiap sinyal wajib ber-link dan bertanggal. Tulis "tidak ditemukan" kalau memang tidak ada; jangan mengarang angka tren atau tayangan.
 
 Isi file riset: tabel kandidat (topik, **format**, pertanyaan penonton, sinyal + link + tanggal, kenapa sekarang, kandidat produk atau "tanpa produk", **sensitivitas** rendah/sedang/tinggi, catatan beban 3D), lalu 2–3 rekomendasimu dengan alasan singkat.
