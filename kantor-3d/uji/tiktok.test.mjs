@@ -143,6 +143,15 @@ test('server menemukan draf yang sudah di-Post Pak Ricko di akun TikTok dan menc
   } finally { sv.tutup(); delete process.env.KANTOR_TIKTOK_CEK; db.close() }
 })
 
+test('link pendek TikTok diubah jadi link lengkap (nomor video dibutuhkan tarik metrik)', async () => {
+  const lompat = { 'https://vt.tiktok.com/ABC/': 'https://www.tiktok.com/@unlayer.id/video/77?_r=1&_t=x' }
+  const ambil = async u => ({ headers: new Headers(lompat[u] ? { location: lompat[u] } : {}) })
+  assert.equal(await T.linkLengkap('https://vt.tiktok.com/ABC/', ambil), 'https://www.tiktok.com/@unlayer.id/video/77')
+  assert.equal(await T.linkLengkap('https://www.tiktok.com/@u/video/88?lang=id', async () => assert.fail('link lengkap tidak perlu dibuka')), 'https://www.tiktok.com/@u/video/88')
+  await assert.rejects(T.linkLengkap('https://vt.tiktok.com/MATI/', ambil), /full link/)
+  await assert.rejects(T.linkLengkap('https://vt.tiktok.com/X/', async () => { throw new Error('offline') }), /full link/)
+})
+
 test('server: Connect TikTok wajib token kantor, redirect ke TikTok dengan alamat kembali /oauth/tiktok', async () => {
   const { mulaiServer } = await import('../server.mjs')
   const sv = await mulaiServer({ port: 0 })

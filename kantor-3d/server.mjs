@@ -313,7 +313,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
   }
   // Tombol Done di Home: Pak Ricko menempel link postingan yang ia unggah sendiri (atau yang tidak ditemukan otomatis).
   const HOST_KANAL = { tiktok: /(^|\.)tiktok\.com$/, instagram: /(^|\.)instagram\.com$/, youtube: /(^|\.)(youtube\.com|youtu\.be)$/, facebook: /(^|\.)(facebook\.com|fb\.watch)$/ }
-  const tayangStudio = b => {
+  const tayangStudio = async b => {
     const d = dbStudio()
     if (!d) return [503, { error: 'Studio database is unavailable' }]
     const jenis = b?.jenis ?? 'utama'
@@ -321,7 +321,9 @@ export async function mulaiServer({ port = 3737 } = {}) {
     let alamat
     try { alamat = new URL(String(b.url ?? '').trim()) } catch { return [400, { error: 'Paste the link of the post (https://...)' }] }
     if (alamat.protocol !== 'https:' || !HOST_KANAL[b.kanal].test(alamat.hostname)) return [400, { error: `That link isn't from ${({ tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook' })[b.kanal]}.` }]
-    try { studio.setTayang(d, b.episode, b.kanal, { status: 'tayang', jenis, url: alamat.href, catatan: 'ditandai tayang oleh Pak Ricko dari Home', oleh: 'ricko' }) } catch (e) { return [409, { error: e.message }] }
+    let url = alamat.href
+    if (b.kanal === 'tiktok') try { url = await tiktok.linkLengkap(url) } catch (e) { return [400, { error: e.message }] }
+    try { studio.setTayang(d, b.episode, b.kanal, { status: 'tayang', jenis, url, catatan: 'ditandai tayang oleh Pak Ricko dari Home', oleh: 'ricko' }) } catch (e) { return [409, { error: e.message }] }
     siarStudio(true)
     return [200, { ok: true }]
   }
@@ -373,7 +375,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
         if (!d) return json(res, 503, { error: 'Studio database is unavailable' })
         return json(res, 200, isiStudio(d))
       }
-      if (req.method === 'POST' && jalur === '/api/studio/tayang') return json(res, ...tayangStudio(await bacaBadan(req)))
+      if (req.method === 'POST' && jalur === '/api/studio/tayang') return json(res, ...(await tayangStudio(await bacaBadan(req))))
       if (req.method === 'POST' && jalur === '/api/studio/putus') return json(res, ...putusStudio(await bacaBadan(req)))
       const mj = /^\/api\/studio\/jadwal\/(\d{1,9})$/.exec(jalur)
       if (req.method === 'POST' && mj) return json(res, ...jadwalStudio(Number(mj[1]), await bacaBadan(req)))
