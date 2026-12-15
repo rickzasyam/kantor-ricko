@@ -3,6 +3,7 @@
 // Token hanya dibaca/ditulis lewat kanal.mjs (folder rahasia); tidak pernah dicetak, dikirim ke browser,
 // atau masuk ke pesan galat. Alamat Meta bisa diganti env (KANTOR_META_GRAPH/_WWW/_RUPLOAD) untuk uji.
 import fs from 'node:fs'
+import path from 'node:path'
 import crypto from 'node:crypto'
 import { kredensial, ubahKanal } from './kanal.mjs'
 
@@ -54,18 +55,61 @@ export async function unggahInstagram({ igUserId, token, video, caption }) {
     wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true' } })
     try { await kirimBerkas(wadah.uri, token, buf); break } catch (e) {
       if (!/Request processing failed/.test(e.message)) throw e
-      if (ke === COBA_IG) throw new Error(`${e.message} (${COBA_IG} kali berturut-turut). Ini gangguan di server Instagram, bukan file atau durasi video. Coba lagi 15-30 menit kemudian; kalau tetap gagal, unggah manual dari aplikasi Instagram.`)
+      if (ke === COBA_IG) throw new Error(`${e.message} (${COBA_IG} kali berturut-turut). Ini gangguan di server Instagram, bukan file atau durasi video. Jalankan unggah lagi 15-30 menit kemudian; kalau tetap gagal, Ujang memeriksa penyebabnya. Jangan minta Pak Ricko mengunggah manual.`)
       await new Promise(r => setTimeout(r, JEDA() * 6))
     }
   }
+  await tungguWadah(wadah.id, token)
+  return terbitkan(igUserId, token, wadah.id)
+}
+
+async function tungguWadah(id, token) {
   await tunggu(async () => {
-    const s = await graf(wadah.id, { token, param: { fields: 'status_code,status' } })
-    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error(`Instagram menolak video: ${s.status ?? s.status_code}`)
+    const s = await graf(id, { token, param: { fields: 'status_code,status' } })
+    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error(`Instagram menolak postingan: ${s.status ?? s.status_code}`)
     return s.status_code === 'FINISHED'
   })
-  const terbit = await graf(`${igUserId}/media_publish`, { metode: 'POST', token, param: { creation_id: wadah.id } })
+}
+
+async function terbitkan(igUserId, token, wadahId) {
+  const terbit = await graf(`${igUserId}/media_publish`, { metode: 'POST', token, param: { creation_id: wadahId } })
   const media = await graf(terbit.id, { token, param: { fields: 'permalink' } })
   return { id: terbit.id, url: media.permalink ?? '' }
+}
+
+/** Foto Page yang tidak diterbitkan (published=false: tidak tampil di Page), hanya untuk dititipkan sebentar. */
+async function fotoTitipan(pageId, token, file) {
+  const fd = new FormData()
+  for (const [k, v] of Object.entries({ published: 'false', temporary: 'true', access_token: token })) fd.set(k, v)
+  fd.set('source', new Blob([fs.readFileSync(file)], { type: /\.png$/i.test(file) ? 'image/png' : 'image/jpeg' }), path.basename(file))
+  const res = await fetch(`${GRAPH()}/${pageId}/photos`, { method: 'POST', body: fd })
+  const d = await res.json().catch(() => ({}))
+  if (!res.ok || d.error || !d.id) throw new Error(sensor(`Meta (foto): ${d.error?.message ?? 'HTTP ' + res.status}`, token))
+  const besar = (await graf(d.id, { token, param: { fields: 'images' } })).images?.sort((a, b) => b.width - a.width)[0]
+  return { id: d.id, url: besar?.source }
+}
+
+// Instagram hanya menerima gambar lewat alamat internet umum (image_url) dan menjemputnya sendiri; gambar tidak bisa
+// dikirim dari PC seperti video. Kantor sengaja tertutup, jadi slide dititipkan dulu sebagai foto Page yang tidak
+// diterbitkan, Instagram menjemputnya dari CDN Facebook, lalu titipan dihapus (diuji 15 Des 2026, PNG 1080x1350).
+export async function unggahCarouselInstagram({ igUserId, token, pageId, pageToken, gambar, caption }) {
+  if (gambar.length < 2 || gambar.length > 10) throw new Error('Carousel Instagram butuh 2-10 gambar.')
+  const titipan = []
+  try {
+    const anak = []
+    for (const f of gambar) {
+      const foto = await fotoTitipan(pageId, pageToken, f)
+      titipan.push(foto.id)
+      if (!foto.url) throw new Error('Meta: alamat foto titipan tidak ditemukan.')
+      anak.push((await graf(`${igUserId}/media`, { metode: 'POST', token, param: { image_url: foto.url, is_carousel_item: 'true' } })).id)
+    }
+    for (const id of anak) await tungguWadah(id, token)
+    const wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'CAROUSEL', children: anak.join(','), caption } })
+    await tungguWadah(wadah.id, token)
+    return await terbitkan(igUserId, token, wadah.id)
+  } finally {
+    for (const id of titipan) await graf(id, { metode: 'DELETE', token: pageToken }).catch(() => {})   // titipan tidak dibutuhkan lagi
+  }
 }
 
 export async function unggahFacebook({ pageId, token, video, caption }) {
@@ -83,11 +127,16 @@ export async function unggahFacebook({ pageId, token, video, caption }) {
 }
 
 /** Unggah ke satu kanal Meta memakai kredensial yang disimpan tombol Connect. */
-export async function unggahKe(kanal, { video, caption }) {
+export async function unggahKe(kanal, { video, caption, gambar }) {
   if (kanal === 'instagram') {
     const k = kredensial('instagram')
     if (!k.ig_user_id || !k.access_token) throw new Error('Instagram belum tersambung: Pak Ricko perlu klik Connect di kartu Facebook, halaman Channels.')
     if ([...caption].length > 2200) throw new Error('Caption Instagram maksimal 2.200 karakter.')
+    if (gambar) {
+      const f = kredensial('facebook')
+      if (!f.page_id || !f.page_access_token) throw new Error('Carousel butuh Page Facebook tersambung (tempat titipan foto): Pak Ricko perlu klik Connect di kartu Facebook, halaman Channels.')
+      return unggahCarouselInstagram({ igUserId: k.ig_user_id, token: k.access_token, pageId: f.page_id, pageToken: f.page_access_token, gambar, caption })
+    }
     return unggahInstagram({ igUserId: k.ig_user_id, token: k.access_token, video, caption })
   }
   if (kanal === 'facebook') {

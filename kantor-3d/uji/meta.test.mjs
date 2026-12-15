@@ -16,7 +16,7 @@ process.env.UNLAYER_MEDIA = path.join(tmp, 'media')
 process.env.KANTOR_META_JEDA = '5'
 
 // --- Graph API tiruan ---
-const catat = { unggah: [], panggil: [] }
+const catat = { unggah: [], panggil: [], foto: [], hapus: [], anak: [], carousel: null }
 let rusak = false, cekIg = 0, igGagal = 0   // igGagal = berapa unggahan IG berikutnya yang ditolak
 const tiruan = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), potong = []
@@ -31,6 +31,13 @@ const tiruan = http.createServer(async (req, res) => {
   if (rusak) return kirim({ error: { message: `Invalid token ${p.get('access_token')}` } })
   if (j === 'oauth/access_token') return kirim({ access_token: p.get('code') === 'KODE' ? 'PENDEK' : p.get('fb_exchange_token') === 'PENDEK' ? 'PANJANG' : 'SALAH' })
   if (j === 'me/accounts') return kirim(p.get('access_token') === 'PANJANG' ? { data: [{ id: '111', name: 'Unlayer', access_token: 'TOKENHALAMAN', instagram_business_account: { id: '222', username: 'unlayer.id' } }] } : { error: { message: 'bad token' } })
+  if (j === '111/photos') { catat.foto.push(badan.includes('name="published"\r\n\r\nfalse')); return kirim({ id: 'F' + catat.foto.length }) }
+  if (/^F\d+$/.test(j)) { if (req.method === 'DELETE') { catat.hapus.push(j); return kirim({ success: true }) } return kirim({ images: [{ width: 540, source: 'kecil' }, { width: 1080, source: `https://cdn.example/${j}.jpg` }] }) }
+  if (j === '222/media' && p.get('is_carousel_item')) { catat.anak.push(p.get('image_url')); return kirim({ id: 'K' + catat.anak.length }) }
+  if (j === '222/media' && p.get('media_type') === 'CAROUSEL') { catat.carousel = { anak: p.get('children'), caption: p.get('caption') }; return kirim({ id: 'CR' }) }
+  if (/^(K\d+|CR)$/.test(j)) return kirim({ status_code: 'FINISHED' })
+  if (j === '222/media_publish' && p.get('creation_id') === 'CR') return kirim({ id: 'M2' })
+  if (j === 'M2') return kirim({ permalink: 'https://www.instagram.com/p/car/' })
   if (j === '222/media') return kirim({ id: 'C1', uri: `${basis}/rupload/ig-api-upload/C1` })
   if (j === 'C1') return kirim({ status_code: ++cekIg < 2 ? 'IN_PROGRESS' : 'FINISHED' })
   if (j === '222/media_publish') return kirim({ id: 'M1' })
@@ -96,7 +103,7 @@ test('Instagram menolak acak: coba ulang dengan wadah baru, menyerah setelah 5 k
   assert.equal(catat.unggah.length, 3)
   catat.unggah.length = 0
   igGagal = 99
-  try { await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /Request processing failed \(5 kali berturut-turut\).*bukan file atau durasi.*aplikasi Instagram/) }
+  try { await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /Request processing failed \(5 kali berturut-turut\).*bukan file atau durasi.*Ujang memeriksa.*Jangan minta Pak Ricko/) }
   finally { igGagal = 0 }
   assert.equal(catat.unggah.length, 5)
 })
@@ -125,6 +132,25 @@ test('perintah unggah: ditolak tanpa oke final, --coba menampilkan caption, ungg
   assert.equal(r.kode, 0, r.stderr); assert.match(r.stdout, /instagram: tayang https:\/\/www.instagram.com\/reel\/abc\//)
   assert.deepEqual(S.lihat(db, e.id).tayang.map(t => [t.kanal, t.status, t.url]), [['facebook', 'tayang', 'https://www.facebook.com/reel/V1'], ['instagram', 'tayang', 'https://www.instagram.com/reel/abc/']])
   assert.match((await jalankan('instagram')).stdout, /sudah terunggah \(tayang\), dilewati/)
+  db.close()
+})
+
+test('carousel Instagram: slide versi oke dititipkan sebagai foto Page tak terbit, dijemput IG, lalu titipan dihapus', async () => {
+  const db = S.buka()
+  const e = S.baru(db, { judul: 'Slide', oleh: 'pak-asep' })
+  fs.writeFileSync(path.join(e.folder, 'ringkas-final-v03.md'), '# k')
+  S.mintaOke(db, e.id, 'final', { versi: 'v03', oleh: 'pak-asep' }); S.putus(db, e.id, 'final', 'v03', 'setuju', { oleh: 'ricko' })
+  for (const n of ['v03_02', 'v03_01', 'v03_03', 'v02_01']) fs.writeFileSync(path.join(e.folder, 'renders', `${e.id}-carousel_${n}.png`), 'png ' + n)
+  const cap = path.join(tmp, 'carousel.txt'); fs.writeFileSync(cap, 'Geser untuk lihat caranya.')
+  const jalankan = async (...a) => { try { const r = await promisify(execFile)(process.execPath, [path.resolve(import.meta.dirname, '..', '..', 'tools', 'unlayer.mjs'), 'unggah', e.id, ...a, '--oleh', 'ujang'], { env: process.env }); return { kode: 0, ...r } } catch (x) { return { kode: x.code, stdout: x.stdout, stderr: x.stderr } } }
+  assert.match((await jalankan('meta', '--jenis', 'carousel', '--caption-file', cap)).stderr, /Carousel hanya ke Instagram/)
+  const r = await jalankan('instagram', '--jenis', 'carousel', '--caption-file', cap)
+  assert.equal(r.kode, 0, r.stderr); assert.match(r.stdout, /3 slide carousel[\s\S]*instagram: tayang https:\/\/www.instagram.com\/p\/car\//)
+  assert.deepEqual(catat.foto, [true, true, true], 'foto Page tidak diterbitkan')
+  assert.deepEqual(catat.anak, ['https://cdn.example/F1.jpg', 'https://cdn.example/F2.jpg', 'https://cdn.example/F3.jpg'], 'versi lama tidak ikut, ukuran terbesar')
+  assert.equal(catat.carousel.anak, 'K1,K2,K3'); assert.match(catat.carousel.caption, /^Bongkar #\d+: Geser untuk lihat caranya.$/)
+  assert.deepEqual(catat.hapus, ['F1', 'F2', 'F3'], 'titipan dihapus')
+  assert.deepEqual(S.lihat(db, e.id).tayang.map(t => [t.kanal, t.jenis, t.status, t.url]), [['instagram', 'carousel', 'tayang', 'https://www.instagram.com/p/car/']])
   db.close()
 })
 

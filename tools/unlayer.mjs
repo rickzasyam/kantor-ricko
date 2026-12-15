@@ -117,7 +117,7 @@ async function jalankan() {
         console.log(`${S.idEpisode(pos[0])} ${pos[1]}${opsi.jenis && opsi.jenis !== 'utama' ? ' ' + opsi.jenis : ''}: ${opsi.status}.`)
         return 0
       case 'unggah': {
-        butuh(pos.length === 2, 'unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--video <mp4>] [--caption-file <txt>] [--coba ya]')
+        butuh(pos.length === 2, 'unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--jenis ..] [--video <mp4>] [--gambar <folder>] [--caption-file <txt>] [--coba ya]')
         const modul = n => import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', n)).href)
         const M = await modul('meta.mjs'), Y = await modul('youtube.mjs'), T = await modul('tiktok.mjs')
         const PENGUNGGAH = { instagram: M, facebook: M, youtube: Y, tiktok: T }
@@ -125,15 +125,23 @@ async function jalankan() {
         butuh(daftarKanal.every(k => PENGUNGGAH[k]), 'Unggah otomatis tersedia untuk instagram, facebook, youtube, tiktok (meta = IG+FB, semua = keempatnya).')
         const r = S.lihat(db, pos[0]), e = r.episode, jenis = opsi.jenis ?? 'utama', hook = opsi.hook
         butuh(S.JENIS_POSTING.includes(jenis), `Jenis postingan: ${S.JENIS_POSTING.join(', ')}`)
-        butuh(jenis !== 'carousel', 'Carousel diunggah manual oleh Pak Ricko. Taruh di Home-nya: tayang <ID> instagram --jenis carousel --status belum --berkas <folder slide> --caption-file <txt>')
+        butuh(jenis !== 'carousel' || (pos[1] === 'instagram' && opsi['caption-file']), 'Carousel hanya ke Instagram: unggah <ID> instagram --jenis carousel --caption-file <txt> [--gambar <folder slide>] (bawaan: renders/, berkas *carousel_vNN_*.png versi oke final).')
         // turunan tidak punya nama berkas baku atau bagian publish.md sendiri
-        butuh(jenis === 'utama' || (opsi.video && opsi['caption-file']), 'Postingan turunan butuh --video <mp4> dan --caption-file <txt>.')
+        butuh(jenis === 'utama' || jenis === 'carousel' || (opsi.video && opsi['caption-file']), 'Postingan turunan butuh --video <mp4> dan --caption-file <txt>.')
         const v = S.oke(db, e.id, 'final')
         if (!v) throw new Error(`${e.id} belum oke final dari Pak Ricko: tidak boleh diunggah.`)
-        // Video harus versi yang di-oke: nama berkasnya memuat _vNN yang disetujui.
-        const video = opsi.video ? path.resolve(opsi.video) : path.join(e.folder || '', 'renders', `${e.id}_${v}.mp4`)
-        if (!path.basename(video).includes(`_${v}`)) throw new Error(`Video ${path.basename(video)} bukan versi yang di-oke (${v}).`)
-        if (!fs.existsSync(video)) throw new Error(`Video tidak ada: ${video}`)
+        let video, gambar
+        if (jenis === 'carousel') {   // slide versi yang di-oke saja, urut nama (_01, _02, ...)
+          const asal = path.resolve(opsi.gambar ?? path.join(e.folder || '', 'renders'))
+          gambar = fs.readdirSync(asal).filter(f => /\.(png|jpe?g)$/i.test(f) && f.includes(`carousel_${v}`)).sort().map(f => path.join(asal, f))
+          if (gambar.length < 2 || gambar.length > 10) throw new Error(`Carousel butuh 2-10 gambar *carousel_${v}_NN.png di ${asal}; ketemu ${gambar.length}.`)
+        } else {
+          // Video harus versi yang di-oke: nama berkasnya memuat _vNN yang disetujui.
+          video = opsi.video ? path.resolve(opsi.video) : path.join(e.folder || '', 'renders', `${e.id}_${v}.mp4`)
+          if (!path.basename(video).includes(`_${v}`)) throw new Error(`Video ${path.basename(video)} bukan versi yang di-oke (${v}).`)
+          if (!fs.existsSync(video)) throw new Error(`Video tidak ada: ${video}`)
+        }
+        const isi = gambar ? `${gambar.length} slide carousel` : path.basename(video)
         const publish = opsi['caption-file'] ? null : path.join(e.folder || '', 'publish.md')
         for (const k of daftarKanal) {
           // Sudah tayang, atau sudah terunggah tapi menunggu (private YouTube, draf TikTok): jangan unggah dobel.
@@ -143,9 +151,9 @@ async function jalankan() {
           // shortcut: nomor dihitung sebelum unggah dan baru disimpan setelah berhasil; aman selama hanya satu orang mengunggah sekaligus
           const caption = mentah && S.captionBernomor(mentah, S.nomorTayang(db, e.id))
           if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
-          if (opsi.coba) { console.log(`[coba] ${k}: ${video}\n--- caption ---\n${caption}\n---------------`); continue }
-          console.log(`${k}: mengunggah ${path.basename(video)} ...`)
-          const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption })
+          if (opsi.coba) { console.log(`[coba] ${k}: ${gambar ? gambar.join(', ') : video}\n--- caption ---\n${caption}\n---------------`); continue }
+          console.log(`${k}: mengunggah ${isi} ...`)
+          const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption, gambar })
           if (hasil.draf) {   // TikTok: video ada di inbox, Pak Ricko menempel caption lalu menekan Post
             // baris Label: publish.md (konten AI / komersial) ikut tampil di Home supaya setelannya tidak terlupa
             const label = publish && fs.existsSync(publish) ? (fs.readFileSync(publish, 'utf8').split(/^(?=## )/m).find(b => new RegExp(`^## +${k}`, 'i').test(b))?.match(/^Label:[ \t]*(.+)$/m)?.[1] ?? '').trim() : ''

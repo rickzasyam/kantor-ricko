@@ -33,11 +33,11 @@ Tujuan sampai TikTok 600 dan Instagram 1.000 follower: **follower**, bukan komis
 | `utama` | episode 40–50 dtk | hari H |
 | `cuplikan` | 15–20 dtk, momen terkuat + "versi lengkap di profil" | H+1 sampai H+3 |
 | `fakta` | 10–15 dtk, satu fakta tersembunyi | H+1 sampai H+3 |
-| `carousel` | 5–7 slide, hanya Instagram (unggah manual dari aplikasi) | H+1 sampai H+3 |
+| `carousel` | 5–7 slide, hanya Instagram (otomatis lewat `unggah`) | H+1 sampai H+3 |
 
 - **Ritme awal: 1 postingan per hari di TikTok, pukul 19.00–21.00 WIB** (utama atau turunan). Kanal lain boleh ikut. Naik ke 2 per hari hanya kalau postingan rata-rata tembus 1.000 tayangan dalam 48 jam; kalau seminggu tetap di bawah beberapa ratus tayangan, ubah format, jangan menambah jumlah.
 - **Oke final episode berlaku untuk turunannya** asal setiap turunan (jenis, durasi, caption) tercantum di kartu `ringkas-final`. Turunan yang tidak tercantum = minta oke dulu.
-- Unggah turunan: `node ../../tools/unlayer.mjs unggah UNL-NNN <kanal> --jenis cuplikan --video <mp4> --caption-file <txt>` (TikTok tetap ke draf). Carousel diunggah manual oleh Pak Ricko: taruh di Home-nya dengan `tayang UNL-NNN instagram --jenis carousel --status belum --berkas <folder slide> --caption-file <txt>` (ia menekan Done + link setelah posting). Draf TikTok tidak perlu dikejar: caption-nya tampil di Home Pak Ricko, dan server Kantor 3D mencatat videonya tayang sendiri begitu ia menekan Post; jangan minta link ke Pak Ricko. Versi hook dicatat dengan `--hook A|B`.
+- Unggah turunan: `node ../../tools/unlayer.mjs unggah UNL-NNN <kanal> --jenis cuplikan --video <mp4> --caption-file <txt>` (TikTok tetap ke draf). Carousel juga otomatis: `node ../../tools/unlayer.mjs unggah UNL-NNN instagram --jenis carousel --caption-file <txt>` mengambil `renders/*carousel_vNN_01..10.png` versi oke final (PNG/JPG 1080x1350, 2-10 slide; folder lain lewat `--gambar <folder>`). Slide dititipkan sebentar sebagai foto Page Facebook yang tidak diterbitkan supaya Instagram bisa menjemputnya, lalu titipannya dihapus. Draf TikTok tidak perlu dikejar: caption-nya tampil di Home Pak Ricko, dan server Kantor 3D mencatat videonya tayang sendiri begitu ia menekan Post; jangan minta link ke Pak Ricko. Versi hook dicatat dengan `--hook A|B`.
 - **Komentar tersemat** di setiap postingan: satu pertanyaan yang mengundang jawaban ("Benda apa yang mau kita bongkar berikutnya?"). Balas komentar dalam 1 jam pertama kalau bisa.
 - Yang tidak dilakukan: membeli follower, follow-back massal, bot, judul menipu, musik tanpa lisensi.
 
@@ -72,7 +72,7 @@ Merek/model · varian/SKU · penjual · program afiliasi (TikTok Shop / Shopee A
 - TikTok: video masuk **draf/inbox** aplikasi TikTok (API TikTok tidak mengizinkan alat internal posting langsung). Perintahnya mencetak caption TikTok; kirim caption itu ke Pak Ricko di `#produksi` dengan langkah: buka TikTok → notifikasi/inbox → video Unlayer → tempel caption → Post. Tercatat `dijadwalkan`; setelah Pak Ricko posting, cek posting-nya lalu catat `tayang UNL-NNN tiktok --status tayang --url <url>`.
 - Galat "TikTok belum tersambung" = Pak Ricko perlu klik **Connect TikTok** di kartu TikTok.
 
-Selama akun/API belum siap: siapkan paket lengkap + file video/cover di folder episode, lalu tulis untuk Pak Ricko langkah unggah manual per kanal (singkat, berurutan, sebut di mana caption dan tautan ditempel).
+**Jangan pernah meminta Pak Ricko mengunggah manual** (aturan kantor "Kantor berjalan sendiri"). Kalau `unggah` gagal: baca pesannya, ulangi kalau itu gangguan sementara di server platform, dan kalau tetap gagal Ujang mencari penyebabnya dan memperbaiki alatnya lewat PR. Satu-satunya langkah Pak Ricko yang tersisa adalah menekan Post di draf TikTok (batas API TikTok untuk aplikasi yang belum diaudit); caption-nya tampil di Home-nya.
 
 ## Setelah tayang
 1. Buka posting yang sebenarnya (akun penonton bila bisa): video jalan, caption benar, tautan bisa diketuk dan menuju listing yang benar.
