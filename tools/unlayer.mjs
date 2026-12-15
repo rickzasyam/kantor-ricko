@@ -141,6 +141,13 @@ async function jalankan() {
           if (!path.basename(video).includes(`_${v}`)) throw new Error(`Video ${path.basename(video)} bukan versi yang di-oke (${v}).`)
           if (!fs.existsSync(video)) throw new Error(`Video tidak ada: ${video}`)
         }
+        // aset 3D CC BY wajib disebut pembuatnya: di halaman Credits situs (produksi/aset.mjs kredit), bukan di caption
+        const kredit = path.join(e.folder || '', 'kredit.md')
+        if (fs.existsSync(kredit) && fs.readFileSync(kredit, 'utf8').includes('CC BY')) {
+          const A = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'produksi', 'aset.mjs')).href)
+          const situs = fs.existsSync(A.fileKreditSitus()) ? JSON.parse(fs.readFileSync(A.fileKreditSitus(), 'utf8')).aset : []
+          if (!situs.some(a => a.episode?.includes(e.id))) throw new Error(`${e.id} memakai aset CC BY tapi kreditnya belum ada di ${A.URL_KREDIT}. Jalankan dulu: node produksi\\aset.mjs kredit "<folder scene>"`)
+        }
         const isi = gambar ? `${gambar.length} slide carousel` : path.basename(video)
         const publish = opsi['caption-file'] ? null : path.join(e.folder || '', 'publish.md')
         for (const k of daftarKanal) {
@@ -151,10 +158,6 @@ async function jalankan() {
           // shortcut: nomor dihitung sebelum unggah dan baru disimpan setelah berhasil; aman selama hanya satu orang mengunggah sekaligus
           const caption = mentah && S.captionBernomor(mentah, S.nomorTayang(db, e.id))
           if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
-          // aset 3D CC BY (produksi/aset.mjs kredit): lisensinya wajib disebut di setiap postingan
-          const kredit = path.join(e.folder || '', 'kredit.md')
-          const barisKredit = fs.existsSync(kredit) ? fs.readFileSync(kredit, 'utf8').match(/^Baris caption: (Model 3D: .+)$/m)?.[1].trim() : null
-          if (barisKredit && !caption.includes('CC BY')) throw new Error(`Caption ${k} belum memuat kredit aset 3D. Tambahkan baris ini (dari ${kredit}):\n${barisKredit}`)
           if (opsi.coba) { console.log(`[coba] ${k}: ${gambar ? gambar.join(', ') : video}\n--- caption ---\n${caption}\n---------------`); continue }
           console.log(`${k}: mengunggah ${isi} ...`)
           const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption, gambar })

@@ -202,27 +202,48 @@ export async function ambil(kode) {
   throw new Error(`Sumber tidak dikenal: ${sumber} (polyhaven, hdri, tekstur, simready, gso, sketchfab).`);
 }
 
-// ---------- kredit: aset apa saja yang dipakai adegan, untuk kredit.md dan caption ----------
+// ---------- kredit: aset apa saja yang dipakai adegan, untuk kredit.md dan halaman Credits situs ----------
 export function kreditAdegan(folderAdegan) {
   const teks = fs.readdirSync(folderAdegan).filter((f) => /\.m?js$/.test(f)).map((f) => fs.readFileSync(path.join(folderAdegan, f), 'utf8')).join('\n');
   const semua = bacaKredit();
   return Object.entries(semua).filter(([p]) => teks.includes(p)).map(([p, k]) => ({ path: p, ...k }));
 }
-// Satu baris untuk caption: CC BY wajib menyebut karya, kreator, dan lisensinya; CC0 tidak wajib.
-export function barisCaption(daftar) {
-  const by = daftar.filter((k) => k.lisensi === CC_BY);
-  if (!by.length) return '';
-  const nama = [...new Set(by.map((k) => (k.sumber === 'Sketchfab' ? `"${k.judul}" oleh ${k.kreator} (Sketchfab)` : `${k.sumber} (${k.kreator})`)))];
-  return `Model 3D: ${nama.join(', ')}, ${CC_BY}.`;
+
+// Kredit tayang di halaman Credits situs Unlayer (repo GitHub Pages terpisah), bukan di caption:
+// keputusan Pak Ricko 15 Des 2026, sama seperti kitabedah.id/kredit.
+export const dirSitus = () => process.env.UNLAYER_SITUS ?? path.join(os.homedir(), 'Documents', 'Coding', 'unlayer-id.github.io');
+export const URL_KREDIT = 'https://unlayer-id.github.io/kredit.html';
+export const fileKreditSitus = () => path.join(dirSitus(), 'kredit.json');
+const episodeDari = (p) => { const m = /(?:^|[\\/])(?:UNL-|Episode )(\d{3,})(?=[\\/ ]|$)/i.exec(p); return m ? 'UNL-' + m[1] : ''; };
+
+/** Tambahkan aset ke kredit.json situs (dengan episode pemakainya), lalu commit + push kalau ada perubahan. */
+export function terbitKredit(daftar, episode) {
+  const situs = dirSitus(), f = fileKreditSitus(), adaGit = fs.existsSync(path.join(situs, '.git'));
+  if (!fs.existsSync(situs)) throw new Error(`Repo situs tidak ada: ${situs}`);
+  const git = (...a) => { const r = spawnSync('git', ['-C', situs, ...a], { encoding: 'utf8' }); if (r.status) throw new Error(`git ${a[0]} di repo situs gagal: ${(r.stderr || r.stdout).trim()}`); };
+  if (adaGit) git('pull', '--rebase', '--autostash', '-q');   // Kokom juga menulis produk.json di repo ini
+  const lama = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '', isi = lama ? JSON.parse(lama) : { aset: [] };
+  for (const k of daftar) {
+    let a = isi.aset.find((x) => x.sumber === k.sumber && x.judul === k.judul && x.url === k.url);
+    if (!a) isi.aset.push((a = { sumber: k.sumber, judul: k.judul, kreator: k.kreator, lisensi: k.lisensi, url: k.url, episode: [] }));
+    if (!a.episode.includes(episode)) a.episode.push(episode);
+  }
+  const baru = JSON.stringify(isi, null, 1) + '\n';
+  if (baru === lama) return false;
+  fs.writeFileSync(f, baru);
+  if (adaGit) { git('add', 'kredit.json'); git('commit', '-q', '-m', `Kredit aset 3D ${episode}`, '--', 'kredit.json'); git('push', '-q'); }
+  return true;
 }
+
 export function tulisKredit(folderAdegan) {
-  const daftar = kreditAdegan(folderAdegan), caption = barisCaption(daftar);
+  const episode = episodeDari(path.resolve(folderAdegan));
+  if (!episode) throw new Error(`${folderAdegan} bukan folder episode (UNL-NNN atau "Episode NNN - ..."): kredit tidak tahu episodenya.`);
+  const daftar = kreditAdegan(folderAdegan), terbit = terbitKredit(daftar, episode);
   const f = path.join(path.dirname(path.resolve(folderAdegan)), 'kredit.md');
-  const isi = ['# Kredit aset 3D', '', 'Dibuat `produksi/aset.mjs kredit`. Baris caption di bawah **wajib** ikut caption tiap postingan kalau ada aset CC BY.', '',
-    ...daftar.map((k) => `- \`${k.path}\`: ${k.judul} karya ${k.kreator || '-'}, ${k.sumber}, ${k.lisensi}, ${k.url}`), '',
-    caption ? `Baris caption: ${caption}` : 'Baris caption: (tidak perlu, semua aset CC0)', ''].join('\n');
+  const isi = ['# Kredit aset 3D', '', `Dibuat \`produksi/aset.mjs kredit\`. Episode ${episode}; semua aset di bawah tercatat di ${URL_KREDIT} (tidak perlu di caption).`, '',
+    ...daftar.map((k) => `- \`${k.path}\`: ${k.judul} karya ${k.kreator || '-'}, ${k.sumber}, ${k.lisensi}, ${k.url}`), ''].join('\n');
   fs.writeFileSync(f, isi);
-  return { file: f, daftar, caption };
+  return { file: f, daftar, episode, terbit };
 }
 
 // ---------- CLI ----------
@@ -230,7 +251,7 @@ const BANTUAN = `Pakai:
   node produksi/aset.mjs cari <kata...> [--sumber polyhaven,simready,gso,sketchfab] [--jenis model|hdri|tekstur] [--n 5] [--gambar <jpg>]
       kata dalam bahasa Inggris (kettle, broom, brick, asphalt, night sky ...)
   node produksi/aset.mjs ambil <kode...>          kode dari hasil cari, mis. simready:kitchenware_kettle_a01 hdri:kloppenheim_07_puresky
-  node produksi/aset.mjs kredit <folder-adegan>   tulis kredit.md di folder episode + baris caption
+  node produksi/aset.mjs kredit <folder-adegan>   tulis kredit.md di folder episode + terbitkan di halaman Credits situs
 Gudang: ${dirAset()}`;
 
 async function utama(argv) {
@@ -249,8 +270,8 @@ async function utama(argv) {
       console.log(`${k} -> ${p}\n  di adegan: ${pakai}   (import dari 'kit/aset.js')`);
     }
   } else if (perintah === 'kredit' && pos.length === 1) {
-    const { file, daftar, caption } = tulisKredit(pos[0]);
-    console.log(`${file}: ${daftar.length} aset${caption ? `\n${caption}` : ''}`);
+    const { file, daftar, episode, terbit } = tulisKredit(pos[0]);
+    console.log(`${file}: ${daftar.length} aset ${episode}. Halaman Credits ${terbit ? 'diperbarui' : 'sudah lengkap'}: ${URL_KREDIT}`);
   } else { console.log(BANTUAN); process.exit(perintah ? 2 : 0); }
 }
 

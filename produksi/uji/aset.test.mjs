@@ -33,7 +33,7 @@ function serverTiruan() {
   return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok({ srv, tanya, a: `http://127.0.0.1:${srv.address().port}` })));
 }
 
-test('gudang aset: cari lintas sumber, tolak NonCommercial, ambil + kredit + baris caption', async () => {
+test('gudang aset: cari lintas sumber, tolak NonCommercial, ambil + kredit ke halaman Credits situs', async () => {
   const { srv, tanya, a } = await serverTiruan();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-aset-'));
   Object.assign(process.env, { UNLAYER_ASET: path.join(tmp, 'gudang'), UNLAYER_POLYHAVEN_API: `${a}/ph`, UNLAYER_POLYHAVEN_CDN: `${a}/cdn`,
@@ -60,12 +60,22 @@ test('gudang aset: cari lintas sumber, tolak NonCommercial, ambil + kredit + bar
     await assert.rejects(A.ambil('sketchfab:nc1'), /NonCommercial.*tidak boleh/);
     await assert.rejects(A.ambil('simready:../../x'), /Kode tidak sah/);
 
-    // kredit: hanya aset yang disebut adegan; CC BY masuk baris caption, CC0 tidak wajib
+    // kredit: hanya aset yang disebut adegan, masuk kredit.md dan kredit.json situs (halaman Credits) dengan episodenya
+    const situs = path.join(tmp, 'situs'); fs.mkdirSync(situs); process.env.UNLAYER_SITUS = situs;
     const adegan = path.join(tmp, 'Episode 099 - Uji', 'scene'); fs.mkdirSync(adegan, { recursive: true });
     fs.writeFileSync(path.join(adegan, 'adegan.js'), "muatModel('simready/bucket_utility_gray_a01.glb'); muatModel('sketchfab/bebas1/bebas1.glb'); muatModel('polyhaven/potted_plant_01/potted_plant_01.gltf');");
     const k = A.tulisKredit(adegan);
-    assert.equal(k.daftar.length, 3);
-    assert.equal(k.caption, 'Model 3D: NVIDIA SimReady (NVIDIA), "Scooter Matic" oleh Ana (Sketchfab), CC BY 4.0.');
+    assert.equal(k.daftar.length, 3); assert.equal(k.episode, 'UNL-099'); assert.equal(k.terbit, true);
     assert.match(fs.readFileSync(path.join(tmp, 'Episode 099 - Uji', 'kredit.md'), 'utf8'), /Potted Plant 01 karya Rico Cilliers, Poly Haven, CC0/);
+    const diSitus = () => JSON.parse(fs.readFileSync(path.join(situs, 'kredit.json'), 'utf8')).aset;
+    assert.deepEqual(diSitus().map((a) => [a.judul, a.kreator, a.lisensi, a.episode]).sort(), [
+      ['Potted Plant 01', 'Rico Cilliers', 'CC0', ['UNL-099']], ['Scooter Matic', 'Ana', 'CC BY 4.0', ['UNL-099']], ['bucket_utility_gray_a01', 'NVIDIA', 'CC BY 4.0', ['UNL-099']]]);
+    assert.equal(A.tulisKredit(adegan).terbit, false, 'dijalankan ulang tidak menggandakan');
+    const lain = path.join(tmp, 'UNL-100', 'scene'); fs.mkdirSync(lain, { recursive: true });
+    fs.writeFileSync(path.join(lain, 'adegan.js'), "muatModel('sketchfab/bebas1/bebas1.glb');");
+    A.tulisKredit(lain);
+    assert.deepEqual(diSitus().find((a) => a.judul === 'Scooter Matic').episode, ['UNL-099', 'UNL-100'], 'aset dipakai ulang: episode ditambahkan, bukan baris baru');
+    assert.equal(diSitus().length, 3);
+    assert.throws(() => A.tulisKredit(path.join(tmp, 'gudang')), /bukan folder episode/);
   } finally { srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
 });
