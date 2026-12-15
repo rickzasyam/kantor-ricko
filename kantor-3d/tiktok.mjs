@@ -42,6 +42,21 @@ export { jsonAtauGalat }
 const api = (jalur, token, isi) => fetch(`${API()}${jalur}`, { method: 'POST', body: JSON.stringify(isi ?? {}), headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8' } })
 
 /** Potongan unggah aturan TikTok: <= 64 MB satu potong; lebih besar dipotong 10 MB, sisa ikut potongan terakhir. */
+// Link pendek (vt./vm.tiktok.com, dari tombol Share aplikasi) tidak memuat nomor video, padahal
+// tarik metrik membaca nomor itu dari link. Ikuti redirect-nya sampai ketemu /@akun/video/<nomor>.
+export async function linkLengkap(url, ambil = fetch) {
+  const POS = /\/(video|photo)\/\d+/
+  let u = new URL(url)
+  for (let i = 0; i < 5 && !POS.test(u.pathname); i++) {
+    let ke = null
+    try { ke = (await ambil(u.href, { redirect: 'manual', signal: AbortSignal.timeout(8000) })).headers.get('location') } catch {}
+    if (!ke) break
+    u = new URL(ke, u)
+  }
+  if (!/(^|\.)tiktok\.com$/.test(u.hostname) || !POS.test(u.pathname)) throw new Error("Couldn't open that TikTok link. Open the post in a browser and paste the full link (tiktok.com/@.../video/...).")
+  return 'https://www.tiktok.com' + u.pathname.match(/^.*?\/(video|photo)\/\d+/)[0]
+}
+
 export function potongan(ukuran) {
   if (ukuran <= 64 * MB) return { chunk_size: ukuran, total_chunk_count: 1 }
   return { chunk_size: 10 * MB, total_chunk_count: Math.floor(ukuran / (10 * MB)) }
