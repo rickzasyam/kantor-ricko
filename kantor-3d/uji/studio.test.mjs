@@ -98,8 +98,12 @@ test('tayang ditolak sebelum gerbang final disetujui; metrik dan tahap divalidas
   galat(() => S.setTayang(db, id, 'tiktok', { status: 'aneh' }), /Status/)
   galat(() => S.setTayang(db, id, 'x', { status: 'belum' }), /Kanal/)
   S.mintaOke(db, id, 'final', { versi: 'v01' }); S.putus(db, id, 'final', 'v01', 'setuju')
+  S.setTayang(db, id, 'youtube', { status: 'dijadwalkan' })
+  S.setTayang(db, id, 'tiktok', { status: 'tayang', jenis: 'cuplikan', url: 'https://t.example/c' })
+  assert.equal(S.lihat(db, id).episode.tahap, 'siap')                      // draf dan turunan belum memindahkan kartu
   S.setTayang(db, id, 'tiktok', { status: 'tayang', url: 'https://t.example/1' })
-  const t = S.lihat(db, id).tayang[0]
+  assert.equal(S.lihat(db, id).episode.tahap, 'tayang')                    // postingan utama tayang -> Published
+  const t = S.lihat(db, id).tayang.find(x => x.kanal === 'tiktok' && x.jenis === 'utama')
   assert.deepEqual([t.status, t.url], ['tayang', 'https://t.example/1']); assert.ok(t.waktu)
   S.catatMetrik(db, id, 'tiktok', { tayangan: '1200', suka: '30' })
   assert.equal(db.prepare('SELECT tayangan, suka, komentar FROM metrik').get().tayangan, 1200)
