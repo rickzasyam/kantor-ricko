@@ -42,11 +42,22 @@ async function tunggu(cek, batasMs = 15 * 60e3) {
   }
 }
 
+const COBA_IG = 5
+
 export async function unggahInstagram({ igUserId, token, video, caption }) {
   const buf = fs.readFileSync(video)
-  const wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true' } })
-  // Galat ini muncul untuk video 55 dtk (50 dtk lolos, diuji 14 Des 2026); Meta tidak menyebut alasannya.
-  await kirimBerkas(wadah.uri, token, buf).catch(e => { throw /Request processing failed/.test(e.message) ? new Error(`${e.message}. Kemungkinan video lebih dari 50 detik: Instagram menolak video sepanjang itu lewat unggah otomatis. Unggah manual dari aplikasi Instagram, atau potong video ke maksimal 50 detik.`) : e })
+  // rupload Instagram kadang menolak berkas yang sama secara acak ("Request processing failed"): uji 15 Des 2026,
+  // file 48,5 dtk yang sama gagal 1 dari 3 kali, video 50 dtk lolos lalu gagal. Wadah yang ditolak tidak bisa
+  // dipakai lagi, jadi tiap percobaan membuat wadah baru (wadah yang tak diterbitkan hangus sendiri dalam 24 jam).
+  let wadah
+  for (let ke = 1; ; ke++) {
+    wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true' } })
+    try { await kirimBerkas(wadah.uri, token, buf); break } catch (e) {
+      if (!/Request processing failed/.test(e.message)) throw e
+      if (ke === COBA_IG) throw new Error(`${e.message} (${COBA_IG} kali berturut-turut). Ini gangguan di server Instagram, bukan file atau durasi video. Coba lagi 15-30 menit kemudian; kalau tetap gagal, unggah manual dari aplikasi Instagram.`)
+      await new Promise(r => setTimeout(r, JEDA() * 6))
+    }
+  }
   await tunggu(async () => {
     const s = await graf(wadah.id, { token, param: { fields: 'status_code,status' } })
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error(`Instagram menolak video: ${s.status ?? s.status_code}`)

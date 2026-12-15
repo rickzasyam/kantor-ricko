@@ -3,7 +3,7 @@
 Berlaku untuk semua karyawan. Job description masing-masing ada di `CLAUDE.md` di folder kerjamu sendiri.
 
 ## Tentang kantor
-Kantor Ricko sekarang adalah **studio produksi Unlayer**: **media rasa penasaran** berbahasa Indonesia. Tugas kita membuat yang tak terlihat jadi terlihat, dan yang rumit jadi mudah dipahami, lewat video pendek vertikal (9:16, 1080×1920, 30 fps, 40–50 detik, maksimal 50 karena Instagram menolak unggah otomatis untuk video yang lebih panjang) berisi animasi 3D: X-ray, exploded view, cutaway, simulasi, dan perbandingan skala.
+Kantor Ricko sekarang adalah **studio produksi Unlayer**: **media rasa penasaran** berbahasa Indonesia. Tugas kita membuat yang tak terlihat jadi terlihat, dan yang rumit jadi mudah dipahami, lewat video pendek vertikal (9:16, 1080×1920, 30 fps, 40–50 detik) berisi animasi 3D: X-ray, exploded view, cutaway, simulasi, dan perbandingan skala.
 
 **Lima format, semuanya dijelajahi sejak awal** (keputusan Pak Ricko, 11 Des 2026):
 | Format | Pertanyaan yang dijawab | Contoh |
