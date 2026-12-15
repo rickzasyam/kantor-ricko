@@ -17,7 +17,7 @@ process.env.KANTOR_META_JEDA = '5'
 
 // --- Graph API tiruan ---
 const catat = { unggah: [], panggil: [] }
-let rusak = false, cekIg = 0, igGagal = false
+let rusak = false, cekIg = 0, igGagal = 0   // igGagal = berapa unggahan IG berikutnya yang ditolak
 const tiruan = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), potong = []
   for await (const c of req) potong.push(c)
@@ -26,7 +26,7 @@ const tiruan = http.createServer(async (req, res) => {
   const j = u.pathname.replace(/^\/graph\//, '')
   catat.panggil.push(`${req.method} ${j} ${p.get('access_token') ?? ''}`)
   if (u.pathname.startsWith('/rupload/')) { catat.unggah.push({ jalur: u.pathname, auth: req.headers.authorization, offset: req.headers.offset, ukuran: req.headers.file_size, panjang: badan.length })
-    if (igGagal && u.pathname.includes('ig-api-upload')) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ debug_info: { retriable: false, type: 'ProcessingFailedError', message: 'Request processing failed' } })) }
+    if (igGagal > 0 && u.pathname.includes('ig-api-upload') && igGagal--) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ debug_info: { retriable: false, type: 'ProcessingFailedError', message: 'Request processing failed' } })) }
     return kirim({ success: true }) }
   if (rusak) return kirim({ error: { message: `Invalid token ${p.get('access_token')}` } })
   if (j === 'oauth/access_token') return kirim({ access_token: p.get('code') === 'KODE' ? 'PENDEK' : p.get('fb_exchange_token') === 'PENDEK' ? 'PANJANG' : 'SALAH' })
@@ -89,10 +89,16 @@ test('unggah Reels Instagram + Facebook: rupload dengan ukuran berkas utuh, tung
   await assert.rejects(M.unggahKe('youtube', { video, caption: 'x' }), /belum tersedia/)
 })
 
-test('Instagram menolak video panjang: galat menyebut batas 50 detik dan jalan keluarnya', async () => {
-  igGagal = true
-  try { await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /Request processing failed\. Kemungkinan video lebih dari 50 detik.*aplikasi Instagram/) }
-  finally { igGagal = false }
+test('Instagram menolak acak: coba ulang dengan wadah baru, menyerah setelah 5 kali dengan jalan keluar', async () => {
+  catat.unggah.length = 0
+  igGagal = 2
+  assert.deepEqual(await M.unggahKe('instagram', { video, caption: 'x' }), { id: 'M1', url: 'https://www.instagram.com/reel/abc/' })
+  assert.equal(catat.unggah.length, 3)
+  catat.unggah.length = 0
+  igGagal = 99
+  try { await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /Request processing failed \(5 kali berturut-turut\).*bukan file atau durasi.*aplikasi Instagram/) }
+  finally { igGagal = 0 }
+  assert.equal(catat.unggah.length, 5)
 })
 
 test('galat Meta tidak pernah memuat token', async () => {

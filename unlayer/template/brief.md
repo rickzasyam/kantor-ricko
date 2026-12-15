@@ -20,7 +20,7 @@ What If / How It Works / Hidden Facts / Extreme Comparison / Deep Dive · Sensit
 <kartu produk singkat / "tanpa produk"; model yang sama atau contoh sejenis>
 
 ## Format
-Durasi target: <15–20 dtk cuplikan / 40–50 dtk episode, maks 50> · Kanal: TikTok, Instagram, YouTube, Facebook
+Durasi target: <15–20 dtk cuplikan / 40–50 dtk episode> · Kanal: TikTok, Instagram, YouTube, Facebook
 
 ## Satu hal kreatif yang diuji di episode ini
 <mis. hook langsung aksi mekanis>

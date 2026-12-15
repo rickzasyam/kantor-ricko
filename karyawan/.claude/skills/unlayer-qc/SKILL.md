@@ -6,7 +6,7 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
 # QC Unlayer
 
 ## Cara memeriksa
-1. Cek teknis: `ffprobe` → 1080×1920 (preview boleh 720×1280), 30 fps, ada trek audio, durasi 40–50 detik (lebih dari 50 detik = gagal: Instagram tidak bisa diunggah otomatis).
+1. Cek teknis: `ffprobe` → 1080×1920 (preview boleh 720×1280), 30 fps, ada trek audio, durasi 40–50 detik.
 2. **Putaran 1, dengan suara**: cerita, ritme, sinkronisasi kata pemicu ↔ gerak, kejelasan pengucapan.
 3. **Putaran 2, tanpa suara**: apakah gambar + subtitle saja sudah menjelaskan; label terbaca di ukuran HP.
 4. Lembar kontak / frame kunci (skill `eyes`): hook, momen potongan, jawaban; zoom sambungan kritis.

@@ -7,7 +7,6 @@ description: Menulis naskah narasi Unlayer (script.md + beats.csv) untuk video U
 
 ## Struktur (40–50 detik ≈ 110–135 kata, ±10–14 beat)
 
-Batas keras 50 detik untuk video final: Instagram menolak unggah otomatis (API) untuk video 55 detik, sedangkan 50 detik lolos (diuji 14 Des 2026).
 | Bagian | Waktu | Isi |
 |---|---|---|
 | Hook | 0–2/3 dtk | Pertanyaan atau kejanggalan yang dekat dengan pengalaman penonton. Tanpa salam, tanpa "halo guys". |
