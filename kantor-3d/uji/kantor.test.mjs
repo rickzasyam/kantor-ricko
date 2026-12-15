@@ -85,6 +85,16 @@ test('server: membaca kantor tiruan, menjaga API dengan token, menyimpan pilihan
   tulis(path.join(home, '.claude', 'sessions', '2.json'), JSON.stringify({ pid: 999999, sessionId: 'mati', cwd, name: 'kokom', status: 'busy' }))   // proses sudah mati
   tulis(path.join(home, '.claude', 'projects', cwd.replace(/[^A-Za-z0-9]/g, '-'), 'abc.jsonl'),
     JSON.stringify({ type: 'assistant', message: { usage: { input_tokens: 50000 }, content: [{ type: 'tool_use', id: 't1', name: 'mcp__claude_ai_Google_Sheets__get_values', input: { range: 'Data!A1:H50' } }] } }) + '\n')
+  // "shell" = giliran selesai, perintah latar masih jalan: render Joko tampil bekerja, penjaga Pak Asep tidak.
+  const latar = (id, sesiId, ...baris) => {
+    const c = path.join(root, 'karyawan', id)
+    tulis(path.join(home, '.claude', 'sessions', sesiId + '.json'), JSON.stringify({ pid: process.pid, sessionId: sesiId, cwd: c, name: id, status: 'shell', startedAt: 1 }))
+    tulis(path.join(home, '.claude', 'projects', c.replace(/[^A-Za-z0-9]/g, '-'), sesiId + '.jsonl'), baris.map(b => JSON.stringify(b)).join('\n') + '\n')
+  }
+  const bash = (id, input) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'Bash', input: { run_in_background: true, ...input } }] } })
+  const selesai = id => ({ type: 'user', message: { content: `<task-notification>\n<task-id>x</task-id>\n<tool-use-id>${id}</tool-use-id>\n<status>completed</status>\n</task-notification>` } })
+  latar('joko', 'jk', bash('r1', { command: 'node rakit.mjs', description: 'Render final UNL-014' }), bash('r2', { command: 'node cek.mjs', description: 'Scan frames' }), selesai('r2'))
+  latar('pak-asep', 'pa', bash('p0', { command: 'node x.mjs', description: 'Old job' }), selesai('p0'), bash('p1', { command: 'node ../../tools/unlayer.mjs tunggu', description: 'Penjaga' }))
   assert.equal(dirKantor(), path.join(home, '.kantor-ricko'))
   assert.ok(!fs.existsSync(path.join(home, '.pixel-agents')), 'tidak memakai folder Pixel Agents')
 
@@ -99,6 +109,9 @@ test('server: membaca kantor tiruan, menjaga API dengan token, menyimpan pilihan
     const ujang = k.karyawan.find(a => a.id === 'ujang')
     assert.deepEqual([ujang.hadir, ujang.status, ujang.kegiatan, ujang.konteks], [true, 'working', 'Reading Google Sheets (Data!A1:H50)', 25])
     assert.equal(k.karyawan.find(a => a.id === 'kokom').hadir, false, 'sesi yang prosesnya mati tidak dihitung')
+    const joko = k.karyawan.find(a => a.id === 'joko'), asep = k.karyawan.find(a => a.id === 'pak-asep')
+    assert.deepEqual([joko.status, joko.kegiatan], ['working', 'Render final UNL-014'], 'perintah latar yang selesai tidak dihitung')
+    assert.deepEqual([asep.status, asep.kegiatan], ['idle', ''], 'penjaga jadwal bukan pekerjaan')
 
     const pos = (jalur, isi) => fetch(dasar + jalur, { method: 'POST', headers: { ...kunci, 'Content-Type': 'application/json' }, body: JSON.stringify(isi) })
     assert.equal((await pos('/api/karyawan/ujang', { model: 'sonnet', jobdesk: ['  Cek  stok tiap Senin '] })).status, 200)

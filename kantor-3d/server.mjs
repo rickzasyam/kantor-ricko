@@ -102,39 +102,52 @@ function bacaSesi() {
 }
 
 const ekorCache = new Map()
-/** Dari ekor transkrip sesi: tool yang sedang berjalan (kalau ada) dan persen konteks terpakai. */
+// Penjaga jadwal Pak Asep (unlayer.mjs tunggu) selalu menyala di latar; itu bukan "sedang bekerja".
+const PENJAGA = /unlayer\.mjs["']?\s+tunggu/
+
+/** Dari ekor transkrip sesi: tool yang sedang berjalan (kalau ada), pekerjaan latar yang belum selesai, dan persen konteks terpakai. */
 function bacaEkor(sesi) {
   const file = path.join(os.homedir(), '.claude', 'projects', String(sesi.cwd).replace(/[^A-Za-z0-9]/g, '-'), `${sesi.sessionId}.jsonl`)
   let st
   try { st = fs.statSync(file) } catch { return { kegiatan: '', konteks: null } }
   const lama = ekorCache.get(file)
   if (lama && lama.size === st.size && lama.mtime === st.mtimeMs) return lama.hasil
+  // shortcut: pekerjaan latar yang dimulai sebelum 128 KB terakhir transkrip tidak terlihat (tampil idle); baca lebih jauh kalau sering terjadi.
   const panjang = Math.min(st.size, 128 * 1024), buf = Buffer.alloc(panjang)
   const fd = fs.openSync(file, 'r')
   try { fs.readSync(fd, buf, 0, panjang, st.size - panjang) } finally { fs.closeSync(fd) }
   let alat = null, konteks = null
+  const latar = new Map()   // id tool_use -> input perintah yang berjalan di latar belakang
   for (const baris of buf.toString('utf8').split('\n')) {
     let e
     try { e = JSON.parse(baris) } catch { continue }   // baris pertama ekor biasanya terpotong
+    // Claude Code mengabari pekerjaan latar yang selesai lewat <task-notification> berisi id tool_use-nya.
+    if (baris.includes('<task-notification>')) for (const m of baris.matchAll(/<tool-use-id>([\w-]+)<\/tool-use-id>/g)) latar.delete(m[1])
     if (e.isSidechain || !e.message) continue
     const isi = Array.isArray(e.message.content) ? e.message.content : []
     if (e.type === 'assistant') {
       const u = e.message.usage
       if (u) konteks = Math.min(100, Math.round(((u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0)) / JENDELA_KONTEKS * 100))
-      for (const b of isi) if (b.type === 'tool_use') alat = b
+      for (const b of isi) if (b.type === 'tool_use') {
+        alat = b
+        if ((b.name === 'Bash' || b.name === 'PowerShell') && b.input?.run_in_background && !PENJAGA.test(b.input.command || '')) latar.set(b.id, b.input)
+      }
       if (!isi.some(b => b.type === 'tool_use')) alat = null
     } else if (e.type === 'user') {
       if (alat && isi.some(b => b.type === 'tool_result' && b.tool_use_id === alat.id)) alat = null
     }
   }
-  const hasil = { kegiatan: alat ? statusAlat(alat.name, alat.input) : '', konteks }
+  const terakhir = [...latar.values()].pop()
+  const hasil = { kegiatan: alat ? statusAlat(alat.name, alat.input) : '', latar: terakhir ? statusAlat('Bash', terakhir) : '', konteks }
   ekorCache.set(file, { size: st.size, mtime: st.mtimeMs, hasil })
   if (ekorCache.size > 40) ekorCache.delete(ekorCache.keys().next().value)
   return hasil
 }
 
-function statusSesi(s) {
+function statusSesi(s, ekor) {
   if (s.status === 'busy') return 'working'
+  // "shell" = giliran selesai tapi perintah latar (mis. render) masih jalan.
+  if (s.status === 'shell') return ekor.latar ? 'working' : 'idle'
   if (s.status === 'waiting') return /permission/i.test(s.waitingFor || '') ? 'approval' : 'waiting'
   return 'idle'
 }
@@ -147,8 +160,9 @@ export function bangunKeadaan() {
     // Pemilik bisa punya beberapa sesi: tampil bekerja kalau salah satunya bekerja.
     const utama = s.find(x => x.status === 'busy') ?? s.find(x => x.status === 'waiting') ?? s[0]
     if (!utama) return { id, nama, jabatan, hadir: false, status: 'off', kegiatan: '', konteks: null }
-    const status = statusSesi(utama), ekor = bacaEkor(utama)
-    return { id, nama, jabatan, hadir: true, status, kegiatan: status === 'working' ? ekor.kegiatan : '', konteks: ekor.konteks }
+    const ekor = bacaEkor(utama), status = statusSesi(utama, ekor)
+    const kegiatan = status !== 'working' ? '' : utama.status === 'shell' ? ekor.latar : ekor.kegiatan
+    return { id, nama, jabatan, hadir: true, status, kegiatan, konteks: ekor.konteks }
   }
   const daftar = roster()
   const ids = new Set(daftar.map(k => k.id))
