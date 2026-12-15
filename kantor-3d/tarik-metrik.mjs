@@ -92,6 +92,12 @@ async function tiktok(url) {
   return { tayangan: v.view_count, suka: v.like_count, komentar: v.comment_count, bagikan: v.share_count }
 }
 
+/** 20 video terbaru di akun TikTok (baca saja), untuk mencocokkan draf yang sudah di-Post Pak Ricko. */
+export async function videoTiktokTerbaru() {
+  izinTiktok('video.list')
+  return (await apiTiktok('/v2/video/list/?fields=id,title,video_description,create_time,share_url,duration', { max_count: 20 })).videos ?? []
+}
+
 const TARIK = { youtube, instagram, facebook, tiktok }
 export const tarik = (kanal, url) => TARIK[kanal](url)
 

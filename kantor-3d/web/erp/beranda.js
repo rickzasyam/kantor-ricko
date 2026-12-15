@@ -1,22 +1,24 @@
 // Halaman Home: yang perlu Pak Ricko dulu (persetujuan + karyawan yang tertahan di terminal), lalu
 // tim saat ini, angka kunci, diagram alur (episode per tahap dan PIC, alur.js), aktivitas (log Task Control + interkom), jadwal
-// berikutnya, dan kuota Claude. Tiap panel digambar ulang hanya saat datanya sendiri berubah.
-import { h, pil, lalu, angka, ringkas, panel, kosong, memuat, galat, avatar, lencana, gambarSaatAman } from './ui.js'
-import { toko, ambil, segarkanStudio, menunggu, tertahan, namaOrang, TAHAP_AKTIF } from './data.js'
+// berikutnya, kuota Claude, dan Ready to post (draf TikTok, YouTube private, unggahan manual, postingan gagal). Tiap panel digambar ulang hanya saat datanya sendiri berubah.
+import { h, pil, lalu, angka, ringkas, panel, kosong, memuat, galat, avatar, lencana, gambarSaatAman, tombol, salin, kabar, barisPath, waktu } from './ui.js'
+import { toko, ambil, api, segarkanStudio, menunggu, tertahan, namaOrang, TAHAP_AKTIF } from './data.js'
+import { tombolBerkas, bisaDibuka } from './penampil.js'
 import { kartuPersetujuan } from './persetujuan.js'
 import { biayaBulanIni, rupiah, jumlahRp, tokenBaris } from './pengeluaran.js'
 import { diagramAlur } from './alur.js'
-import { statusOrang, kuotaRinci, daftarAktivitas, teksKapan, berikutnya, teksJadwal } from './bersama.js'
+import { statusOrang, kuotaRinci, daftarAktivitas, teksKapan, berikutnya, teksJadwal, KANAL, JENIS_POSTING } from './bersama.js'
 
 export function pasang(wadah, rute, ctx) {
   const perlu = panel('Needs you', { id: 'perlu-kamu', kelas: 'panel-perlu' })
+  const siap = panel('Ready to post', { id: 'siap-post', kelas: 'panel-siap' })
   const tim = panel('Team', { id: 'tim-kini', tautan: ['Team', '#/team'] })
   const pipa = panel('Pipeline', { id: 'pipa', kelas: 'panel-alur', tautan: ['Production', '#/production'] })
   const aktivitas = panel('Activity', { id: 'aktivitas', tautan: ['All activity', '#/production/activity'] })
   const jadwal = panel('Up next', { id: 'jadwal-berikut', tautan: ['Schedule', '#/production/schedule'] })
   const kuota = panel('Claude quota', { id: 'kuota-panel' })
   const kpi = h('section', { class: 'kpi', 'aria-label': 'Key numbers' })
-  wadah.append(h('div', 'beranda', perlu.akar, tim.akar, kpi, pipa.akar, h('div', 'kolom', aktivitas.akar), h('div', 'kolom', jadwal.akar, kuota.akar)))
+  wadah.append(h('div', 'beranda', perlu.akar, tim.akar, siap.akar, kpi, pipa.akar, h('div', 'kolom', aktivitas.akar), h('div', 'kolom', jadwal.akar, kuota.akar)))
 
   let dokumen = {}   // dokumen per episode dari /api/konten, untuk tautan "baca dulu" di kartu persetujuan
   ambil('konten').then(d => { dokumen = Object.fromEntries(d.episode.map(e => [e.id, e.dokumen])); tandaSetuju = ''; gambarPerlu() }).catch(() => {})
@@ -121,13 +123,79 @@ export function pasang(wadah, rute, ctx) {
       h('div', 'jadwal-apa', h('b', '', j.nama), h('span', '', `${namaOrang(j.karyawan)} · ${teksJadwal(j)}`))))))
   }
 
+  // --- Ready to post: tugas posting Pak Ricko. Digambar ulang hanya kalau barisnya berubah (klik/ketikan tidak hilang). ---
+  const namaKanal = Object.fromEntries(KANAL)
+  let tandaSiap = null, isian = ''   // isian = baris yang sedang diisi link-nya (episode|kanal|jenis)
+  const kunci = t => `${t.episode}|${t.kanal}|${t.jenis}`
+  const namaPosting = t => `${namaKanal[t.kanal]} ${(JENIS_POSTING[t.jenis] ?? t.jenis).toLowerCase()}`
+  const ulangSiap = () => { tandaSiap = null; gambarSiap() }
+  function judulPosting(t, s) {
+    const e = s.episode.find(x => x.id === t.episode)
+    return h('div', 'siap-judul', h('b', '', `${e?.nomor ? '#' + e.nomor + ' · ' : ''}${e?.judul ?? t.episode}`),
+      h('span', 'redup', ` · ${namaPosting(t)}${t.durasi ? ` · ${Math.round(t.durasi)} s` : ''}`))
+  }
+  function petunjuk(t) {
+    if (t.status === 'gagal') return t.catatan || 'Upload failed.'
+    if (t.kanal === 'tiktok' && t.status === 'dijadwalkan') return `In your TikTok drafts${t.diunggah ? ' since ' + waktu(t.diunggah) : ''}. Paste the caption and post it; it's picked up here on its own.`
+    if (t.kanal === 'youtube' && t.status === 'dijadwalkan') return 'Uploaded as private. Set it to Public in YouTube Studio, then press Done.'
+    if (t.status === 'dijadwalkan') return `Scheduled${t.waktu ? ' for ' + waktu(t.waktu) : ''}. Press Done and paste the link once it is live.`
+    return `Upload it from the ${namaKanal[t.kanal]} app, then press Done and paste the link.`
+  }
+  function barisSiap(t, s) {
+    const aksi = h('div', 'siap-aksi')
+    if (isian === kunci(t)) {
+      const masukan = h('input', { type: 'url', class: 'masuk', placeholder: `https://www.${t.kanal}.com/...`, 'aria-label': 'Link of the post' })
+      const simpan = () => api('studio/tayang', { episode: t.episode, kanal: t.kanal, jenis: t.jenis, url: masukan.value })
+        .then(() => { isian = ''; masukan.blur(); kabar('Marked as posted'); ulangSiap(); segarkanStudio() }).catch(e => kabar(e.message, 'gagal'))
+      masukan.addEventListener('keydown', e => { if (e.key === 'Enter') simpan(); if (e.key === 'Escape') { isian = ''; masukan.blur(); ulangSiap() } })
+      aksi.append(masukan, tombol('Save', { kelas: 'kecil utama', onclick: simpan }), tombol('', { ikon: 'x', kelas: 'kecil ikon-saja', label: 'Cancel', onclick: () => { isian = ''; ulangSiap() } }))
+      setTimeout(() => masukan.focus())
+    } else {
+      if (t.caption) aksi.append(tombol('Caption', { ikon: 'copy', kelas: 'kecil', tip: 'Copy caption', onclick: () => salin(t.caption) }))
+      if (t.berkas && bisaDibuka(t.berkas)) aksi.append(tombolBerkas(t.berkas, 'File'))
+      if (t.url && t.kanal === 'youtube') aksi.append(h('a', { class: 'tombol kecil', href: t.url, target: '_blank', rel: 'noopener noreferrer' }, 'Open'))
+      aksi.append(tombol('Done', { ikon: 'check', kelas: 'kecil', tip: 'I posted it: paste the link', onclick: () => { isian = kunci(t); ulangSiap() } }))
+    }
+    // baris "Label:" dari publish.md (konten AI / komersial) yang ikut dicatat saat draf dikirim
+    const label = t.status === 'dijadwalkan' && /Label:/.test(t.catatan) ? 'Labels: ' + t.catatan.replace(/^.*Label:\s*/, '') : ''
+    return h('li', { class: 'siap-baris' + (t.status === 'gagal' ? ' gagal' : '') },
+      h('div', 'siap-teks', judulPosting(t, s), h('small', '', petunjuk(t)), label && h('small', 'redup', label),
+        t.berkas && !bisaDibuka(t.berkas) && barisPath(t.berkas, 'Copy folder path')), aksi)
+  }
+  function gambarSiap() {
+    const s = toko.studio
+    if (!s) { tandaSiap = null; siap.isi.textContent = ''; return siap.isi.append(toko.studioGalat ? galat(toko.studioGalat, segarkanStudio) : memuat(3)) }
+    const aktif = new Set(s.episode.filter(e => e.tahap !== 'batal').map(e => e.id)), hari = Date.now() - 864e5
+    const milik = s.tayang.filter(t => aktif.has(t.episode))
+    const tugas = milik.filter(t => t.status === 'dijadwalkan' || t.status === 'belum'), gagal = milik.filter(t => t.status === 'gagal')
+    const baru = milik.filter(t => t.status === 'tayang' && Date.parse(t.waktu) >= hari).sort((a, b) => Date.parse(b.waktu) - Date.parse(a.waktu))
+    const cek = s.cekTiktok ?? {}
+    const tanda = JSON.stringify([tugas, gagal, baru.map(kunci), cek, isian])
+    if (tanda === tandaSiap) return
+    gambarSaatAman(siap.isi, () => {
+      tandaSiap = tanda
+      siap.kepala.querySelector('.lencana')?.remove()
+      if (tugas.length + gagal.length) siap.kepala.querySelector('h2').after(lencana(tugas.length + gagal.length, 'aksen'))
+      siap.kanan.textContent = ''
+      if (cek.galat) siap.kanan.append(h('span', { class: 'kecil teks-merah', 'data-tip': cek.galat }, "Can't check TikTok"))
+      else if (cek.waktu) siap.kanan.append(h('span', 'redup kecil', 'TikTok checked ' + lalu(Date.parse(cek.waktu))))
+      siap.isi.textContent = ''
+      if (!tugas.length && !gagal.length && !baru.length) return siap.isi.append(kosong('Nothing to post', 'TikTok drafts, manual uploads, and failed posts show up here.', { ikon: 'kirim' }))
+      const kelompok = (judul, daftar) => daftar.length ? h('div', 'siap-kelompok', h('h3', '', judul), h('ul', 'siap-daftar', daftar.map(t => barisSiap(t, s)))) : ''
+      siap.isi.append(kelompok('Your turn', tugas), kelompok('Failed', gagal))
+      if (baru.length) siap.isi.append(h('div', 'siap-kelompok', h('h3', '', 'Posted, last 24 hours'), h('ul', 'siap-baru', baru.map(t => h('li', '',
+        /^https:\/\//.test(t.url) ? h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer' }, namaPosting(t)) : namaPosting(t),
+        h('span', 'redup', ` · ${t.episode} · ${lalu(Date.parse(t.waktu))}`))))))
+    })
+  }
+
   const gambarKuota = () => { kuota.isi.textContent = ''; kuota.isi.append(kuotaRinci(toko.keadaan.kuota)) }
 
-  const semua = () => { gambarPerlu(); gambarTim(); gambarKpi(); gambarPipa(); gambarAktivitas(); gambarJadwal(); gambarKuota() }
+  const semua = () => { gambarPerlu(); gambarSiap(); gambarTim(); gambarKpi(); gambarPipa(); gambarAktivitas(); gambarJadwal(); gambarKuota() }
   semua()
-  ctx.dengar('studio', () => { gambarPerlu(); gambarTim(); gambarKpi(); gambarPipa(); gambarAktivitas(); gambarJadwal() })
+  ctx.dengar('studio', () => { gambarPerlu(); gambarSiap(); gambarTim(); gambarKpi(); gambarPipa(); gambarAktivitas(); gambarJadwal() })
   ctx.dengar('state', () => { gambarPerlu(); gambarTim(); gambarKuota() })
   ctx.dengar('interkom', gambarAktivitas)
   ctx.setiap(5000, gambarTim)        // teks santai dari simulasi (matcha, onsen, ...) berubah tanpa siaran server
-  ctx.setiap(60000, () => { gambarAktivitas(); gambarJadwal(); gambarKpi() })   // "5m ago" tetap benar
+  ctx.setiap(60000, () => { gambarAktivitas(); gambarJadwal(); gambarKpi(); ulangSiap() })   // "5m ago" tetap benar
 }
