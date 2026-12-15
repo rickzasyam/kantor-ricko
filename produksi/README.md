@@ -125,7 +125,7 @@ Gudang ada di `D:\Unlayer\aset\` (env `UNLAYER_ASET`), kreditnya di `kredit.json
 ```powershell
 node produksi\aset.mjs cari motor scooter --sumber sketchfab     # kata bahasa Inggris; hasil bernomor + lembar gambar mini
 node produksi\aset.mjs ambil sketchfab:057405f6dd1247ab88dc8e26ee9da462 tekstur:asphalt_02 hdri:kloppenheim_07_puresky
-node produksi\aset.mjs kredit "<episode>\scene"                 # kredit.md + baris caption CC BY
+node produksi\aset.mjs kredit "<episode>\scene"                 # kredit.md + terbit di halaman Credits situs
 ```
 Buka lembar gambar mininya sebelum memilih: nama menipu ("Scooter" bisa skuter tendang). Di adegan:
 ```js

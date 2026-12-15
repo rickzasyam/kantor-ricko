@@ -144,11 +144,12 @@ test('carousel Instagram: slide versi oke dititipkan sebagai foto Page tak terbi
   const cap = path.join(tmp, 'carousel.txt'); fs.writeFileSync(cap, 'Geser untuk lihat caranya.')
   const jalankan = async (...a) => { try { const r = await promisify(execFile)(process.execPath, [path.resolve(import.meta.dirname, '..', '..', 'tools', 'unlayer.mjs'), 'unggah', e.id, ...a, '--oleh', 'ujang'], { env: process.env }); return { kode: 0, ...r } } catch (x) { return { kode: x.code, stdout: x.stdout, stderr: x.stderr } } }
   assert.match((await jalankan('meta', '--jenis', 'carousel', '--caption-file', cap)).stderr, /Carousel hanya ke Instagram/)
-  // episode yang memakai model CC BY: caption tanpa kreditnya ditolak sebelum apa pun diunggah
-  fs.writeFileSync(path.join(e.folder, 'kredit.md'), '# Kredit\n\nBaris caption: Model 3D: NVIDIA SimReady (NVIDIA), CC BY 4.0.\n')
-  assert.match((await jalankan('instagram', '--jenis', 'carousel', '--caption-file', cap)).stderr, /belum memuat kredit aset 3D[\s\S]*Model 3D: NVIDIA SimReady/)
+  // episode yang memakai model CC BY: ditolak sebelum apa pun diunggah selama kreditnya belum ada di halaman Credits situs
+  fs.writeFileSync(path.join(e.folder, 'kredit.md'), '# Kredit\n\n- `simready/ember.glb`: Ember karya NVIDIA, NVIDIA SimReady, CC BY 4.0, https://x\n')
+  process.env.UNLAYER_SITUS = path.join(tmp, 'situs'); fs.mkdirSync(process.env.UNLAYER_SITUS, { recursive: true })
+  assert.match((await jalankan('instagram', '--jenis', 'carousel', '--caption-file', cap)).stderr, /memakai aset CC BY tapi kreditnya belum ada di https:\/\/unlayer-id.github.io\/kredit.html/)
   assert.equal(catat.foto.length, 0, 'belum ada yang diunggah')
-  fs.rmSync(path.join(e.folder, 'kredit.md'))
+  fs.writeFileSync(path.join(process.env.UNLAYER_SITUS, 'kredit.json'), JSON.stringify({ aset: [{ sumber: 'NVIDIA SimReady', judul: 'Ember', episode: [e.id] }] }))
   const r = await jalankan('instagram', '--jenis', 'carousel', '--caption-file', cap)
   assert.equal(r.kode, 0, r.stderr); assert.match(r.stdout, /3 slide carousel[\s\S]*instagram: tayang https:\/\/www.instagram.com\/p\/car\//)
   assert.deepEqual(catat.foto, [true, true, true], 'foto Page tidak diterbitkan')
