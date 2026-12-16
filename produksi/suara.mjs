@@ -14,8 +14,8 @@ import { bacaWav, tulisWav, potongSunyi } from './lib/wav.mjs';
 
 export const BAKU = {
   model: 'gemini-3.8-flash-tts',
-  suara: 'Charon',
-  gaya: 'Narator dokumenter berbahasa Indonesia: hangat, tenang, jelas, tempo sedang, tanpa nada iklan',
+  suara: 'Fenrir', // suara cowok resmi Unlayer (keputusan Pak Ricko 16 Des 2026); suara cewek resmi: Laomedeia
+  gaya: 'Host edukasi santai berbahasa Indonesia: nada medium-cerah, antusias, ritme dinamis, bikin penasaran, bukan dokumenter berat atau iklan',
   base: 'https://generativelanguage.googleapis.com/v1beta',
   jeda: 0.3,     // diam di antara ketukan (detik)
   awal: 0.15,    // diam sebelum ketukan pertama
@@ -25,7 +25,7 @@ export const BAKU = {
 const BANTUAN = `Pakai: node produksi/suara.mjs <folder-episode | beats.csv> [pilihan]
   beats.csv dicari di <episode>/scene/beats.csv lalu <episode>/beats.csv. Kolom wajib: id, teks. Opsional: arahan.
   --keluar DIR   folder audio (bawaan <episode>/audio)
-  --suara NAMA   suara Gemini (bawaan ${BAKU.suara}; contoh lain: Sadaltager, Iapetus, Sulafat)
+  --suara NAMA   suara Gemini (bawaan ${BAKU.suara} = cowok resmi; cewek resmi: Laomedeia)
   --gaya TEKS    gaya bicara untuk semua ketukan (arahan per ketukan ditambahkan di belakangnya)
   --model ID     model TTS (bawaan ${BAKU.model})
   --jeda DETIK   diam di antara ketukan (bawaan ${BAKU.jeda})

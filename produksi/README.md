@@ -66,7 +66,7 @@ Tanpa kunci, `suara.mjs` berhenti dengan pesan cara membuatnya, tetapi video tet
 $EP = "G:\My Drive\Kantor Ricko\03 Unlayer\Episode 002 - Kulkas"
 
 # 1. Suara: satu WAV per ketukan + narasi.wav + timing.json. Ketukan yang tidak berubah tidak diminta ulang.
-node produksi\suara.mjs "$EP"                     # pilihan: --suara Charon --gaya "..." --jeda 0.3 --ulang
+node produksi\suara.mjs "$EP"                     # bawaan Fenrir (cowok); cewek: --suara Laomedeia. Pilihan lain: --gaya "..." --jeda 0.3 --ulang
 
 # 2. Pratinjau interaktif (penggeser waktu + putar). Ini mencetak alamat; buka di Chrome. Tambah &aman=1 untuk garis zona aman.
 node produksi\render.mjs "$EP\scene" --pratinjau
