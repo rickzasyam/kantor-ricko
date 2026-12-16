@@ -75,8 +75,12 @@ if ($perluPixel) {
   & (Join-Path $KantorRoot 'mulai-kantor.ps1') -TanpaBrowser
 }
 
-# --- Ikon desktop: pasang ulang kalau daftar ikonnya berubah (mis. ikon baru) ---------
-if ($berubah -match '^tools/pasang-shortcut\.ps1$') {
+# --- Launcher & ikon desktop: pasang ulang kalau launcher atau daftar ikonnya berubah ---
+if ($berubah -match '^tools/launcher/|^tools/pasang-launcher\.ps1$') {
+  Write-Host ''
+  Write-Host 'Launcher Kantor Ricko berubah. Mengompilasi ulang...' -ForegroundColor Cyan
+  & (Join-Path $PSScriptRoot 'pasang-launcher.ps1') -JanganJalankan
+} elseif ($berubah -match '^tools/pasang-shortcut\.ps1$') {
   Write-Host ''
   Write-Host 'Ikon desktop berubah. Memasang ulang...' -ForegroundColor Cyan
   & (Join-Path $PSScriptRoot 'pasang-shortcut.ps1')
