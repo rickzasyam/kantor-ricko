@@ -1,6 +1,6 @@
 {
   "model": "sonnet",
-  "effortLevel": "medium",
+  "effortLevel": "high",
   "enabledPlugins": {
     "discord@claude-plugins-official": true, "ponytail@ponytail": false,
     "design@synced": false, "pdf-viewer@synced": false, "human-resources@synced": false, "operations@synced": false, "engineering@synced": false, "cowork-plugin-management@synced": false, "customer-support@synced": false, "productivity@synced": false, "product-management@synced": false, "sales@synced": false, "postiz@synced": false, "zoom-plugin@synced": false, "canva@synced": false
@@ -34,7 +34,7 @@
     ]
   },
   "permissions": {
-    "allow": ["mcp__plugin_discord_discord", "Bash(node ../../tools/unlayer.mjs *)", "WebFetch", "WebSearch", "mcp__claude_ai_Google_Sheets", "mcp__claude_ai_Google_Drive", "mcp__claude_ai_Google_Docs", "mcp__claude_ai_Google_Slides", "mcp__claude_ai_Google_Calendar", "mcp__claude_ai_Gmail", "mcp__claude_ai_Canva", "mcp__claude_ai_Vercel", "mcp__claude-in-chrome"],
+    "allow": ["mcp__plugin_discord_discord", "Bash(node ../../tools/unlayer.mjs *)", "Bash(node ../../tools/interkom.mjs *)", "WebFetch", "WebSearch", "mcp__claude_ai_Google_Sheets", "mcp__claude_ai_Google_Drive", "mcp__claude_ai_Google_Docs", "mcp__claude_ai_Google_Slides", "mcp__claude_ai_Google_Calendar", "mcp__claude_ai_Gmail", "mcp__claude_ai_Canva", "mcp__claude_ai_Vercel", "mcp__claude-in-chrome"],
     "deny": ["Read(~/.claude/channels/**/.env)", "Edit(~/.claude/channels/**/.env)", "Read(~/.claude/channels/**/access.json)", "Edit(~/.claude/channels/**/access.json)"],
     "additionalDirectories": ["G:\\My Drive\\Kantor Ricko", "D:\\Unlayer", "C:\\Users\\Ricko Erlangga\\Documents\\Coding"]
   },

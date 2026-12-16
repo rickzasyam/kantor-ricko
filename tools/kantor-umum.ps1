@@ -57,22 +57,63 @@ function Set-JendelaKantor([bool]$Tampil) {
   }
 }
 
-# Apakah sesi terdaftar untuk interkom (pesan antar-sesi). Sesi yang mengira dirinya
-# "sesi anak" (mewarisi variabel sesi Claude Code lain) tidak pernah mendaftar.
+# File status sesi Antigravity (jembatan-agy.mjs) yang sedang berjalan untuk PID tertentu.
+function Get-SesiAgy([int]$SessionPid) {
+  if (-not $SessionPid) { return $null }
+  $dir = Join-Path $DirKantor 'sesi-agy'
+  if (-not (Test-Path $dir)) { return $null }
+  foreach ($f in (Get-ChildItem $dir -Filter '*.json' -ErrorAction SilentlyContinue)) {
+    try {
+      $s = [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json
+      if ([int]$s.pid -eq $SessionPid -and $s.status -ne 'off') { return $s }
+    } catch {}
+  }
+  return $null
+}
+
+# Tentukan mesin (claude atau agy) dan model aktif untuk karyawan $Karyawan.
+# Pilihan dari dashboard Team (~/.kantor-ricko/kantor-karyawan.json) selalu menang:
+# model berawalan 'gemini-' otomatis memakai Antigravity (agy), selain itu Claude Code.
+function Get-MesinDanModel($Karyawan) {
+  $aturFile = Join-Path $DirKantor 'kantor-karyawan.json'
+  $modelPilihan = ''
+  if (Test-Path $aturFile) {
+    try {
+      $v = ([IO.File]::ReadAllText($aturFile) | ConvertFrom-Json).($Karyawan.id).model
+      if ($v -match '^[A-Za-z0-9._\[\]-]{1,80}$') { $modelPilihan = [string]$v }
+    } catch {}
+  }
+  if ($modelPilihan) {
+    if ($modelPilihan -match '^gemini-') { return @{ mesin = 'agy'; model = $modelPilihan } }
+    return @{ mesin = 'claude'; model = $modelPilihan }
+  }
+  if ($Karyawan.mesin -eq 'agy') {
+    $m = if ($Karyawan.modelAgy) { [string]$Karyawan.modelAgy } else { 'gemini-4-neon-high' }
+    return @{ mesin = 'agy'; model = $m }
+  }
+  return @{ mesin = 'claude'; model = '' }
+}
+
+# Apakah sesi terdaftar untuk interkom (pesan antar-sesi). Sesi Claude yang mengira dirinya
+# "sesi anak" tidak pernah mendaftar; sesi Antigravity menandainya di file sesi-agy.
 function Test-TerdaftarInterkom([int]$SessionPid) {
   if (-not $SessionPid) { return $false }
+  $agy = Get-SesiAgy $SessionPid
+  if ($agy) { return [bool]$agy.interkomSiap }
   return Test-Path (Join-Path $env:USERPROFILE ".claude\sessions\$SessionPid.json")
 }
 
 # Apakah sesi sedang menganggur (tidak di tengah tugas), jadi aman dibuka ulang.
-# Claude Code mencatat status sesi ("idle", "busy", ...) di file daftar sesinya.
+# Claude Code mencatat status sesi ("idle", "busy", ...) di ~/.claude/sessions/;
+# Antigravity mencatatnya di ~/.kantor-ricko/sesi-agy/.
 function Test-SesiMenganggur([int]$SessionPid) {
+  $agy = Get-SesiAgy $SessionPid
+  if ($agy) { return ($agy.status -eq 'idle') }
   $f = Join-Path $env:USERPROFILE ".claude\sessions\$SessionPid.json"
   if (-not (Test-Path $f)) { return $false }
   try { $s = Get-Content $f -Raw | ConvertFrom-Json } catch { return $false }
   if ($s.status -eq 'idle') { return $true }
-  # Pak Asep selalu menunggu dengan penjaga di latar (status 'shell'), jadi tidak pernah 'idle'.
-  # Aman dibuka ulang: perintahAwal menyalakan penjaganya lagi. Karyawan lain bisa sedang render.
+  # Karyawan yang menjalankan penjaga di latar (unlayer.mjs / interkom.mjs tunggu) berstatus 'shell'.
   if ($s.status -eq 'shell') { return [bool](@(Get-Karyawan @($s.name))[0].perintahAwal) }
   return $false
 }
@@ -155,11 +196,12 @@ function Sync-AksesDiscord {
   }
 }
 
-# Proses Claude Code milik karyawan $Id yang sedang jalan di terminal. Dicari dari baris
-# perintahnya, karena sesi terminal tidak selalu muncul di `claude agents --json`.
+# Proses karyawan $Id yang sedang jalan di terminal: bisa Claude Code atau jembatan Antigravity.
 function Get-ProsesKaryawan([string]$Id) {
+  $esc = [regex]::Escape($Id)
   return @(Get-CimInstance Win32_Process | Where-Object {
-    $_.Name -eq 'claude.exe' -and $_.CommandLine -match "--name\s+$([regex]::Escape($Id))(\s|$)" -and $_.CommandLine -match 'kantor-settings\.json'
+    ($_.Name -eq 'claude.exe' -and $_.CommandLine -match "--name\s+$esc(\s|$)" -and $_.CommandLine -match 'kantor-settings\.json') -or
+    ($_.Name -eq 'node.exe' -and $_.CommandLine -match 'jembatan-agy\.mjs' -and $_.CommandLine -match "\s$esc(\s|$)")
   })
 }
 
@@ -180,11 +222,12 @@ function Get-Karyawan([string[]]$Hanya) {
   return $all
 }
 
-# Apakah sesi dengan proses $SessionPid punya koneksi Discord hidup (proses bun plugin
-# Discord di bawahnya). Sesi latar belakang yang dibangunkan ulang (respawn) atau dibuat
-# dengan --continue tidak membawa --channels, jadi pemeriksaan ini yang dipakai.
+# Apakah sesi dengan proses $SessionPid punya koneksi Discord hidup:
+# untuk Antigravity dibaca dari sesi-agy (discordSiap), untuk Claude dari proses bun.exe anaknya.
 function Test-PunyaDiscord([int]$SessionPid) {
   if (-not $SessionPid) { return $false }
+  $agy = Get-SesiAgy $SessionPid
+  if ($agy) { return [bool]$agy.discordSiap }
   $procs = Get-CimInstance Win32_Process
   $byId = @{}
   $procs | ForEach-Object { $byId[[int]$_.ProcessId] = $_ }

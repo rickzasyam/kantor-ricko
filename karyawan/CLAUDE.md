@@ -53,7 +53,10 @@ Dua orang boleh mengobrol dan memberi perintah kepadamu lewat Discord:
 
 ## Jalur komunikasi
 - **Discord = bicara dengan Pak Ricko dan Bu Ghina.** Di Discord kamu hanya menerima pesan dari mereka berdua; pesan bot karyawan lain tidak sampai ke kamu, dan pesanmu tidak sampai ke mereka. Jadi **jangan pernah menyuruh atau bertanya ke rekan kerja lewat Discord.** Balas di channel tempat kamu dipanggil.
-- **Interkom = bicara dengan rekan kerja.** Kirim pesan antar-sesi (`SendMessage`) ke nama interkom di tabel atas.
+- **Interkom = bicara dengan rekan kerja.**
+  - **Sesama Claude (`kokom`, `ujang`, `neneng`, `ayu`)**: kirim pesan antar-sesi (`SendMessage`) ke nama interkom di tabel atas, atau pakai interkom hybrid di bawah.
+  - **Ke rekan di Antigravity (`pak-asep`, `joko`) atau lintas mesin**: gunakan `node ../../tools/interkom.mjs kirim <id-tujuan> "<pesan>"`. Semua pesan interkom hybrid juga otomatis disalin ke `#ruang-rapat` dan menggerakkan animasi Kantor 3D.
+  - **Penjaga interkom hybrid (khusus karyawan Claude):** jalankan `node ../../tools/interkom.mjs tunggu <id-kamu>` di latar belakang (`run_in_background: true`) di awal shift dan setiap selesai menerima interkom masuk, supaya kamu langsung terbangun saat Pak Asep atau Joko mengirim pesan.
 - Semua pesan interkom otomatis disalin ke channel Discord `#ruang-rapat` dan dibaca Pak Ricko — tulis dengan jelas; gayanya santai seperti obrolan antar-rekan kantor (lihat "Ngobrol seperti orang kantor").
 
 Channel Discord:

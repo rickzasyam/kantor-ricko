@@ -102,9 +102,22 @@ function bacaSesi() {
   return hasil
 }
 
+/** Sesi karyawan Antigravity (jembatan-agy.mjs) yang prosesnya masih hidup. */
+function bacaSesiAgy() {
+  const dir = path.join(dirKantor(), 'sesi-agy'), hasil = []
+  let daftar = []
+  try { daftar = fs.readdirSync(dir) } catch {}
+  for (const f of daftar) {
+    if (!f.endsWith('.json')) continue
+    const s = baca(path.join(dir, f), null)
+    if (s && s.id && s.pid && s.status !== 'off' && hidup(s.pid)) hasil.push(s)
+  }
+  return hasil
+}
+
 const ekorCache = new Map()
-// Penjaga jadwal Pak Asep (unlayer.mjs tunggu) selalu menyala di latar; itu bukan "sedang bekerja".
-const PENJAGA = /unlayer\.mjs["']?\s+tunggu/
+// Penjaga jadwal Pak Asep (unlayer.mjs tunggu) & penjaga interkom hybrid selalu menyala di latar; itu bukan "sedang bekerja".
+const PENJAGA = /(?:unlayer|interkom)\.mjs["']?\s+tunggu/
 
 /** Dari ekor transkrip sesi: tool yang sedang berjalan (kalau ada), pekerjaan latar yang belum selesai, dan persen konteks terpakai. */
 function bacaEkor(sesi) {
@@ -155,11 +168,15 @@ function statusSesi(s, ekor) {
 
 /** Keadaan kantor saat ini (yang disiarkan ke browser). */
 export function bangunKeadaan() {
-  const sesi = bacaSesi(), dir = dirKantor()
-  const orang = (id, nama, jabatan, milik) => {
+  const sesi = bacaSesi(), sesiAgy = bacaSesiAgy(), dir = dirKantor()
+  const orang = (id, nama, jabatan, milik, agy = null) => {
     const s = milik.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))
     // Pemilik bisa punya beberapa sesi: tampil bekerja kalau salah satunya bekerja.
     const utama = s.find(x => x.status === 'busy') ?? s.find(x => x.status === 'waiting') ?? s[0]
+    if (agy && (!utama || (agy.startedAt || 0) >= (utama.startedAt || 0))) {
+      const status = agy.status === 'working' ? 'working' : agy.status === 'approval' ? 'approval' : 'idle'
+      return { id, nama, jabatan, hadir: true, status, kegiatan: status === 'working' ? (agy.kegiatan || 'Working') : '', konteks: agy.konteks ?? null }
+    }
     if (!utama) return { id, nama, jabatan, hadir: false, status: 'off', kegiatan: '', konteks: null }
     const ekor = bacaEkor(utama), status = statusSesi(utama, ekor)
     const kegiatan = status !== 'working' ? '' : utama.status === 'shell' ? ekor.latar : ekor.kegiatan
@@ -169,7 +186,7 @@ export function bangunKeadaan() {
   const ids = new Set(daftar.map(k => k.id))
   const karyawan = [
     orang('ricko', 'Pak Ricko', 'Owner', sesi.filter(s => !ids.has(s.name) && samaJalur(s.cwd, ROOT))),
-    ...daftar.map(k => orang(k.id, k.nama, k.jabatan ?? k.role, sesi.filter(s => s.name === k.id))),
+    ...daftar.map(k => orang(k.id, k.nama, k.jabatan ?? k.role, sesi.filter(s => s.name === k.id), sesiAgy.find(a => a.id === k.id))),
   ]
   const rapat = baca(path.join(dir, 'kantor-rapat.json'), null)
   const rapatAktif = !!(rapat && rapat.aktif && (!rapat.sampai || Date.parse(rapat.sampai) > Date.now()))
@@ -194,6 +211,17 @@ export function daftarModel() {
   for (const k of urut) tambah(k, `${k[0].toUpperCase()}${k.slice(1)} (latest)`, `Always the newest ${k} model`)
   for (const m of Array.isArray(c.additionalModelOptionsCache) ? c.additionalModelOptionsCache : []) if (m) tambah(m.value, (m.label ? m.label + ' · ' : '') + m.value, m.description)
   for (const id of Object.values(c.clientDataCacheSlots || {}).map(s => s && s.model).filter(Boolean).sort()) tambah(id, id, 'Exact version')
+  // Model Antigravity (agy CLI): memilih model gemini-* di dashboard Team otomatis menjalankan karyawan lewat Antigravity.
+  const modelAgy = [
+    ['gemini-4-neon-high', 'Gemini 4 Neon (High) · Antigravity', 'Balanced flagship reasoning & 3D/multimodal (Antigravity)'],
+    ['gemini-4-neon-xhigh', 'Gemini 4 Neon (XHigh) · Antigravity', 'Deepest Neon reasoning effort (Antigravity)'],
+    ['gemini-4-neon-medium', 'Gemini 4 Neon (Medium) · Antigravity', 'Faster Neon reasoning (Antigravity)'],
+    ['gemini-4-carbon-high', 'Gemini 4 Carbon (High) · Antigravity', 'Heavy long-horizon reasoning (Antigravity)'],
+    ['gemini-4-hydrogen-high', 'Gemini 4 Hydrogen (High) · Antigravity', 'Fast lightweight execution (Antigravity)'],
+    ['gemini-4-hydrogen-xhigh', 'Gemini 4 Hydrogen (XHigh) · Antigravity', 'High-effort lightweight model (Antigravity)'],
+    ['gemini-pro-orchestrator-neon', 'Orchestrator (Neon) · Antigravity', 'Neon planner + Hydrogen executor (Antigravity)'],
+  ]
+  for (const [nilai, label, ket] of modelAgy) tambah(nilai, label, ket)
   return hasil
 }
 
@@ -203,7 +231,8 @@ function pengaturanStaff() {
     model: daftarModel(),
     karyawan: roster().map(k => {
       const s = baca(path.join(ROOT, 'karyawan', k.id, 'kantor-settings.json'), {}), a = atur[k.id] || {}
-      return { id: k.id, nama: k.nama, jabatan: k.jabatan ?? k.role, role: k.role, modelBawaan: s.model || '', model: a.model || s.model || '', jobdesk: Array.isArray(a.jobdesk) ? a.jobdesk : [] }
+      const modelBawaan = k.mesin === 'agy' ? (k.modelAgy || 'gemini-4-neon-high') : (s.model || '')
+      return { id: k.id, nama: k.nama, jabatan: k.jabatan ?? k.role, role: k.role, modelBawaan, model: a.model || modelBawaan, jobdesk: Array.isArray(a.jobdesk) ? a.jobdesk : [] }
     }),
   }
 }
