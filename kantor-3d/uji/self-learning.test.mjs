@@ -69,6 +69,14 @@ test('studio self-learning: DNA episode, metrik retensi, eksperimen, analitikPol
     S.tutupEksperimen(db, expId, { status: 'terbukti', hasil: '4000 vs 500 views, hold 64%', pelajaran: 'Pertahankan durasi 25-35 dtk', oleh: 'neneng' })
     assert.equal(S.analitikPola(db).eksperimenAktif.length, 0)
 
+    // Simpan komentar (penggantian ulang tidak mendobel) & ringkasan ikut membawa komentar + format persetujuan
+    assert.equal(S.simpanKomentar(db, e1.id, 'instagram', { url: 'https://instagram.com/reel/A1', daftar: [{ penulis: '@budi', teks: 'Keren banget!', suka: 3, waktu: '2026-12-16T08:00:00Z' }] }), 1)
+    assert.equal(S.simpanKomentar(db, e1.id, 'instagram', { url: 'https://instagram.com/reel/A1', daftar: [{ penulis: '@budi', teks: 'Keren banget!', suka: 4, waktu: '2026-12-16T08:00:00Z' }, { penulis: '-', teks: 'Next kulkas min', suka: 1, waktu: '2026-12-16T09:00:00Z' }] }), 2)
+    const ring = S.ringkasan(db)
+    assert.equal(ring.komentar.length, 2)
+    assert.equal(ring.komentar[0].teks, 'Next kulkas min')
+    assert.equal(ring.persetujuan.find(p => p.episode === e1.id)?.format, 'how-it-works')
+
     // Playbook hidup + suntikan otomatis lewat jobdesk.mjs
     const pbFile = path.join(drive, 'PLAYBOOK-UNLAYER.md')
     fs.writeFileSync(pbFile, '# Header\n<!-- RINGKASAN-SHIFT:MULAI -->\n- Aturan Emas: 80/20 benda harian\n<!-- RINGKASAN-SHIFT:SELESAI -->\nBagian bawah tidak ikut.')

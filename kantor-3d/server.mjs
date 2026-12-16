@@ -37,7 +37,7 @@ import * as kanal from './kanal.mjs'
 import * as meta from './meta.mjs'
 import * as youtube from './youtube.mjs'
 import * as tiktok from './tiktok.mjs'
-import { videoTiktokTerbaru } from './tarik-metrik.mjs'
+import { videoTiktokTerbaru, tarikKomentar, KANAL_KOMENTAR } from './tarik-metrik.mjs'
 const PENYEDIA = { meta, youtube, tiktok }   // tombol Connect di halaman Channels
 import { pindaiKonten, sajikanBerkas } from './konten.mjs'
 const POLA_MODEL = /^[A-Za-z0-9._\[\]-]{1,80}$/
@@ -364,6 +364,26 @@ export async function mulaiServer({ port = 3737 } = {}) {
     siarStudio(true)
     return [200, { ok: true }]
   }
+  let sedangTarikKomentar = false
+  const tarikKomentarStudio = async () => {
+    const d = dbStudio()
+    if (!d) return [503, { error: 'Studio database is unavailable' }]
+    if (sedangTarikKomentar) return [409, { error: 'Already refreshing comments' }]
+    sedangTarikKomentar = true
+    try {
+      const posting = d.prepare("SELECT episode, kanal, jenis, url FROM tayang WHERE status = 'tayang'").all()
+        .filter(t => /^https?:\/\//i.test(t.url) && KANAL_KOMENTAR.includes(t.kanal))
+      let jumlah = 0, gagal = 0
+      for (const t of posting) {
+        try {
+          const daftar = await tarikKomentar(t.kanal, t.url, { batas: 25 })
+          jumlah += studio.simpanKomentar(d, t.episode, t.kanal, { jenis: t.jenis, url: t.url, daftar })
+        } catch { gagal++ }
+      }
+      siarStudio(true)
+      return [200, { ok: true, jumlah, gagal, diperiksa: posting.length }]
+    } finally { sedangTarikKomentar = false }
+  }
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -406,10 +426,11 @@ export async function mulaiServer({ port = 3737 } = {}) {
       }
       if (req.method === 'POST' && jalur === '/api/studio/tayang') return json(res, ...(await tayangStudio(await bacaBadan(req))))
       if (req.method === 'POST' && jalur === '/api/studio/putus') return json(res, ...putusStudio(await bacaBadan(req)))
+      if (req.method === 'POST' && jalur === '/api/studio/komentar/tarik') return json(res, ...(await tarikKomentarStudio()))
       const mj = /^\/api\/studio\/jadwal\/(\d{1,9})$/.exec(jalur)
       if (req.method === 'POST' && mj) return json(res, ...jadwalStudio(Number(mj[1]), await bacaBadan(req)))
       if (req.method === 'GET' && jalur === '/api/berkas') return sajikanBerkas(req, res, url.searchParams.get('path'))
-      if (req.method === 'GET' && jalur === '/api/konten') { const d = dbStudio(); return json(res, 200, pindaiKonten(d ? d.prepare('SELECT id, judul, tahap, folder FROM episode ORDER BY id').all() : [])) }
+      if (req.method === 'GET' && jalur === '/api/konten') { const d = dbStudio(); return json(res, 200, pindaiKonten(d ? d.prepare('SELECT id, judul, tahap, folder, format, pilar FROM episode ORDER BY id').all() : [])) }
       if (req.method === 'GET' && jalur === '/api/kanal') return json(res, 200, { kanal: kanal.daftarKanal(tayangKanal()) })
       if (req.method === 'GET' && jalur === '/api/integrasi') return json(res, 200, kanal.daftarIntegrasi())
       const mk = /^\/api\/(kanal|integrasi)\/([a-z0-9-]{1,40})$/.exec(jalur)
