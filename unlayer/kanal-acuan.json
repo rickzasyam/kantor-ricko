@@ -1,0 +1,9 @@
+[
+  { "nama": "Kitabedah", "handle": "@kitabedah", "bahasa": "id", "catatan": "Patokan kualitas visual & topik benda sehari-hari Indonesia" },
+  { "nama": "Kok Bisa?", "handle": "@KokBisa", "bahasa": "id", "catatan": "Pertanyaan sains & sejarah populer Indonesia" },
+  { "nama": "Jared Owen", "handle": "@JaredOwen", "bahasa": "en", "catatan": "Animasi 3D cutaway cara kerja mesin & benda" },
+  { "nama": "Animagraffs", "handle": "@Animagraffs", "bahasa": "en", "catatan": "3D technical explainer tingkat tinggi" },
+  { "nama": "Zack D. Films", "handle": "@zackdfilms", "bahasa": "en", "catatan": "Short-form 3D explainer super cepat & retensi tinggi" },
+  { "nama": "Branch Education", "handle": "@BranchEducation", "bahasa": "en", "catatan": "3D explainer teknologi & elektronika" },
+  { "nama": "Veritasium", "handle": "@veritasium", "bahasa": "en", "catatan": "Rasa penasaran sains & teknik dengan hook kuat" }
+]

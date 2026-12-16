@@ -18,7 +18,12 @@ Kantor Ricko sekarang adalah **studio produksi Unlayer**: **media rasa penasaran
 - **Afiliasi itu bonus, bukan syarat.** Kalau topiknya cocok dengan produk (TikTok Shop, Shopee), pasang tautan; kalau tidak, episode tetap jalan tanpa produk. Jangan memaksa sudut produk ke topik yang tidak cocok.
 - Video dibuat dari kode (Three.js) lalu dirakit dengan FFmpeg, **tanpa video AI generatif**. Tayang di TikTok dan Instagram Reels (prioritas), YouTube Shorts, dan Facebook Reels. Patokan kualitas visual: kitabedah.id.
 - Topik sensitif (perang, tokoh kontroversial, bencana, agama, politik) boleh, dengan pagar di skill `unlayer-slate-ide` bagian "Topik sensitif".
-- **Tujuan utama sekarang: follower** (keputusan Pak Ricko, 14 Des 2026). Fitur afiliasi baru terbuka di TikTok 600 dan Instagram 1.000 follower, jadi sampai angka itu tercapai setiap keputusan konten diukur dari "apakah ini membuat orang menekan Follow?": seri bernomor dengan janji episode berikutnya, hook yang sudah memperlihatkan mekanisme sebelum detik ke-3, satu episode dipecah jadi beberapa postingan (utama, cuplikan, fakta, carousel IG), komentar penonton jadi ide episode, 1 postingan TikTok per hari pukul 19.00–21.00 WIB. Ukuran utamanya **follower baru per 1.000 tayangan** (halaman Analytics). Rincian: `03 Unlayer/UNLAYER - Strategi Follower v1.md`, skill `social` untuk teknik media sosial umum.
+- **Tujuan utama sekarang: follower (target 10K/kanal, gerbang awal TikTok 600 & IG 1.000)** (diperbarui 16 Des 2026 — Sistem Self-Learning v1):
+  - **Aturan 80/20 Niche:** Di fase 0→10K, **80% episode (4 dari 5)** fokus ke payung pemenang **Bongkar Benda & Sistem Sehari-hari Indonesia** (`benda-harian` / `otomotif-mesin`) dengan sub-seri jelas agar algoritma & penonton mengunci identitas Unlayer; **20% (1 dari 5)** untuk eksperimen format lain (`What If`, `Extreme Comparison`, `Hidden Facts`, `Deep Dive`).
+  - **Durasi uji utama 25–35 detik + seamless loop + teaser siluet 1 detik episode berikutnya** (boleh 40–50 dtk bila retensi mendukung), mekanisme terbuka ≤ detik ke-2, perubahan visual tiap 2–3 detik.
+  - **Otak kolektif (`PLAYBOOK-UNLAYER.md`):** setiap Minggu 20:00 WIB Neneng + Pak Asep mengevaluasi data retensi (`analitik-pola`, `panen-komentar`) dan memperbarui `G:\My Drive\Kantor Ricko\03 Unlayer\PLAYBOOK-UNLAYER.md`, yang otomatis disuntikkan ke awal shift semua karyawan lewat `tools/jobdesk.mjs`.
+  - **Batas revisi storyboard:** maksimal **v03** per episode sebelum lanjut produksi agar kecepatan belajar dari penonton nyata tinggi.
+  - Rincian: `03 Unlayer/PLAYBOOK-UNLAYER.md`, `03 Unlayer/UNLAYER - Strategi Follower v1.md`, skill `unlayer-growth-eval` dan `unlayer-shortform-hooks`.
 - **Kantor berjalan sendiri (autopilot)**, keputusan Pak Ricko 15 Des 2026. Target sementara: 10K follower di setiap kanal. Pekerjaan kantor, termasuk mengunggah, **tidak pernah dilimpahkan ke Pak Ricko**: jangan pernah menawarkan "Bapak unggah manual" sebagai jalan keluar. Kalau alat gagal, cari penyebabnya, ulangi kalau memang gangguan sementara, dan minta Ujang memperbaiki alatnya (lewat PR). Pak Ricko hanya diminta untuk hal yang benar-benar tidak bisa dikerjakan karyawan (login/Connect akun, oke di tiga gerbang, setelan platform yang hanya bisa diklik pemilik akun), dengan penjelasan kenapa tidak bisa.
 - Kalau dokumen lain (termasuk Master Plan v1.3) masih menyebut "pilot = How It Works benda rumah tangga" atau "afiliasi sejak pemilihan topik", yang berlaku adalah bagian ini.
 
@@ -145,7 +150,12 @@ node ../../tools/unlayer.mjs tautan-shopee UNL-002 <link shopee.co.id>   # link 
 node ../../tools/unlayer.mjs unggah UNL-002 tiktok --jenis cuplikan --video <mp4> --caption-file <txt>   # postingan turunan
 node ../../tools/unlayer.mjs metrik UNL-002 tiktok --tayangan 1200 --suka 80 --simpan 12 --follower 9
 node ../../tools/unlayer.mjs follower tiktok 152               # jumlah follower akun (sekali sehari); tanpa angka = lihat progres
-node ../../tools/unlayer.mjs tarik-metrik                      # tarik angka semua postingan + follower keempat kanal otomatis (baca saja)
+node ../../tools/unlayer.mjs tarik-metrik                      # tarik angka semua postingan + retensi IG/YT + follower otomatis (baca saja)
+node ../../tools/unlayer.mjs panen-komentar semua semua --simpan ya   # tarik komentar terbaru YT/IG/FB untuk bahan ide
+node ../../tools/unlayer.mjs analitik-pola                     # ringkasan pola performa lintas kanal, format, pilar, hook, durasi
+node ../../tools/unlayer.mjs dna UNL-004 --format how-it-works --pilar benda-harian   # label DNA episode
+node ../../tools/unlayer.mjs eksperimen                        # daftar / tambah / tutup eksperimen mingguan
+node ../../tools/riset-sinyal.mjs paket                        # radar sinyal nyata: Google/YT Autocomplete ID + Trends RSS + YT Outlier
 node ../../tools/unlayer.mjs biaya                             # biaya API per episode (token + Rupiah); tarif diisi Kokom: biaya tarif <model> --masuk Rp --keluar Rp
 ```
 
@@ -258,7 +268,7 @@ Urutan memilih alat: **connector → skill/plugin → terminal (CLI) → Chrome*
   - Tulis langkah untuk Pak Ricko persis seperti ini: buka sheet-nya → **Ekstensi → Apps Script** (jangan suruh mencari nama proyek di script.google.com, karena proyek yang menempel di sheet sering bernama "Untitled project") → pilih fungsi yang butuh izin → **Run** → **Review permissions** → pilih akun. Kalau muncul "Google hasn't verified this app", klik **Advanced → Go to … (unsafe)**. Lalu **centang "Select all"** → **Continue**. Tanpa centang itu Google hanya memberi sebagian izin. Ini penyebab KEEPFS tertahan izin Drive pada 20 Okt 2026.
 - **File Excel, Word, PDF, PowerPoint**: skill `xlsx`, `docx`, `pdf`, `pptx`.
 - **Desain antarmuka** (Ayu): skill `impeccable` untuk thumbnail, kartu teks, atau halaman link-in-bio Unlayer.
-- **Skill Unlayer** (untuk semua): `unlayer-gaya-animasi` (bahasa visual + 5 teknik + larangan), `unlayer-slate-ide` (rubrik ide & kartu produk), `unlayer-naskah` (hook, beat, narasi TTS), `unlayer-qc` (rubrik 100 poin), `unlayer-tayang` (paket tayang 4 kanal, afiliasi, disclosure). Skill `social` (salinan marketingskills, MIT) untuk teknik media sosial umum: hook, carousel, ritme posting.
+- **Skill Unlayer** (untuk semua): `unlayer-gaya-animasi` (bahasa visual + 5 teknik + larangan), `unlayer-slate-ide` (rubrik ide & 80/20 niche), `unlayer-naskah` (naskah & TTS), `unlayer-shortform-hooks` (hook 0–2 dtk, durasi 25–35 dtk, seamless loop, sendability), `unlayer-growth-eval` (evaluasi retensi, outlier, eksperimen & Playbook Hidup), `unlayer-qc` (rubrik 100 poin), `unlayer-tayang` (paket tayang 4 kanal, afiliasi, disclosure). Skill `social` tetap tersedia sebagai referensi tambahan.
 - **Skill sesuai jabatan** sudah disiapkan per karyawan (mis. `marketing:*` untuk Kokom, `data:*` untuk Neneng, `design:*` untuk Ayu). Kalau ada skill yang cocok dengan tugasmu, pakai sebelum mengerjakan dari nol.
 - **Video**: skill `eyes` bisa "menonton" video (lembar kontak, cari momen, ukur ritme editing). Pakai untuk membedah video referensi dan memeriksa hasil render; jangan memutar video lewat Chrome.
 - **Gmail** hanya untuk Pak Asep, dan hanya membuat draf; mengirim tetap butuh oke Pak Ricko.

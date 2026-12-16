@@ -46,8 +46,9 @@ tools/
   alarm-gagal.mjs           alarm di Discord saat karyawan gagal bekerja (login kedaluwarsa, kuota habis) atau menunggu izin
   status-kantor.mjs         status line karyawan: simpan pemakaian kuota Claude untuk panel Kantor 3D
   rapat.mjs                 mode rapat: karakter peserta berkumpul di Screening Room Kantor 3D
-  unlayer.mjs               Task Control Unlayer dari terminal (episode, tahap, minta-oke, tayang, metrik, jadwal, penjaga)
-karyawan/.claude/skills/    skill Unlayer untuk semua karyawan: gaya animasi, slate ide, naskah, QC, tayang
+  unlayer.mjs               Task Control Unlayer dari terminal (episode, DNA, eksperimen, analitik-pola, panen-komentar, tayang, metrik, jadwal, penjaga)
+  riset-sinyal.mjs          radar riset sinyal nyata: Google/YouTube Autocomplete ID, Google Trends RSS, dan YouTube Outlier Finder
+karyawan/.claude/skills/    skill Unlayer untuk semua karyawan: gaya animasi, slate ide, naskah, shortform hooks, growth eval, QC, tayang
 unlayer/
   template/                 dokumen kosong yang disalin ke folder episode baru (brief, facts, script, beats.csv, ...)
   PANDUAN-PAK-RICKO.md      yang harus Pak Ricko kerjakan sendiri (akun, API key, channel Discord)
@@ -263,7 +264,7 @@ Karyawan mencatat lewat terminal: `node tools/unlayer.mjs daftar | lihat | baru 
 
 **Alat produksi.** `produksi/` — lihat [`produksi/README.md`](produksi/README.md): kit animasi (5 teknik khas Unlayer), render frame lewat Chrome headless, suara Gemini TTS, subtitle, rakit MP4 1080×1920 30 fps.
 
-**Skill Unlayer** (`karyawan/.claude/skills/`, terbaca semua karyawan): `unlayer-gaya-animasi` (Animation Style Skill), `unlayer-slate-ide`, `unlayer-naskah`, `unlayer-qc`, `unlayer-tayang`.
+**Skill Unlayer** (`karyawan/.claude/skills/`, terbaca semua karyawan Claude maupun Antigravity): `unlayer-gaya-animasi` (Animation Style Skill), `unlayer-slate-ide` (80/20 niche & rubrik ide), `unlayer-naskah`, `unlayer-shortform-hooks` (hook 0–2 dtk, 25–35 dtk, seamless loop, sendability), `unlayer-growth-eval` (retensi, outlier, eksperimen & `PLAYBOOK-UNLAYER.md`), `unlayer-qc`, `unlayer-tayang`.
 
 ## Rapat & kerja bareng
 

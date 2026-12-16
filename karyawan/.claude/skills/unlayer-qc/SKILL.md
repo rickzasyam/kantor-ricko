@@ -6,15 +6,15 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
 # QC Unlayer
 
 ## Cara memeriksa
-1. Cek teknis: `ffprobe` → 1080×1920 (preview boleh 720×1280), 30 fps, ada trek audio, durasi 40–50 detik.
+1. Cek teknis: `ffprobe` → 1080×1920 (preview boleh 720×1280), 30 fps, ada trek audio, durasi target 25–35 detik (maks 50 detik bila mekanisme butuh; turunan boleh 10–20 detik).
 2. **Putaran 1, dengan suara**: cerita, ritme, sinkronisasi kata pemicu ↔ gerak, kejelasan pengucapan.
 3. **Putaran 2, tanpa suara**: apakah gambar + subtitle saja sudah menjelaskan; label terbaca di ukuran HP.
 4. Lembar kontak / frame kunci (skill `eyes`): hook, momen potongan, jawaban; zoom sambungan kritis.
    - Gambar diam yang bersih tidak menjamin animasinya bersih. Jalankan `node produksi\pindai-frame.mjs <video.mp4>`: setiap frame tercurigai dilihat di `kejanggalan.jpg` dan dicatat (wajar / cacat) di review.
    - Minta Joko menyertakan hasil `cek-adegan.mjs` versi itu; temuan MASALAH yang tersisa = temuan utama.
 5. Cocokkan setiap klaim di layar/narasi dengan `facts.md`; cocokkan produk/CTA dengan kartu produk.
-   - **Cek hook (strategi follower)**: lihat frame 0, 1, 2, dan 3 detik tanpa suara. Frame pertama bukan logo/benda diam, teks pertanyaan terbaca sejak frame pertama, bagian dalam/mekanisme sudah terlihat sebelum detik ke-3. Gagal salah satu = temuan utama, karena orang menggulir lewat sebelum detik ke-3. Penutup berisi janji lanjutan atau pertanyaan untuk komentar.
-   - **Cek retensi**: susuri video dan tulis waktu tiap pengait ulang (ganti teknik/gaya/skala, angka mengejutkan, pertanyaan baru). Jeda lebih dari 10 detik tanpa pengait ulang, gambar diam lebih dari 3 detik, tidak ada momen wow, atau penutup tanpa kartu seri/ajakan follow = temuan utama. Bandingkan juga dengan data retensi episode sebelumnya kalau ada (detik di mana penonton paling banyak pergi).
+   - **Cek hook & loop (strategi 0→10K)**: lihat frame 0, 1, 2, dan 3 detik tanpa suara. Frame pertama bergerak (bukan logo/benda diam), teks pertanyaan terbaca sejak frame pertama, bagian dalam/mekanisme sudah terlihat **≤ detik ke-2** (maks 3 dtk). Cek juga penutup: ada *seamless loop* atau teaser 1 dtk episode berikutnya / pertanyaan komentar. Gagal salah satu = temuan utama.
+   - **Cek retensi**: susuri video dan cek tempo perubahan visual (target ganti sudut/gerak tiap **2–3 detik**, *micro-payoff* tiap **5–7 detik**, tanpa gambar diam > 2,5 detik). Bandingkan dengan temuan `PLAYBOOK-UNLAYER.md` dan `analitik-pola`.
    - Postingan turunan (cuplikan, fakta, carousel) diperiksa dengan cek teknis dan cek hook yang sama; durasinya boleh di bawah 40 detik.
 6. Bandingkan dengan versi sebelumnya di timestamp yang sama (apakah temuan lama sudah beres, ada yang rusak baru?).
 
