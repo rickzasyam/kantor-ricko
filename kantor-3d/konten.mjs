@@ -53,7 +53,7 @@ function bacaAset(file) {
   })
 }
 
-/** episode = baris tabel episode (id, judul, tahap, folder). */
+/** episode = baris tabel episode (id, judul, tahap, folder, format, pilar). */
 export function pindaiKonten(episode) {
   return {
     episode: episode.map(e => {
@@ -63,7 +63,7 @@ export function pindaiKonten(episode) {
       const gambar = /^(cover|sampul|thumb).*\.(jpe?g|png)$/i
       const sampul = [folder, ...lokasi].filter(Boolean).flatMap(d => isiFolder(d, gambar))[0]?.path ?? null
       const dokumen = (folder ? isiFolder(folder, /\.(md|csv|srt)$/i) : []).map(({ nama, path, diubah }) => ({ nama, path, diubah }))
-      return { id: e.id, judul: e.judul, tahap: e.tahap, folder, media, render, sampul, dokumen, aset: folder ? bacaAset(path.join(folder, 'assets.csv')) : [] }
+      return { id: e.id, judul: e.judul, tahap: e.tahap, format: e.format ?? '', pilar: e.pilar ?? '', folder, media, render, sampul, dokumen, aset: folder ? bacaAset(path.join(folder, 'assets.csv')) : [] }
     }),
   }
 }

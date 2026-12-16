@@ -4,6 +4,7 @@
 import { h, ikon, pil, lalu, kabar, tombol, namaBerkas, memuat } from './ui.js'
 import { api, segarkanStudio, namaOrang, urlBerkas } from './data.js'
 import { bukaBerkas, ikonBerkas, markdown } from './penampil.js'
+import { pilFormat, labelPilar } from './bersama.js'
 
 export const GERBANG = { topik: 'Topic', storyboard: 'Storyboard', final: 'Final cut' }
 export const KEPUTUSAN = { setuju: ['Approved', 'hijau'], revisi: ['Changes requested', 'amber'], tolak: ['Rejected', 'merah'], menunggu: ['Waiting on you', 'aksen'] }
@@ -26,11 +27,13 @@ export function kartuPersetujuan(p, dokumen = [], { lipat = false } = {}) {
   kartu.append(h(lipat ? 'summary' : 'div', 'setuju-atas',
     h('a', { class: 'ep-id', href: '#/production/' + p.episode }, p.episode),
     h('b', 'setuju-judul', p.judul),
+    pilFormat(p.format),
     pil(GERBANG[p.gerbang] ?? p.gerbang, 'aksen'),
     h('span', 'versi', p.versi),
     h('span', 'setuju-waktu', lalu(p.diminta))))
   if (lipat) kartu.append(isi)
-  isi.append(h('div', 'setuju-meta', `Requested by ${namaOrang(p.diminta_oleh)}`, p.catatan && h('q', '', p.catatan)))
+  const pilarTeks = labelPilar(p.pilar)
+  isi.append(h('div', 'setuju-meta', `Requested by ${namaOrang(p.diminta_oleh)}${pilarTeks ? ' · ' + pilarTeks : ''}`, p.catatan && h('q', '', p.catatan)))
 
   const ringkas = dokumen.find(d => d.nama === `ringkas-${p.gerbang}-${p.versi}.md`)
   if (ringkas) isi.append(kartuRingkas(ringkas))

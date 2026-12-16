@@ -4,7 +4,7 @@
 import { h, ikon, pil, lalu, waktu, tanggal, keTanggal, angka, panel, kosong, memuat, galat, avatar, lencana, kabar, segmen, gambarSaatAman, barisPath, ukuranBerkas } from './ui.js'
 import { toko, api, ambil, segarkanStudio, namaOrang, menunggu } from './data.js'
 import { kartuPersetujuan, barisKeputusan, GERBANG } from './persetujuan.js'
-import { NADA_TAHAP, labelTahap, KANAL, STATUS_TAYANG, JENIS_POSTING, daftarAktivitas, berikutnya, teksJadwal, teksKapan } from './bersama.js'
+import { NADA_TAHAP, labelTahap, KANAL, STATUS_TAYANG, JENIS_POSTING, FORMAT_EPISODE, pilFormat, labelPilar, daftarAktivitas, berikutnya, teksJadwal, teksKapan } from './bersama.js'
 import { bukaBerkas, ikonBerkas } from './penampil.js'
 
 const TAB = [['', 'Episodes'], ['publishing', 'Publishing'], ['schedule', 'Schedule'], ['activity', 'Activity']]
@@ -57,7 +57,7 @@ export function pasang(wadah, rute, ctx) {
     isi.append(tata)
     function gambarTabel() {
       const q = cari.trim().toLowerCase()
-      const eps = s.episode.filter(e => (tahap ? e.tahap === tahap : e.tahap !== 'batal') && (!q || `${e.id} ${e.judul} ${e.topik}`.toLowerCase().includes(q)))
+      const eps = s.episode.filter(e => (tahap ? e.tahap === tahap : e.tahap !== 'batal') && (!q || `${e.id} ${e.judul} ${e.topik} ${e.format ?? ''} ${FORMAT_EPISODE[e.format]?.[0] ?? ''} ${e.pilar ?? ''}`.toLowerCase().includes(q)))
       tabelWadah.textContent = ''
       if (!s.episode.length) return tabelWadah.append(kosong('No episodes yet', 'Pak Asep registers new ideas with Task Control; they show up here.', { ikon: 'ide' }))
       if (!eps.length) return tabelWadah.append(kosong('No episodes match', q ? `Nothing matches "${cari.trim()}".` : 'No episode is in this stage right now.', { ikon: 'search' }))
@@ -69,6 +69,7 @@ export function pasang(wadah, rute, ctx) {
         const baris = h('tr', { class: 'baris-klik', 'aria-selected': String(e.id === pilih), onclick: ev => { if (!ev.target.closest('a')) location.hash = '#/production/' + e.id + (tahap ? '?tahap=' + tahap : '') } },
           h('td', '', h('a', { class: 'ep-id', href: '#/production/' + e.id + (tahap ? '?tahap=' + tahap : '') }, e.id)),
           h('td', 'sel-judul', h('b', '', e.judul), e.topik && h('span', '', e.topik)),
+          h('td', 'nowrap', pilFormat(e.format) ?? h('span', 'redup', '—')),
           h('td', '', pil(labelTahap(e.tahap), NADA_TAHAP[e.tahap])),
           h('td', '', e.pic ? h('span', 'orang', avatar(e.pic, namaOrang(e.pic), 20), namaOrang(e.pic)) : h('span', 'redup', 'Unassigned')),
           h('td', 'angka', e.versi || '—'),
@@ -77,7 +78,7 @@ export function pasang(wadah, rute, ctx) {
         tb.append(baris)
       }
       tabelWadah.append(h('div', 'tabel-gulir', h('table', { class: 'tabel', 'aria-label': 'Episodes' },
-        h('thead', '', h('tr', '', ['ID', 'Title', 'Stage', 'Owner', 'Version', 'Deadline', 'Needs you'].map(k => h('th', { scope: 'col', class: k === 'Version' ? 'angka' : '' }, k)))), tb)))
+        h('thead', '', h('tr', '', ['ID', 'Title', 'Category', 'Stage', 'Owner', 'Version', 'Deadline', 'Needs you'].map(k => h('th', { scope: 'col', class: k === 'Version' ? 'angka' : '' }, k)))), tb)))
     }
     gambarTabel()
     if (pilih) tata.append(detail(pilih))
@@ -98,6 +99,8 @@ export function pasang(wadah, rute, ctx) {
       : h('div', '', jalur, h('div', 'tahapan-ket', h('b', '', labelTahap(e.tahap)), ` · stage ${i + 1} of ${urut.length}`, urut[i + 1] && h('span', 'redup', ` · next: ${urut[i + 1].label}`)))))
 
     akar.append(h('dl', 'fakta',
+      h('dt', '', 'Category'), h('dd', '', pilFormat(e.format) ?? h('span', 'redup', 'Unassigned')),
+      e.pilar && h('dt', '', 'Pillar'), e.pilar && h('dd', '', labelPilar(e.pilar)),
       h('dt', '', 'Owner'), h('dd', '', e.pic ? h('a', { class: 'orang', href: '#/team/' + e.pic }, avatar(e.pic, namaOrang(e.pic), 18), namaOrang(e.pic)) : 'Unassigned'),
       h('dt', '', 'Version'), h('dd', 'angka', e.versi || '—'),
       h('dt', '', 'Deadline'), h('dd', '', e.tenggat ? tanggal(e.tenggat) : '—'),

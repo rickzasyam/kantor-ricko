@@ -254,6 +254,7 @@ async function jalankan() {
           const label = `${t.episode} · ${t.kanal}${t.jenis === 'utama' ? '' : ' (' + t.jenis + ')'}`
           try {
             const kom = await TM.tarikKomentar(t.kanal, t.url, { batas: Number(opsi.batas) || 30 })
+            S.simpanKomentar(db, t.episode, t.kanal, { jenis: t.jenis, url: t.url, daftar: kom })
             total += kom.length
             bagian.push(`## ${label} (${kom.length} komentar)`, `URL: ${t.url}`, '')
             if (!kom.length) bagian.push('- *(belum ada komentar)*', '')

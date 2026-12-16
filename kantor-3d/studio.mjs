@@ -73,6 +73,9 @@ CREATE TABLE IF NOT EXISTS biaya(id INTEGER PRIMARY KEY AUTOINCREMENT, waktu TEX
   episode TEXT NOT NULL DEFAULT '', model TEXT NOT NULL DEFAULT '', token_masuk INTEGER, token_keluar INTEGER, rupiah REAL,
   keterangan TEXT NOT NULL DEFAULT '', oleh TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS tarif(model TEXT PRIMARY KEY, masuk REAL NOT NULL, keluar REAL NOT NULL, diubah TEXT NOT NULL, oleh TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS komentar(id INTEGER PRIMARY KEY AUTOINCREMENT, episode TEXT NOT NULL, kanal TEXT NOT NULL, jenis TEXT NOT NULL DEFAULT 'utama',
+  url TEXT NOT NULL DEFAULT '', penulis TEXT NOT NULL DEFAULT '-', teks TEXT NOT NULL, suka INTEGER NOT NULL DEFAULT 0, waktu TEXT NOT NULL DEFAULT '', diambil TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_komentar ON komentar(episode, kanal, jenis);
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY AUTOINCREMENT, waktu TEXT NOT NULL, episode TEXT NOT NULL DEFAULT '', oleh TEXT NOT NULL DEFAULT '', pesan TEXT NOT NULL);
 `
 
@@ -610,6 +613,34 @@ export function catatFollower(db, kanal, jumlah, oleh) {
 }
 export const daftarFollower = db => db.prepare('SELECT kanal, diambil, jumlah FROM follower ORDER BY diambil').all()
 
+/** Simpan cuplikan komentar terbaru untuk satu postingan (episode+kanal+jenis), menggantikan cuplikan lama agar tidak dobel. */
+export function simpanKomentar(db, episode, kanal, { jenis = 'utama', url = '', daftar = [] } = {}) {
+  const id = idEpisode(episode)
+  pilih(kanal, KANAL, 'Kanal')
+  pilih(jenis, JENIS_POSTING, 'Jenis postingan')
+  const kini = iso()
+  return transaksi(db, () => {
+    db.prepare('DELETE FROM komentar WHERE episode = ? AND kanal = ? AND jenis = ?').run(id, kanal, jenis)
+    const ins = db.prepare('INSERT INTO komentar(episode, kanal, jenis, url, penulis, teks, suka, waktu, diambil) VALUES (?,?,?,?,?,?,?,?,?)')
+    let n = 0
+    for (const c of daftar) {
+      const teks = bersih(c?.teks)
+      if (!teks) continue
+      ins.run(id, kanal, jenis, bersih(url), bersih(c?.penulis) || '-', teks, Math.max(0, Number(c?.suka) || 0), bersih(c?.waktu), kini)
+      n++
+    }
+    return n
+  })
+}
+
+/** Daftar komentar terbaru lintas episode & kanal (untuk panel Home ERP). */
+export const daftarKomentar = (db, batas = 40) => db.prepare(`
+  SELECT k.*, e.judul, e.format FROM komentar k
+  LEFT JOIN episode e ON e.id = k.episode
+  ORDER BY CASE WHEN k.waktu = '' THEN k.diambil ELSE k.waktu END DESC, k.id DESC
+  LIMIT ?
+`).all(Math.max(1, Math.min(200, Number(batas) || 40)))
+
 // ---------- pengeluaran ----------
 
 // Biaya API berbayar per episode (keputusan Pak Ricko 14 Des 2026): token yang terpakai dan Rupiah-nya.
@@ -790,8 +821,8 @@ export function tugasKaryawan(db, id) {
 // ---------- ringkasan untuk panel Studio ----------
 
 export function ringkasan(db) {
-  const menunggu = db.prepare("SELECT p.*, e.judul FROM persetujuan p JOIN episode e ON e.id = p.episode WHERE p.status = 'menunggu' ORDER BY p.id").all()
-  const putusan = db.prepare("SELECT p.*, e.judul FROM persetujuan p JOIN episode e ON e.id = p.episode WHERE p.status IN ('setuju','revisi','tolak') ORDER BY p.diputus DESC, p.id DESC LIMIT 20").all()
+  const menunggu = db.prepare("SELECT p.*, e.judul, e.format, e.pilar FROM persetujuan p JOIN episode e ON e.id = p.episode WHERE p.status = 'menunggu' ORDER BY p.id").all()
+  const putusan = db.prepare("SELECT p.*, e.judul, e.format, e.pilar FROM persetujuan p JOIN episode e ON e.id = p.episode WHERE p.status IN ('setuju','revisi','tolak') ORDER BY p.diputus DESC, p.id DESC LIMIT 20").all()
   return {
     tahap: TAHAP,
     karyawan: roster().map(k => ({ id: k.id, nama: k.nama, jabatan: k.jabatan ?? '' })),
@@ -801,6 +832,7 @@ export function ringkasan(db) {
     // baris terbaru per postingan (episode, kanal, jenis)
     metrik: db.prepare('SELECT episode, kanal, jenis, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi, follower, reach, durasi_tonton, retensi_persen, skip_3dtk_persen FROM metrik WHERE id IN (SELECT MAX(id) FROM metrik GROUP BY episode, kanal, jenis) ORDER BY episode, kanal, jenis').all(),
     follower: daftarFollower(db),
+    komentar: daftarKomentar(db),
     eksperimen: daftarEksperimen(db),
     biaya: daftarBiaya(db),
     tarif: daftarTarif(db),

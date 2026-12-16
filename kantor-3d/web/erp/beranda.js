@@ -1,7 +1,7 @@
 // Halaman Home: yang perlu Pak Ricko dulu (persetujuan + karyawan yang tertahan di terminal), lalu
 // tim saat ini, angka kunci, diagram alur (episode per tahap dan PIC, alur.js), aktivitas (log Task Control + interkom), jadwal
 // berikutnya, kuota Claude, dan Ready to post (draf TikTok, YouTube private, unggahan manual, postingan gagal). Tiap panel digambar ulang hanya saat datanya sendiri berubah.
-import { h, pil, lalu, angka, ringkas, panel, kosong, memuat, galat, avatar, lencana, gambarSaatAman, tombol, salin, kabar, barisPath, waktu } from './ui.js'
+import { h, ikon, pil, lalu, angka, ringkas, panel, kosong, memuat, galat, avatar, lencana, gambarSaatAman, tombol, salin, kabar, barisPath, waktu } from './ui.js'
 import { toko, ambil, api, segarkanStudio, menunggu, tertahan, namaOrang, TAHAP_AKTIF } from './data.js'
 import { tombolBerkas, bisaDibuka } from './penampil.js'
 import { kartuPersetujuan } from './persetujuan.js'
@@ -14,11 +14,12 @@ export function pasang(wadah, rute, ctx) {
   const siap = panel('Ready to post', { id: 'siap-post', kelas: 'panel-siap' })
   const tim = panel('Team', { id: 'tim-kini', tautan: ['Team', '#/team'] })
   const pipa = panel('Pipeline', { id: 'pipa', kelas: 'panel-alur', tautan: ['Production', '#/production'] })
+  const komentar = panel('Recent comments', { id: 'komentar-panel' })
   const aktivitas = panel('Activity', { id: 'aktivitas', tautan: ['All activity', '#/production/activity'] })
   const jadwal = panel('Up next', { id: 'jadwal-berikut', tautan: ['Schedule', '#/production/schedule'] })
   const kuota = panel('Claude quota', { id: 'kuota-panel' })
   const kpi = h('section', { class: 'kpi', 'aria-label': 'Key numbers' })
-  wadah.append(h('div', 'beranda', perlu.akar, tim.akar, siap.akar, kpi, pipa.akar, h('div', 'kolom', aktivitas.akar), h('div', 'kolom', jadwal.akar, kuota.akar)))
+  wadah.append(h('div', 'beranda', perlu.akar, tim.akar, siap.akar, kpi, pipa.akar, h('div', 'kolom', komentar.akar, aktivitas.akar), h('div', 'kolom', jadwal.akar, kuota.akar)))
 
   let dokumen = {}   // dokumen per episode dari /api/konten, untuk tautan "baca dulu" di kartu persetujuan
   ambil('konten').then(d => { dokumen = Object.fromEntries(d.episode.map(e => [e.id, e.dokumen])); tandaSetuju = ''; gambarPerlu() }).catch(() => {})
@@ -189,13 +190,61 @@ export function pasang(wadah, rute, ctx) {
     })
   }
 
+  // --- Recent comments: komentar penonton dari YouTube, Instagram, Facebook (bisa ditarik ulang langsung) ---
+  let sedangTarikKom = false
+  const tombolSegarKom = tombol('Refresh', {
+    ikon: 'segar', kelas: 'kecil hantu', tip: 'Pull latest comments from YouTube, Instagram & Facebook',
+    onclick: () => {
+      if (sedangTarikKom) return
+      sedangTarikKom = true; tombolSegarKom.disabled = true
+      api('studio/komentar/tarik', {})
+        .then(r => kabar(r.jumlah ? `Pulled ${r.jumlah} comment${r.jumlah === 1 ? '' : 's'} (${r.diperiksa} posts checked)` : `Checked ${r.diperiksa} posts · no comments yet`))
+        .catch(e => kabar(e.message, 'gagal'))
+        .finally(() => { sedangTarikKom = false; tombolSegarKom.disabled = false; segarkanStudio() })
+    },
+  })
+  komentar.kanan.append(tombolSegarKom)
+  const NADA_KANAL = { youtube: 'merah', instagram: 'aksen', facebook: 'biru', tiktok: 'abu' }
+  function gambarKomentar() {
+    const isi = komentar.isi, s = toko.studio
+    isi.textContent = ''
+    komentar.kepala.querySelector('.lencana')?.remove()
+    if (!s) return isi.append(toko.studioGalat ? galat(toko.studioGalat, segarkanStudio) : memuat(4))
+    const daftar = (s.komentar ?? []).slice(0, 15)
+    if (daftar.length) komentar.kepala.querySelector('h2').after(lencana(daftar.length))
+    if (!daftar.length) {
+      isi.append(kosong('No comments yet', 'Press Refresh to pull comments from YouTube, Instagram, and Facebook.', { ikon: 'pesan' }))
+    } else {
+      isi.append(h('ul', 'komentar-daftar', daftar.map(c => {
+        const namaK = namaKanal[c.kanal] ?? c.kanal
+        const penulis = !c.penulis || c.penulis === '-' ? 'Viewer' : c.penulis
+        const jenis = c.jenis && c.jenis !== 'utama' ? ` · ${(JENIS_POSTING[c.jenis] ?? c.jenis).toLowerCase()}` : ''
+        const kapan = c.waktu || c.diambil
+        return h('li', 'komentar-baris',
+          h('div', 'komentar-atas',
+            pil(namaK, NADA_KANAL[c.kanal] ?? 'abu', false),
+            h('a', { class: 'ep-id', href: '#/production/' + c.episode }, c.episode),
+            h('b', 'komentar-penulis', penulis),
+            jenis && h('span', 'redup kecil', jenis),
+            c.suka > 0 && h('span', 'redup kecil', `· ${angka(c.suka)} likes`),
+            h('span', 'komentar-waktu', kapan ? lalu(kapan) : ''),
+            /^https?:\/\//i.test(c.url) && h('a', { class: 'tombol ikon-saja hantu kecil', href: c.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Open post on ${namaK}`, 'data-tip': 'Open post' }, ikon('external', 13))),
+          h('p', 'komentar-teks', c.teks))
+      })))
+    }
+    const ttKom = (s.metrik ?? []).filter(m => m.kanal === 'tiktok').reduce((a, m) => a + (Number(m.komentar) || 0), 0)
+    isi.append(h('p', 'redup kecil kaki-panel', ttKom > 0
+      ? `Pulled from YouTube, Instagram & Facebook. TikTok has ${angka(ttKom)} comments (TikTok's public API only provides counts — view text in the app).`
+      : 'Pulled from YouTube, Instagram & Facebook. TikTok\'s public API only exposes comment counts.'))
+  }
+
   const gambarKuota = () => { kuota.isi.textContent = ''; kuota.isi.append(kuotaRinci(toko.keadaan.kuota)) }
 
-  const semua = () => { gambarPerlu(); gambarSiap(); gambarTim(); gambarKpi(); gambarPipa(); gambarAktivitas(); gambarJadwal(); gambarKuota() }
+  const semua = () => { gambarPerlu(); gambarSiap(); gambarTim(); gambarKpi(); gambarPipa(); gambarKomentar(); gambarAktivitas(); gambarJadwal(); gambarKuota() }
   semua()
-  ctx.dengar('studio', () => { gambarPerlu(); gambarSiap(); gambarTim(); gambarKpi(); gambarPipa(); gambarAktivitas(); gambarJadwal() })
+  ctx.dengar('studio', () => { gambarPerlu(); gambarSiap(); gambarTim(); gambarKpi(); gambarPipa(); gambarKomentar(); gambarAktivitas(); gambarJadwal() })
   ctx.dengar('state', () => { gambarPerlu(); gambarTim(); gambarKuota() })
   ctx.dengar('interkom', gambarAktivitas)
   ctx.setiap(5000, gambarTim)        // teks santai dari simulasi (matcha, onsen, ...) berubah tanpa siaran server
-  ctx.setiap(60000, () => { gambarAktivitas(); gambarJadwal(); gambarKpi(); ulangSiap() })   // "5m ago" tetap benar
+  ctx.setiap(60000, () => { gambarKomentar(); gambarAktivitas(); gambarJadwal(); gambarKpi(); ulangSiap() })   // "5m ago" tetap benar
 }

@@ -385,6 +385,16 @@ a.kpi-sel:hover { background: var(--muka-2); }
 .aliran-isi p { display: -webkit-box; margin: 2px 0 0; overflow: hidden; color: var(--teks-2); font-size: 12.5px; overflow-wrap: anywhere; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .aliran-baris .ep-id { padding-top: 1px; }
 
+/* Recent comments (Home) */
+.komentar-daftar { margin: 0; padding: 0; list-style: none; }
+.komentar-baris { display: grid; gap: 4px; padding: 9px 0; border-bottom: 1px solid var(--garis); }
+.komentar-baris:first-child { padding-top: 0; }
+.komentar-baris:last-child { padding-bottom: 0; border-bottom: 0; }
+.komentar-atas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
+.komentar-penulis { font-weight: 600; }
+.komentar-waktu { margin-left: auto; color: var(--teks-3); font-size: 12px; white-space: nowrap; }
+.komentar-teks { margin: 0; color: var(--teks-2); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+
 .jadwal-mini li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--garis); }
 .jadwal-mini li:first-child { padding-top: 0; }
 .jadwal-mini li:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -398,7 +408,7 @@ a.kpi-sel:hover { background: var(--muka-2); }
 /* ---------- Production ---------- */
 .alat-baris { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .saring { display: flex; flex-wrap: wrap; gap: 6px; }
-.saring-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--garis-2); border-radius: 14px; color: var(--teks-2); font-weight: 600; font-size: 12.5px; text-decoration: none; }
+.saring-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--garis-2); border-radius: 14px; background: transparent; color: var(--teks-2); font: inherit; font-weight: 600; font-size: 12.5px; text-decoration: none; cursor: pointer; }
 .saring-chip span { color: var(--teks-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .saring-chip:hover { background: var(--muka-2); color: var(--teks); }
 .saring-chip[aria-current="true"] { border-color: transparent; background: var(--aksen-lembut); color: var(--aksen-teks); }
@@ -410,7 +420,7 @@ a.kpi-sel:hover { background: var(--muka-2); }
 .belah.ada-detail { grid-template-columns: minmax(0, 1fr) minmax(330px, 380px); }
 @media (min-width: 1600px) { .belah.ada-detail { grid-template-columns: minmax(0, 1fr) 420px; } }
 /* saat panel detail terbuka, tabel episode jadi daftar induk: versi & gerbang sudah tampil di panel detail */
-@media (max-width: 1599px) { .belah.ada-detail table[aria-label="Episodes"] :is(th, td):is(:nth-child(5), :nth-child(7)) { display: none; } }
+@media (max-width: 1599px) { .belah.ada-detail table[aria-label="Episodes"] :is(th, td):is(:nth-child(6), :nth-child(8)) { display: none; } }
 .belah-kiri { min-width: 0; }
 @media (max-width: 1180px) { .belah.ada-detail { grid-template-columns: minmax(0, 1fr); } }
 
@@ -462,6 +472,22 @@ p.catatan { margin: 0; color: var(--teks-2); white-space: pre-wrap; }
 .berkas-tautan { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none; }
 .berkas-tautan:hover { color: var(--aksen-teks); }
 .berkas-tautan .ikon { color: var(--teks-3); }
+/* Content -> Videos: dropdown per episode supaya banyak versi render tidak menumpuk */
+.konten-grup { display: grid; }
+.konten-ep { border-bottom: 1px solid var(--garis); }
+.konten-ep:last-child { border-bottom: 0; }
+.konten-ep > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 11px 2px; list-style: none; cursor: pointer; border-radius: 6px; }
+.konten-ep > summary::-webkit-details-marker { display: none; }
+.konten-ep > summary::after { content: ''; width: 7px; height: 7px; margin-left: 4px; border-right: 1.5px solid var(--teks-3); border-bottom: 1.5px solid var(--teks-3); transform: rotate(45deg) translateY(-2px); transition: transform .15s; flex: none; }
+.konten-ep[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.konten-ep > summary:hover { background: var(--muka-2); }
+.konten-ep > summary:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.konten-ep-judul { font-weight: 600; font-size: 13.5px; }
+.konten-ep-meta { margin-left: auto; color: var(--teks-3); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.konten-ep-isi { padding: 0 0 12px 6px; }
+.konten-lama { margin-top: 6px; }
+.konten-lama > summary { padding: 4px 8px; color: var(--teks-3); font-size: 12px; font-weight: 600; cursor: pointer; }
+.konten-lama > summary:hover { color: var(--teks); }
 
 /* ---------- Channels ---------- */
 .kanal-hal { display: grid; gap: 16px; }

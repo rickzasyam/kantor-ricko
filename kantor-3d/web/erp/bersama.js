@@ -1,12 +1,35 @@
 // Komponen & aturan tampilan yang dipakai beberapa halaman ERP: warna status karyawan/tahap, teks status,
 // rincian kuota, aliran aktivitas, dan hitungan jadwal rutin berikutnya.
-import { h, ikon, lalu, waktu, kosong, meter, jamMenit, HARI } from './ui.js'
+import { h, ikon, pil, lalu, waktu, kosong, meter, jamMenit, HARI } from './ui.js'
 import { toko, namaOrang } from './data.js'
 import { statusKaryawan, kuotaHabis } from '../antarmuka.js'
 
 export const KANAL = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['facebook', 'Facebook']]
 export const JENIS_POSTING = { utama: 'Episode', cuplikan: 'Clip', fakta: 'Fact', carousel: 'Carousel' }
 export const STATUS_TAYANG = { belum: ['Not yet', 'mati'], dijadwalkan: ['Scheduled', 'biru'], tayang: ['Live', 'hijau'], gagal: ['Failed', 'merah'] }
+
+// 5 kategori format konten Unlayer + pilar topik (ditampilkan di Home, Content, dan Production)
+export const FORMAT_EPISODE = {
+  'how-it-works': ['How It Works', 'biru'],
+  'what-if': ['What If', 'amber'],
+  'hidden-facts': ['Hidden Facts', 'hijau'],
+  'extreme-comparison': ['Extreme Comparison', 'merah'],
+  'deep-dive': ['Deep Dive', 'aksen'],
+}
+export const PILAR_TOPIK = {
+  'benda-harian': 'Everyday objects',
+  'otomotif-mesin': 'Automotive & machines',
+  'sains-alam': 'Science & nature',
+  'sejarah-dunia': 'History & world',
+  'berita-viral': 'Trending news',
+  lainnya: 'Other',
+}
+export function pilFormat(format) {
+  if (!format) return null
+  const [label, nada] = FORMAT_EPISODE[format] ?? [format, 'abu']
+  return pil(label, nada, false)
+}
+export const labelPilar = pilar => PILAR_TOPIK[pilar] ?? (pilar || '')
 
 export const NADA_STATUS = { working: ['Working', 'hijau'], approval: ['Needs approval', 'amber'], waiting: ['Waiting', 'amber'], idle: ['Idle', 'abu'], sleeping: ['Asleep', 'biru'], off: ['Off duty', 'mati'] }
 export const NADA_TAHAP = { ide: 'abu', riset: 'biru', naskah: 'biru', storyboard: 'biru', produksi: 'biru', qc: 'biru', siap: 'hijau', tayang: 'hijau', evaluasi: 'abu', batal: 'merah' }
