@@ -2,18 +2,18 @@
 
 Enam karyawan AI (Claude Code) yang bekerja lewat Discord, saling berdiskusi lewat interkom, dan tampil sebagai karakter 3D di kantor virtual buatan sendiri (Kantor 3D, Three.js). Sejak Desember 2026 kantor ini 100% menjadi **studio produksi Unlayer**: video pendek vertikal 3D "How It Works" yang membedah cara kerja benda rumah tangga (lihat bagian [Unlayer](#unlayer)).
 
-| Karyawan | Role | Nama interkom | Model dasar | Asal |
+| Karyawan | Role | Nama interkom | Mesin & Model dasar | Asal |
 |---|---|---|---|---|
-| Pak Asep | Producer & koordinator produksi (manajer utama) | `pak-asep` | Haiku 5.5 | Sunda (Bandung) |
-| Kokom | Penulis naskah & monetisasi | `kokom` | Sonnet 5.5 | Sunda (Garut) |
-| Ujang | Developer & distribusi | `ujang` | Sonnet 5.5 | Sunda (Sukabumi) |
-| Joko | 3D Technical Artist | `joko` | Opus 5.5 | Jawa (Solo) |
-| Neneng | Riset, cek fakta & QC | `neneng` | Sonnet 5.5 | Jawa (Semarang) |
-| Ayu | Art Director & storyboard | `ayu` | Sonnet 5.5 | Bali (Denpasar) |
+| Pak Asep | Producer & koordinator produksi (manajer utama) | `pak-asep` | Antigravity · Gemini 4 Neon (High) | Sunda (Bandung) |
+| Kokom | Penulis naskah & monetisasi | `kokom` | Claude · Sonnet 5.5 (High) | Sunda (Garut) |
+| Ujang | Developer & distribusi | `ujang` | Claude · Sonnet 5.5 (High) | Sunda (Sukabumi) |
+| Joko | 3D Technical Artist | `joko` | Antigravity · Gemini 4 Neon (High) | Jawa (Solo) |
+| Neneng | Riset, cek fakta & QC | `neneng` | Claude · Sonnet 5.5 (High) | Jawa (Semarang) |
+| Ayu | Art Director & storyboard | `ayu` | Claude · Sonnet 5.5 (High) | Bali (Denpasar) |
 
 Tiap karyawan punya kepribadian dan logat daerah ringan (bagian "Siapa kamu" di `karyawan/<id>/CLAUDE.md`), dan ngobrol santai seperti rekan kantor, bukan seperti asisten AI (bagian "Ngobrol seperti orang kantor" di `karyawan/CLAUDE.md`). Dokumen untuk client tetap formal.
 
-Model dasar sesuai beban kerja harian (diatur di `karyawan/<id>/kantor-settings.json`, kolom `model` dan `effortLevel`). Tugas yang lebih berat dikerjakan lewat subagent Opus; aturannya di bagian "Model & tugas berat" di `karyawan/CLAUDE.md`. Setelah mengubah model, buka ulang karyawan (`.\tutup-kantor.ps1` lalu `.\mulai-kantor.ps1`).
+**Mesin hybrid (Claude + Antigravity) — bisa dibolak-balik kapan saja.** Beban kantor dibagi 50:50 antara **Antigravity (`agy`, Gemini 4 Neon)** dan **Claude Code (Sonnet 5.5)** supaya kuota tidak menumpuk di satu akun. Pilihannya diatur di `tools/karyawan.json` (`"mesin": "agy" | "claude"`, `"modelAgy"`) **atau langsung dari dropdown AI Model di halaman Team web Kantor 3D** (memilih model `gemini-*` otomatis menjalankan karyawan lewat Antigravity; memilih `haiku`/`sonnet`/`opus` atau `claude-*` langsung mengembalikannya ke Claude Code). Setelah mengubah model, klik **Save & restart** atau buka ulang kantor (`.\tutup-kantor.ps1` lalu `.\mulai-kantor.ps1`). Semua konfigurasi Claude lama tetap utuh di `karyawan/<id>/kantor-settings.json`.
 
 ## Isi folder
 
@@ -39,7 +39,10 @@ tools/
   buka-ulang-karyawan.ps1   buka ulang satu karyawan yang menganggur (tombol "Save & restart" di dashboard Staff)
   jobdesk.mjs               hook SessionStart: bacakan job desk tambahan dari dashboard Staff + tugas terbuka dari Task Control
   meja-bersih.ps1           tiap 04.00 (Task Scheduler): buka ulang karyawan yang menganggur dengan percakapan baru
-  interkom-log.mjs          salin pesan interkom ke #ruang-rapat + catat ringkasannya untuk animasi Kantor 3D
+  interkom-log.mjs          salin pesan interkom Claude ke #ruang-rapat + catat ringkasannya untuk animasi Kantor 3D
+  interkom.mjs              interkom hybrid (Claude <-> Antigravity): kotak masuk, penjaga latar, #ruang-rapat & Kantor 3D
+  jembatan-agy.mjs          jembatan karyawan Antigravity (Discord Gateway + interkom + penjaga Task Control + status Kantor 3D)
+  kirim-discord.mjs         kirim pesan/lampiran Discord proaktif atas nama bot karyawan Antigravity
   alarm-gagal.mjs           alarm di Discord saat karyawan gagal bekerja (login kedaluwarsa, kuota habis) atau menunggu izin
   status-kantor.mjs         status line karyawan: simpan pemakaian kuota Claude untuk panel Kantor 3D
   rapat.mjs                 mode rapat: karakter peserta berkumpul di Screening Room Kantor 3D

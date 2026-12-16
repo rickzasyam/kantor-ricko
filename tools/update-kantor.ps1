@@ -49,7 +49,7 @@ git log --oneline "$lama..$baru"
 $berubah = @(git diff --name-only $lama $baru)
 
 # --- Karyawan: buka ulang yang menganggur supaya membaca aturan / pengaturan baru ---
-$aturanKaryawan = $berubah | Where-Object { $_ -match '^karyawan/|^tools/(jalankan-karyawan|kantor-umum|interkom-log)|^tools/atasan\.json$|^mulai-kantor\.ps1$' }
+$aturanKaryawan = $berubah | Where-Object { $_ -match '^karyawan/|^tools/(jalankan-karyawan|kantor-umum|interkom-log|interkom|jembatan-agy|kirim-discord)|^tools/atasan\.json$|^mulai-kantor\.ps1$' }
 $perluPixel = $berubah | Where-Object { $_ -match '^kantor-3d/|^tools/karyawan\.json$|^tools/pasang-kantor-3d\.ps1$|^tools/lepas-pixel-agents\.mjs$' }
 if ($aturanKaryawan) {
   Write-Host ''
@@ -75,8 +75,12 @@ if ($perluPixel) {
   & (Join-Path $KantorRoot 'mulai-kantor.ps1') -TanpaBrowser
 }
 
-# --- Ikon desktop: pasang ulang kalau daftar ikonnya berubah (mis. ikon baru) ---------
-if ($berubah -match '^tools/pasang-shortcut\.ps1$') {
+# --- Launcher & ikon desktop: pasang ulang kalau launcher atau daftar ikonnya berubah ---
+if ($berubah -match '^tools/launcher/|^tools/pasang-launcher\.ps1$') {
+  Write-Host ''
+  Write-Host 'Launcher Kantor Ricko berubah. Mengompilasi ulang...' -ForegroundColor Cyan
+  & (Join-Path $PSScriptRoot 'pasang-launcher.ps1') -JanganJalankan
+} elseif ($berubah -match '^tools/pasang-shortcut\.ps1$') {
   Write-Host ''
   Write-Host 'Ikon desktop berubah. Memasang ulang...' -ForegroundColor Cyan
   & (Join-Path $PSScriptRoot 'pasang-shortcut.ps1')

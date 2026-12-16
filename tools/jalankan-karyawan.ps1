@@ -19,6 +19,7 @@ param(
 )
 
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+. (Join-Path $PSScriptRoot 'kantor-umum.ps1')
 # "| ForEach-Object { $_ }": PowerShell 5.1 mengembalikan array JSON sebagai satu objek; ini memecahnya per karyawan.
 $k = Get-Content (Join-Path $root 'tools\karyawan.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.id -eq $Id }
 if (-not $k) { throw "Karyawan '$Id' tidak ditemukan di tools\karyawan.json" }
@@ -29,6 +30,20 @@ if (-not (Test-Path (Join-Path $state '.env'))) {
   Write-Warning "Bot Discord $($k.nama) belum disetup. Jalankan .\tools\setup-discord.ps1 dulu."
 }
 
+$mesinModel = Get-MesinDanModel $k
+
+# --- Jalur Antigravity (agy CLI + jembatan Discord/interkom Node.js) ---
+if ($mesinModel.mesin -eq 'agy') {
+  $Host.UI.RawUI.WindowTitle = "$($k.nama) - $($k.role) [Antigravity]"
+  Set-Location $dir
+  $agyArgs = @((Join-Path $root 'tools\jembatan-agy.mjs'), $Id, '--model', $mesinModel.model)
+  if ($Baru) { $agyArgs += '--baru' }
+  Write-Host "Menjalankan $($k.nama) ($($k.role)) lewat Antigravity ($($mesinModel.model))..." -ForegroundColor Cyan
+  & node @agyArgs
+  exit 0
+}
+
+# --- Jalur Claude Code ---
 # Buang variabel sesi Claude Code yang terwarisi, misalnya kalau kantor dibuka dari
 # dalam sesi Claude Code lain (Windows Terminal meneruskan environment pemanggilnya).
 # Tanpa ini karyawan mengira dirinya sesi "anak": tidak mendaftar untuk interkom dan
@@ -51,14 +66,7 @@ $claudeArgs = @(
 )
 
 # Model pilihan dari dashboard Staff Kantor 3D mengalahkan "model" di kantor-settings.json.
-# Disimpan di luar repo (~/.kantor-ricko/kantor-karyawan.json) supaya Update Kantor tidak terhalang.
-$aturFile = Join-Path $env:USERPROFILE '.kantor-ricko\kantor-karyawan.json'
-if (Test-Path $aturFile) {
-  try {
-    $modelPilihan = ([IO.File]::ReadAllText($aturFile) | ConvertFrom-Json).$Id.model
-    if ($modelPilihan -match '^[A-Za-z0-9._\[\]-]{1,80}$') { $claudeArgs += @('--model', $modelPilihan) }
-  } catch {}
-}
+if ($mesinModel.model) { $claudeArgs += @('--model', $mesinModel.model) }
 
 # Lanjutkan percakapan terakhir kalau sudah pernah ada.
 $projectKey = $dir -replace '[^A-Za-z0-9]', '-'

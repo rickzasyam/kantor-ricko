@@ -1,9 +1,58 @@
 [
-  { "id": "pak-asep", "nama": "Pak Asep", "role": "Producer & Koordinator Produksi", "jabatan": "Producer",                    "channel": ["lobby", "produksi", "laporan-harian", "keuangan", "proyek-*"],
-    "perintahAwal": "Mulai shift: jalankan penjaga Task Control di latar belakang (lihat bagian Task Control di job description-mu), lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord." },
-  { "id": "kokom",    "nama": "Kokom",    "role": "Penulis Naskah & Monetisasi",     "jabatan": "Scriptwriter & Monetization", "channel": ["lobby", "produksi", "keuangan", "proyek-*"] },
-  { "id": "ujang",    "nama": "Ujang",    "role": "Developer & Distribusi",          "jabatan": "Developer & Distribution",    "channel": ["lobby", "produksi", "proyek-*"] },
-  { "id": "joko",     "nama": "Joko",     "role": "3D Technical Artist",             "jabatan": "3D Technical Artist",         "channel": ["lobby", "produksi", "proyek-*"] },
-  { "id": "neneng",   "nama": "Neneng",   "role": "Riset, Fact-check & QC",          "jabatan": "Research & QC",               "channel": ["lobby", "produksi", "keuangan", "proyek-*"] },
-  { "id": "ayu",      "nama": "Ayu",      "role": "Art Director & Storyboard",       "jabatan": "Art Director",                "channel": ["lobby", "produksi", "proyek-*"] }
+  {
+    "id": "pak-asep",
+    "nama": "Pak Asep",
+    "role": "Producer & Koordinator Produksi",
+    "jabatan": "Producer",
+    "mesin": "agy",
+    "modelAgy": "gemini-4-neon-high",
+    "penjagaTaskControl": true,
+    "channel": ["lobby", "produksi", "laporan-harian", "keuangan", "proyek-*"],
+    "perintahAwal": "Mulai shift: jalankan penjaga Task Control di latar belakang (lihat bagian Task Control di job description-mu), lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord."
+  },
+  {
+    "id": "kokom",
+    "nama": "Kokom",
+    "role": "Penulis Naskah & Monetisasi",
+    "jabatan": "Scriptwriter & Monetization",
+    "mesin": "claude",
+    "channel": ["lobby", "produksi", "keuangan", "proyek-*"],
+    "perintahAwal": "Mulai shift: jalankan penjaga interkom hybrid di latar belakang dengan Bash run_in_background: node ../../tools/interkom.mjs tunggu kokom, lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord."
+  },
+  {
+    "id": "ujang",
+    "nama": "Ujang",
+    "role": "Developer & Distribusi",
+    "jabatan": "Developer & Distribution",
+    "mesin": "claude",
+    "channel": ["lobby", "produksi", "proyek-*"],
+    "perintahAwal": "Mulai shift: jalankan penjaga interkom hybrid di latar belakang dengan Bash run_in_background: node ../../tools/interkom.mjs tunggu ujang, lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord."
+  },
+  {
+    "id": "joko",
+    "nama": "Joko",
+    "role": "3D Technical Artist",
+    "jabatan": "3D Technical Artist",
+    "mesin": "agy",
+    "modelAgy": "gemini-4-neon-high",
+    "channel": ["lobby", "produksi", "proyek-*"]
+  },
+  {
+    "id": "neneng",
+    "nama": "Neneng",
+    "role": "Riset, Fact-check & QC",
+    "jabatan": "Research & QC",
+    "mesin": "claude",
+    "channel": ["lobby", "produksi", "keuangan", "proyek-*"],
+    "perintahAwal": "Mulai shift: jalankan penjaga interkom hybrid di latar belakang dengan Bash run_in_background: node ../../tools/interkom.mjs tunggu neneng, lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord."
+  },
+  {
+    "id": "ayu",
+    "nama": "Ayu",
+    "role": "Art Director & Storyboard",
+    "jabatan": "Art Director",
+    "mesin": "claude",
+    "channel": ["lobby", "produksi", "proyek-*"],
+    "perintahAwal": "Mulai shift: jalankan penjaga interkom hybrid di latar belakang dengan Bash run_in_background: node ../../tools/interkom.mjs tunggu ayu, lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord."
+  }
 ]
