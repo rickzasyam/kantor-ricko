@@ -92,12 +92,16 @@ test('studio self-learning: DNA episode, metrik retensi, eksperimen, analitikPol
 test('tarik-metrik v2: retensi Instagram (watch time ms->dtk, skip rate, reach, fallback carousel), YouTube Analytics, dan tarikKomentar', async () => {
   const { dir } = buatEnvSementara()
   let modeCarousel = false
+  let modeYtLag = false
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x')
     const kirim = (d, k = 200) => { res.writeHead(k, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(d)) }
     if (u.pathname === '/token') return kirim({ access_token: 'AKSES_SL' })
     if (u.pathname === '/youtube/v3/videos') return kirim({ items: [{ statistics: { viewCount: '1320', likeCount: '45', commentCount: '8' } }] })
-    if (u.pathname === '/v2/reports') return kirim({ rows: [[26.4, 91.2, 7]] })
+    if (u.pathname === '/v2/reports') return kirim({
+      columnHeaders: ['views', 'engagedViews', 'averageViewDuration', 'averageViewPercentage', 'subscribersGained'].map(name => ({ name })),
+      rows: [modeYtLag ? [0, 0, 0, 0, 0] : [1320, 964, 26.4, 91.2, 7]],
+    })
     if (u.pathname === '/youtube/v3/commentThreads') return kirim({ items: [{ snippet: { topLevelComment: { snippet: { authorDisplayName: 'Budi', textOriginal: 'Bongkar isi kulkas dong!', likeCount: 12, publishedAt: '2026-12-15T10:00:00Z' } } } }] })
     if (u.pathname === '/IG1/media') return kirim({ data: [{ id: 'M9', permalink: 'https://www.instagram.com/reel/REEL9/', like_count: 88, comments_count: 5 }] })
     if (u.pathname === '/M9/insights') {
@@ -145,7 +149,12 @@ test('tarik-metrik v2: retensi Instagram (watch time ms->dtk, skip rate, reach, 
 
     const { tarik, tarikKomentar } = await import('../tarik-metrik.mjs')
     const yt = await tarik('youtube', 'https://www.youtube.com/shorts/SH1')
-    assert.deepEqual(yt, { tayangan: 1320, suka: 45, komentar: 8, durasiTonton: 26.4, retensiPersen: 91.2, follower: 7 })
+    assert.deepEqual(yt, { tayangan: 1320, suka: 45, komentar: 8, durasiTonton: 26.4, retensiPersen: 91.2, follower: 7, skip3dtk: 27 })
+
+    modeYtLag = true
+    const ytLag = await tarik('youtube', 'https://www.youtube.com/shorts/SH2')
+    assert.deepEqual(ytLag, { tayangan: 1320, suka: 45, komentar: 8 })
+    modeYtLag = false
 
     const ig = await tarik('instagram', 'https://www.instagram.com/reel/REEL9/')
     assert.deepEqual(ig, { suka: 88, komentar: 5, tayangan: 2400, simpan: 19, bagikan: 14, reach: 2100, durasiTonton: 21.5, skip3dtk: 38 })

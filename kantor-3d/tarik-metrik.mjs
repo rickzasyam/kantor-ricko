@@ -39,24 +39,43 @@ async function youtube(url) {
   const s = (await apiYoutube(`videos?part=statistics&id=${encodeURIComponent(id)}`, akses)).items?.[0]?.statistics
   if (!s) throw new Error(`YouTube: video ${id} tidak ditemukan (privat atau URL salah).`)
   const hasil = { tayangan: Number(s.viewCount), suka: Number(s.likeCount), komentar: Number(s.commentCount) }
-  // Tarik retensi & subscriber baru per video lewat YouTube Analytics API bila sudah diizinkan (opsional, pakai token yang sama).
+  // Tarik retensi, engagedViews (Hook Rate Shorts), & subscriber baru lewat YouTube Analytics API bila sudah diizinkan.
   try {
     const hariIni = new Date().toISOString().slice(0, 10)
+    const metrikYt = ['views', 'engagedViews', 'averageViewDuration', 'averageViewPercentage', 'subscribersGained']
     const q = new URLSearchParams({
       ids: 'channel==MINE',
       startDate: '2024-01-01',
       endDate: hariIni,
-      metrics: 'averageViewDuration,averageViewPercentage,subscribersGained',
+      metrics: metrikYt.join(','),
       filters: `video==${id}`,
     })
     const res = await fetch(`${YT_ANALYTICS()}/v2/reports?${q}`, { headers: { Authorization: `Bearer ${akses}` } })
     if (res.ok) {
       const d = await res.json().catch(() => ({}))
       const baris = d.rows?.[0]
-      if (Array.isArray(baris) && baris.length >= 3) {
-        if (Number.isFinite(Number(baris[0]))) hasil.durasiTonton = Math.round(Number(baris[0]) * 10) / 10
-        if (Number.isFinite(Number(baris[1]))) hasil.retensiPersen = Math.round(Number(baris[1]) * 10) / 10
-        if (Number.isFinite(Number(baris[2]))) hasil.follower = Number(baris[2])
+      if (Array.isArray(baris) && baris.length) {
+        const kolom = Array.isArray(d.columnHeaders) && d.columnHeaders.length === baris.length
+          ? d.columnHeaders.map(h => h.name) : metrikYt
+        const nilai = nama => {
+          const idx = kolom.indexOf(nama)
+          return idx >= 0 ? Number(baris[idx]) : NaN
+        }
+        const viewsAn = nilai('views')
+        // YouTube Analytics punya jeda olah data 24-48 jam: selama views Analytics masih 0, jangan tulis 0 palsu ke DB.
+        if (Number.isFinite(viewsAn) && viewsAn > 0) {
+          const avgDur = nilai('averageViewDuration')
+          const avgPct = nilai('averageViewPercentage')
+          const subs = nilai('subscribersGained')
+          const engaged = nilai('engagedViews')
+          if (Number.isFinite(avgDur)) hasil.durasiTonton = Math.round(avgDur * 10) / 10
+          if (Number.isFinite(avgPct)) hasil.retensiPersen = Math.round(avgPct * 10) / 10
+          if (Number.isFinite(subs)) hasil.follower = subs
+          // Untuk Shorts dengan sampel feed memadai (>=30 views), engagedViews/views = proksi Stayed-to-Watch (Hook Rate).
+          if (/\/shorts\//i.test(url) && viewsAn >= 30 && Number.isFinite(engaged) && engaged >= 0 && engaged <= viewsAn) {
+            hasil.skip3dtk = Math.round((1 - engaged / viewsAn) * 1000) / 10
+          }
+        }
       }
     }
   } catch {
