@@ -9,7 +9,12 @@ import { kredensial, ubahKanal } from './kanal.mjs'
 const AUTH = () => process.env.KANTOR_GOOGLE_AUTH ?? 'https://accounts.google.com/o/oauth2/v2/auth'
 const TOKEN = () => process.env.KANTOR_GOOGLE_TOKEN ?? 'https://oauth2.googleapis.com/token'
 const API = () => process.env.KANTOR_YOUTUBE_API ?? 'https://www.googleapis.com'
-export const IZIN = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly']
+export const IZIN = [
+  'https://www.googleapis.com/auth/youtube.upload',
+  'https://www.googleapis.com/auth/youtube.readonly',
+  'https://www.googleapis.com/auth/youtube.force-ssl',
+  'https://www.googleapis.com/auth/yt-analytics.readonly',
+]
 const KATEGORI = '27'   // Education: paling dekat dengan video penjelas Unlayer
 
 const sensor = (teks, ...rahasia) => rahasia.filter(Boolean).reduce((t, r) => t.split(r).join('***'), teks)

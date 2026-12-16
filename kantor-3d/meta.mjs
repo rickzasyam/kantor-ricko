@@ -182,7 +182,7 @@ export async function selesaiConnect(state, code) {
   const s = sesi.get(String(state)); sesi.delete(String(state))
   if (!s || s.sampai < Date.now()) throw new Error('This sign-in link expired or was already used. Start again from the Channels page.')
   if (!code) throw new Error('Facebook did not return a sign-in code.')
-  const { app_id, app_secret, page_id } = kredensial('facebook')
+  const { app_id, app_secret, page_id, config_id } = kredensial('facebook')
   const pendek = await graf('oauth/access_token', { param: { client_id: app_id, client_secret: app_secret, redirect_uri: s.kembali, code } })
   // Token pengguna ditukar jadi jangka panjang; token system user (konfigurasi SUAT) sudah tidak kedaluwarsa.
   const panjang = await graf('oauth/access_token', { param: { grant_type: 'fb_exchange_token', client_id: app_id, client_secret: app_secret, fb_exchange_token: pendek.access_token } }).catch(e => { if (!config_id) throw e; return pendek })

@@ -102,5 +102,5 @@ test('studio.ringkasan: metrik = baris terbaru per postingan (episode+kanal+jeni
   const db = S.buka(), m = S.ringkasan(db).metrik
   db.close()
   assert.equal(m.length, 1)
-  assert.deepEqual({ ...m[0], diambil: 0 }, { episode: 'UNL-001', kanal: 'tiktok', jenis: 'utama', diambil: 0, tayangan: 99, suka: null, komentar: null, bagikan: null, simpan: null, klik: null, komisi: 1.5, follower: null })
+  assert.deepEqual({ ...m[0], diambil: 0 }, { episode: 'UNL-001', kanal: 'tiktok', jenis: 'utama', diambil: 0, tayangan: 99, suka: null, komentar: null, bagikan: null, simpan: null, klik: null, komisi: 1.5, follower: null, reach: null, durasi_tonton: null, retensi_persen: null, skip_3dtk_persen: null })
 })

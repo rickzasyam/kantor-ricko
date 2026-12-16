@@ -5,8 +5,11 @@ description: Menyusun slate 5 ide episode Unlayer lintas lima format (What If, H
 
 # Slate ide mingguan
 
-## Format editorial
-Unlayer adalah media rasa penasaran dengan lima format: **What If**, **How It Works**, **Hidden Facts**, **Extreme Comparison**, dan **Deep Dive** (penjelasan dan contoh di aturan kantor, bagian "Tentang kantor"). Sejak awal **semua format dijelajahi**: slate mingguan sebaiknya berisi minimal tiga format berbeda, supaya kita cepat tahu format mana yang paling disukai penonton. Afiliasi hanya bonus untuk topik yang memang cocok; ide tanpa produk sama sahnya.
+## Format editorial (Aturan 80/20 Niche — Fase 0 → 10K Follower)
+Unlayer adalah media rasa penasaran dengan lima format (**What If**, **How It Works**, **Hidden Facts**, **Extreme Comparison**, **Deep Dive**). Namun berdasarkan evaluasi data awal (16 Des 2026), melompat-lompat 5 topik acak melemahkan pengenalan algoritma dan konversi follow. Karena itu berlaku **Aturan 80/20**:
+- **80% slate (4 dari 5 ide)** fokus pada **payung pemenang utama: Bongkar Benda & Sistem Sehari-hari Indonesia** (`pilar: benda-harian` / `otomotif-mesin`, mis. peralatan dapur, motor/mobil, utilitas rumah) dengan **sub-seri yang erat** agar algoritma & penonton langsung tahu kenapa harus menekan Follow.
+- **20% slate (1 dari 5 ide)** didedikasikan untuk **eksperimen format lain** (`What If`, `Extreme Comparison`, `Hidden Facts`, `Deep Dive`) yang sedang ramai atau punya *Outlier Score* tinggi.
+- Afiliasi tetap bonus, bukan syarat. Baca `PLAYBOOK-UNLAYER.md` dan jalankan radar sinyal nyata (`node ../../tools/riset-sinyal.mjs paket`) sebelum memilih kandidat.
 
 **Tujuan utama sampai TikTok 600 dan Instagram 1.000 follower: menambah follower**, bukan komisi (keputusan Pak Ricko 14 Des 2026, `03 Unlayer/UNLAYER - Strategi Follower v1.md`). Ide yang bagus membuat orang menekan Follow: ia bagian dari **seri** yang jelas, punya episode lanjutan yang bisa dijanjikan di akhir video, bisa dipecah jadi postingan turunan (cuplikan 15–20 dtk, fakta tersembunyi 10–15 dtk, carousel IG), dan memancing komentar.
 
@@ -18,7 +21,13 @@ Unlayer adalah media rasa penasaran dengan lima format: **What If**, **How It Wo
 **Jalur cepat 48 jam** untuk topik yang sedang ramai (berita, viral): Pak Asep boleh mendaftarkan satu ide di luar slate mingguan, minta oke topik lewat Discord, dan targetnya tayang dalam 48 jam sebagai video 15–25 detik. Oke final tetap wajib, juga lewat Discord.
 
 ## Riset ide (Neneng)
-Cari 8–10 kandidat topik yang **sedang bikin orang Indonesia penasaran**, lintas lima format, bukan daftar benda acak. Mulai dari pertanyaan "apa yang sedang ramai dan bikin orang bertanya-tanya?", baru pilih format yang paling pas untuk menjawabnya. Sinyal yang dicari, dari yang paling murah:
+**Langkah 0 (wajib sebelum WebSearch):** Jalankan radar sinyal nyata & panen komentar:
+```bash
+node ../../tools/riset-sinyal.mjs paket --keluar "G:\My Drive\Kantor Ricko\03 Unlayer\Riset Ide\radar-terbaru.md"
+node ../../tools/unlayer.mjs panen-komentar semua semua --simpan ya
+node ../../tools/unlayer.mjs analitik-pola
+```
+Baca `radar-terbaru.md` (Google Trends Indonesia RSS, Google/YouTube Autocomplete Indonesia, dan YouTube Outlier Score ≥ 2× di channel acuan), `komentar-terbaru.md`, serta `PLAYBOOK-UNLAYER.md` untuk menyaring 8–10 kandidat topik (80% payung benda/sistem harian Indonesia + 20% eksperimen format lain). Sinyal yang dicari:
 - **Berita & viral**: berita nasional/dunia minggu ini (sains, teknologi, bencana, antariksa, sejarah yang sedang dibicarakan, film/series yang ramai), topik trending di TikTok/X/YouTube Indonesia. Banyak ide What If dan Deep Dive lahir dari sini.
 - **Tren & musim**: Google Trends wilayah Indonesia (7 dan 30 hari), kalender (musim hujan, Ramadan/Lebaran, mudik, tahun ajaran, Harbolnas 12.12, hari bersejarah).
 - **Pertanyaan nyata**: saran pencarian Google/YouTube ("kenapa…", "cara kerja…", "bahaya…"), pertanyaan di kolom komentar video sejenis, forum/Quora/Reddit berbahasa Indonesia.
@@ -68,7 +77,7 @@ Perang, tokoh kontroversial, genosida, bencana dengan korban, agama, politik, da
 - Tandai sensitivitas di kartu ide. **Tinggi** = topik yang rawan dibatasi jangkauannya atau dihapus oleh TikTok/YouTube; tulis risikonya supaya Pak Ricko memutuskan dengan sadar. Afiliasi tidak dipasang di episode bersensitivitas tinggi.
 
 ## Cara mendaftarkan
-1. Untuk tiap ide: `node ../../tools/unlayer.mjs baru --judul "<Judul pendek>" --topik "<pertanyaan penonton>" --pic pak-asep`
+1. Untuk tiap ide (sertakan DNA `--format` & `--pilar` agar analitik pola berjalan): `node ../../tools/unlayer.mjs baru --judul "<Judul pendek>" --topik "<pertanyaan penonton>" --format how-it-works --pilar benda-harian --pic pak-asep`
 2. Lalu `node ../../tools/unlayer.mjs minta-oke UNL-NNN topik --versi v01 --catatan "What If; skor 82; tanpa produk; sensitivitas rendah"`
 3. Kirim ke Pak Ricko di `#produksi`: tabel 5 ide (judul, format, pertanyaan, skor, produk/tanpa produk, sensitivitas, beban) + rekomendasimu. Beliau memilih di web kantor, halaman Home (Approve/Reject), atau membalas di Discord.
 4. Ide yang ditolak otomatis `batal`; ide yang disetujui otomatis masuk `riset` → Neneng mulai `facts.md`.

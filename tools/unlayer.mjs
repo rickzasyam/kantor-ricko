@@ -10,21 +10,25 @@ const S = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import
 const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   daftar [--semua]
   lihat <ID>
-  baru --judul "<t>" [--topik "<satu baris>"] [--pic <id>] [--tenggat YYYY-MM-DD]
+  baru --judul "<t>" [--topik "<satu baris>"] [--pic <id>] [--tenggat YYYY-MM-DD] [--format <f>] [--pilar <p>]
+  dna <ID> [--format <f>] [--pilar <p>]    labeli DNA episode agar analitik pola bisa mengelompokkannya
   tahap <ID> <tahap> [--pic <id>] [--versi vNN] [--catatan "<t>"]     tahap: ${S.TAHAP.map(t => t.id).join(' | ')}
   minta-oke <ID> <gerbang> --versi vNN [--file <path>] [--catatan "<t>"]   gerbang: ${S.GERBANG.join(' | ')}
   putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan "<t>"]
   oke <ID> <gerbang>                       cetak versi yang disetujui, atau BELUM (exit 1)
-  tayang <ID> <kanal> --status <s> [--jenis <j>] [--hook A|B] [--url <u>] [--waktu <iso>] [--catatan "<t>"] [--berkas <file/folder>] [--caption-file <txt>]   kanal: ${S.KANAL.join(' | ')}
+  tayang <ID> <kanal> --status <s> [--jenis <j>] [--hook A|B] [--tipe-hook <t>] [--detik-mekanisme N] [--pola-penutup "<t>"] [--hipotesis "<t>"] [--url <u>] [--waktu <iso>] [--catatan "<t>"] [--berkas <file/folder>] [--caption-file <txt>]   kanal: ${S.KANAL.join(' | ')}
                                            jenis postingan: ${S.JENIS_POSTING.join(' | ')} (bawaan utama; carousel hanya instagram)
   unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--jenis cuplikan|fakta --video <mp4> --caption-file <txt>] [--hook A|B] [--coba ya]
                                            unggah otomatis lewat API; wajib oke final, caption dari publish.md (turunan: caption dari file)
   tautan-shopee <ID> <link produk shopee.co.id> [--kanal semua|tiktok,instagram,...]
                                            link affiliate Shopee per kanal (kunci di kartu Shopee), dicatat di riwayat episode
-  metrik <ID> <kanal> [--jenis <j>] --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N --follower N]
+  metrik <ID> <kanal> [--jenis <j>] --tayangan N [--suka N --komentar N --bagikan N --simpan N --klik N --komisi N --follower N --reach N --durasi-tonton N --retensi N --skip-3dtk N]
                                            --follower = follower baru dari postingan itu (analitik postingan)
   follower [<kanal> <jumlah>]              catat / lihat jumlah follower akun per kanal (target TikTok 600, Instagram 1.000)
-  tarik-metrik [<ID>|semua] [kanal|semua]   tarik angka postingan yang tayang + follower akun dari kanal (baca saja)
+  tarik-metrik [<ID>|semua] [kanal|semua]   tarik angka postingan + retensi + follower akun dari kanal (baca saja)
+  panen-komentar [<ID>|semua] [kanal|semua] [--simpan ya]   tarik komentar terbaru dari YouTube/Instagram/Facebook
+  analitik-pola [--json ya]                ringkasan pola performa lintas kanal, format, pilar, hook, dan durasi
+  eksperimen | eksperimen tambah --variabel <v> --hipotesis "<t>" [--episode UNL-NNN] | eksperimen tutup <n> --status terbukti|gagal|batal --hasil "<t>" --pelajaran "<t>"
   biaya [semua]                            biaya API berbayar bulan ini + per episode (token dan Rupiah)
   biaya catat --layanan <l> [--model <m>] [--episode <ID>] [--token-masuk N --token-keluar N | --rupiah N] [--keterangan "<t>"]
                                            pemakaian API berbayar di luar narasi (narasi Gemini dicatat otomatis oleh produksi/suara.mjs)
@@ -81,12 +85,17 @@ async function jalankan() {
         return 0
       }
       case 'baru': {
-        butuh(opsi.judul, 'baru --judul "<t>" [--topik ..] [--pic ..] [--tenggat ..]')
-        const r = S.baru(db, { judul: opsi.judul, topik: opsi.topik, pic: opsi.pic, tenggat: opsi.tenggat, oleh })
+        butuh(opsi.judul, 'baru --judul "<t>" [--topik ..] [--pic ..] [--tenggat ..] [--format ..] [--pilar ..]')
+        const r = S.baru(db, { judul: opsi.judul, topik: opsi.topik, pic: opsi.pic, tenggat: opsi.tenggat, format: opsi.format, pilar: opsi.pilar, oleh })
         console.log(`${r.id}\nFolder: ${r.folder}\nMedia: ${r.media}`)
         if (r.peringatan) console.error('Peringatan: ' + r.peringatan)
         return 0
       }
+      case 'dna':
+        butuh(pos.length === 1, 'dna <ID> [--format <f>] [--pilar <p>]')
+        S.setDna(db, pos[0], { format: opsi.format, pilar: opsi.pilar, oleh })
+        console.log(`DNA ${S.idEpisode(pos[0])} diperbarui.`)
+        return 0
       case 'tahap':
         butuh(pos.length === 2, 'tahap <ID> <tahap> [--pic ..] [--versi ..] [--catatan ..]')
         S.setTahap(db, pos[0], pos[1], { pic: opsi.pic, versi: opsi.versi, catatan: opsi.catatan, oleh })
@@ -111,8 +120,10 @@ async function jalankan() {
         return v ? 0 : 1
       }
       case 'tayang':
-        butuh(pos.length === 2 && opsi.status, 'tayang <ID> <kanal> --status <s> [--jenis ..] [--hook ..] [--url ..] [--waktu ..] [--catatan ..] [--berkas <file/folder>] [--caption-file <txt>]')
+        butuh(pos.length === 2 && opsi.status, 'tayang <ID> <kanal> --status <s> [--jenis ..] [--hook ..] [--tipe-hook ..] [--detik-mekanisme N] [--pola-penutup ..] [--hipotesis ..] [--url ..] [--waktu ..] [--catatan ..] [--berkas <file/folder>] [--caption-file <txt>]')
         S.setTayang(db, pos[0], pos[1], { status: opsi.status, jenis: opsi.jenis, hook: opsi.hook, url: opsi.url, waktu: opsi.waktu, catatan: opsi.catatan, oleh,
+          tipeHook: opsi['tipe-hook'] ?? '', detikMekanisme: opsi['detik-mekanisme'] !== undefined ? Number(opsi['detik-mekanisme']) : null,
+          polaPenutup: opsi['pola-penutup'] ?? '', hipotesis: opsi.hipotesis ?? '',
           berkas: opsi.berkas ? path.resolve(opsi.berkas) : '', caption: opsi['caption-file'] ? fs.readFileSync(opsi['caption-file'], 'utf8') : '' })
         console.log(`${S.idEpisode(pos[0])} ${pos[1]}${opsi.jenis && opsi.jenis !== 'utama' ? ' ' + opsi.jenis : ''}: ${opsi.status}.`)
         return 0
@@ -229,6 +240,82 @@ async function jalankan() {
           catch (err) { gagal++; console.log(`follower ${k}: GAGAL ${err.message}`) }
         }
         return gagal ? 1 : 0
+      }
+      case 'panen-komentar': {
+        butuh(pos.length <= 2, 'panen-komentar [<ID>|semua] [youtube|instagram|facebook|semua] [--simpan ya]')
+        const TM = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'kantor-3d', 'tarik-metrik.mjs')).href)
+        const kanalDipilih = !pos[1] || pos[1] === 'semua' ? TM.KANAL_KOMENTAR : [pos[1]]
+        butuh(kanalDipilih.every(k => TM.KANAL_KOMENTAR.includes(k)), `Panen komentar otomatis untuk: ${TM.KANAL_KOMENTAR.join(', ')}.`)
+        const semuaEp = !pos[0] || pos[0] === 'semua', id = semuaEp ? '' : S.idEpisode(pos[0])
+        const posting = S.ringkasan(db).tayang.filter(t => t.status === 'tayang' && /^https?:\/\//i.test(t.url) && kanalDipilih.includes(t.kanal) && (semuaEp || t.episode === id))
+        const bagian = [`# Panen Komentar Otomatis — ${new Date().toISOString().slice(0, 10)}`, '']
+        let total = 0, gagal = 0
+        for (const t of posting) {
+          const label = `${t.episode} · ${t.kanal}${t.jenis === 'utama' ? '' : ' (' + t.jenis + ')'}`
+          try {
+            const kom = await TM.tarikKomentar(t.kanal, t.url, { batas: Number(opsi.batas) || 30 })
+            total += kom.length
+            bagian.push(`## ${label} (${kom.length} komentar)`, `URL: ${t.url}`, '')
+            if (!kom.length) bagian.push('- *(belum ada komentar)*', '')
+            else for (const c of kom) bagian.push(`- **${c.penulis}** (${c.suka} suka · ${tgl(c.waktu)}): ${c.teks.replace(/\s+/g, ' ')}`)
+            bagian.push('')
+          } catch (err) {
+            gagal++
+            bagian.push(`## ${label} — GAGAL`, `- ${err.message}`, '')
+          }
+        }
+        const keluaran = bagian.join('\n')
+        if (opsi.simpan) {
+          const dirRiset = path.join(S.dirDrive(), 'Riset Ide')
+          fs.mkdirSync(dirRiset, { recursive: true })
+          const f = path.join(dirRiset, 'komentar-terbaru.md')
+          fs.writeFileSync(f, keluaran, 'utf8')
+          console.log(`Tersimpan (${total} komentar): ${f}`)
+        } else {
+          console.log(keluaran)
+        }
+        return gagal && !total ? 1 : 0
+      }
+      case 'analitik-pola': {
+        const a = S.analitikPola(db)
+        if (opsi.json) { console.log(JSON.stringify(a, null, 2)); return 0 }
+        const f = v => v == null ? '-' : String(v)
+        const cetakGrup = (judul, list) => {
+          if (!list.length) return
+          console.log(`\n${judul}:\n` + tabel(list.map(x => [x.nilai, x.n, x.rataViews, x.totalViews, f(x.rataTonton), f(x.rataHold3s), f(x.rataRetensi), f(x.sendsPer1k), f(x.savesPer1k), f(x.followsPer1k)]),
+            ['KELOMPOK', 'N', 'RATA VIEW', 'TOTAL', 'TONTON(d)', 'HOLD 3d%', 'RETENSI%', 'SEND/1K', 'SAVE/1K', 'FOL/1K']))
+        }
+        console.log(`Analitik Pola Unlayer (${a.jumlahPostingan} postingan tercatat)`)
+        cetakGrup('Per Kanal', a.perKanal)
+        cetakGrup('Per Jenis Postingan', a.perJenis)
+        cetakGrup('Per Format', a.perFormat)
+        cetakGrup('Per Pilar Topik', a.perPilar)
+        cetakGrup('Per Tipe Hook', a.perTipeHook)
+        cetakGrup('Per Kelompok Durasi', a.perDurasi)
+        if (a.teratas.length) {
+          console.log('\nTop 5 Postingan:\n' + tabel(a.teratas.map(x => [x.episode, x.kanal, x.jenis, x.tayangan, f(x.likeRate), f(x.sendsPer1k), f(x.savesPer1k), f(x.followsPer1k), x.judul?.slice(0, 32) || '-']),
+            ['EPISODE', 'KANAL', 'JENIS', 'VIEWS', 'LIKE%', 'SEND/1K', 'SAVE/1K', 'FOL/1K', 'JUDUL']))
+        }
+        if (a.eksperimenAktif.length) {
+          console.log('\nEksperimen Aktif:\n' + a.eksperimenAktif.map(e => `  #${e.id} [${e.variabel}] ${e.hipotesis}${e.episode_uji ? ' (' + e.episode_uji + ')' : ''}`).join('\n'))
+        }
+        return 0
+      }
+      case 'eksperimen': {
+        const [sub, n] = pos
+        if (!sub) {
+          const list = S.daftarEksperimen(db)
+          console.log(list.length ? tabel(list.map(x => [x.id, x.minggu, x.status, x.variabel, x.episode_uji || '-', x.hipotesis.slice(0, 50), x.pelajaran.slice(0, 40) || '-']),
+            ['#', 'MINGGU', 'STATUS', 'VARIABEL', 'EPISODE', 'HIPOTESIS', 'PELAJARAN']) : 'Belum ada eksperimen tercatat.')
+        } else if (sub === 'tambah') {
+          butuh(opsi.variabel && opsi.hipotesis, 'eksperimen tambah --variabel <v> --hipotesis "<t>" [--episode UNL-NNN] [--minggu YYYY-MM-DD]')
+          console.log(`Eksperimen #${S.tambahEksperimen(db, { minggu: opsi.minggu, variabel: opsi.variabel, hipotesis: opsi.hipotesis, episodeUji: opsi.episode, oleh })} dibuka.`)
+        } else if (sub === 'tutup') {
+          butuh(n && opsi.status, 'eksperimen tutup <n> --status terbukti|gagal|batal [--hasil "<t>"] [--pelajaran "<t>"]')
+          S.tutupEksperimen(db, n, { status: opsi.status, hasil: opsi.hasil, pelajaran: opsi.pelajaran, oleh })
+          console.log(`Eksperimen #${n} ditutup (${opsi.status}).`)
+        } else throw new Pakai('Sub-perintah eksperimen: tambah | tutup')
+        return 0
       }
       case 'biaya': {
         const [sub, n] = pos, rp = x => x == null ? '-' : 'Rp ' + Math.round(x).toLocaleString('id-ID'), tok = x => x.token_masuk == null && x.token_keluar == null ? 0 : (x.token_masuk ?? 0) + (x.token_keluar ?? 0)

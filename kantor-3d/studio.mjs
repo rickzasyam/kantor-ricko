@@ -32,13 +32,20 @@ export const STATUS_TAYANG = ['belum', 'dijadwalkan', 'tayang', 'gagal']
 // Strategi follower (14 Des 2026): satu episode dipecah jadi beberapa postingan; carousel hanya Instagram.
 export const JENIS_POSTING = ['utama', 'cuplikan', 'fakta', 'carousel']
 export const TARGET_FOLLOWER = { tiktok: 600, instagram: 1000 }
+// DNA konten & eksperimen (16 Des 2026): pelabelan terstruktur agar AI bisa membaca pola dari data.
+export const FORMAT_EPISODE = ['how-it-works', 'what-if', 'hidden-facts', 'extreme-comparison', 'deep-dive']
+export const PILAR_TOPIK = ['benda-harian', 'otomotif-mesin', 'sains-alam', 'sejarah-dunia', 'berita-viral', 'lainnya']
+export const TIPE_HOOK = ['visual-kejutan', 'pertanyaan-akrab', 'mitos-vs-fakta', 'perbandingan-skala', 'bahaya-tersembunyi', 'balas-komentar', 'lainnya']
+export const STATUS_EKSPERIMEN = ['berjalan', 'terbukti', 'gagal', 'batal']
+export const EVALUASI_PLAYBOOK = 'Evaluasi mingguan & update PLAYBOOK-UNLAYER.md (skill unlayer-growth-eval): jalankan tarik-metrik, panen-komentar --simpan ya, lalu analitik-pola; bedah Top 2 dan Bottom 2 dengan eyes, perbarui Aturan Terbukti/Anti-Pola di PLAYBOOK-UNLAYER.md bersama Pak Asep, dan buka 1 eksperimen baru untuk minggu depan sebelum riset Senin 07:05.'
 // gerbang+keputusan -> tahap baru (revisi tidak memindahkan apa-apa)
 const PINDAH = { 'topik/setuju': 'riset', 'topik/tolak': 'batal', 'storyboard/setuju': 'produksi', 'final/setuju': 'siap' }
 
 const SKEMA = `
 CREATE TABLE IF NOT EXISTS episode(id TEXT PRIMARY KEY, judul TEXT NOT NULL, topik TEXT NOT NULL DEFAULT '', tahap TEXT NOT NULL DEFAULT 'ide',
   pic TEXT NOT NULL DEFAULT '', versi TEXT NOT NULL DEFAULT '', tenggat TEXT NOT NULL DEFAULT '', folder TEXT NOT NULL DEFAULT '',
-  catatan TEXT NOT NULL DEFAULT '', dibuat TEXT NOT NULL, diubah TEXT NOT NULL, nomor INTEGER);
+  catatan TEXT NOT NULL DEFAULT '', dibuat TEXT NOT NULL, diubah TEXT NOT NULL, nomor INTEGER,
+  format TEXT NOT NULL DEFAULT '', pilar TEXT NOT NULL DEFAULT '');
 CREATE UNIQUE INDEX IF NOT EXISTS episode_nomor ON episode(nomor);
 CREATE TABLE IF NOT EXISTS persetujuan(id INTEGER PRIMARY KEY AUTOINCREMENT, episode TEXT NOT NULL, gerbang TEXT NOT NULL, versi TEXT NOT NULL,
   file TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'menunggu', catatan TEXT NOT NULL DEFAULT '', diminta_oleh TEXT NOT NULL DEFAULT '',
@@ -47,11 +54,17 @@ CREATE TABLE IF NOT EXISTS persetujuan(id INTEGER PRIMARY KEY AUTOINCREMENT, epi
 CREATE INDEX IF NOT EXISTS ix_persetujuan ON persetujuan(episode, gerbang, id);
 CREATE TABLE IF NOT EXISTS tayang(episode TEXT NOT NULL, kanal TEXT NOT NULL, jenis TEXT NOT NULL DEFAULT 'utama', status TEXT NOT NULL DEFAULT 'belum', url TEXT NOT NULL DEFAULT '',
   waktu TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '', hook TEXT NOT NULL DEFAULT '',
-  caption TEXT NOT NULL DEFAULT '', berkas TEXT NOT NULL DEFAULT '', durasi REAL, diunggah TEXT NOT NULL DEFAULT '', PRIMARY KEY(episode, kanal, jenis));
+  caption TEXT NOT NULL DEFAULT '', berkas TEXT NOT NULL DEFAULT '', durasi REAL, diunggah TEXT NOT NULL DEFAULT '',
+  tipe_hook TEXT NOT NULL DEFAULT '', detik_mekanisme REAL, pola_penutup TEXT NOT NULL DEFAULT '', hipotesis TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY(episode, kanal, jenis));
 CREATE TABLE IF NOT EXISTS metrik(id INTEGER PRIMARY KEY AUTOINCREMENT, episode TEXT NOT NULL, kanal TEXT NOT NULL, diambil TEXT NOT NULL,
   tayangan INTEGER, suka INTEGER, komentar INTEGER, bagikan INTEGER, simpan INTEGER, klik INTEGER, komisi REAL,
-  jenis TEXT NOT NULL DEFAULT 'utama', follower INTEGER);
+  jenis TEXT NOT NULL DEFAULT 'utama', follower INTEGER,
+  reach INTEGER, durasi_tonton REAL, retensi_persen REAL, skip_3dtk_persen REAL);
 CREATE TABLE IF NOT EXISTS follower(id INTEGER PRIMARY KEY AUTOINCREMENT, kanal TEXT NOT NULL, diambil TEXT NOT NULL, jumlah INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS eksperimen(id INTEGER PRIMARY KEY AUTOINCREMENT, minggu TEXT NOT NULL, variabel TEXT NOT NULL, hipotesis TEXT NOT NULL,
+  episode_uji TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'berjalan', hasil TEXT NOT NULL DEFAULT '', pelajaran TEXT NOT NULL DEFAULT '',
+  dibuat TEXT NOT NULL, diubah TEXT NOT NULL, oleh TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS jadwal(id INTEGER PRIMARY KEY AUTOINCREMENT, karyawan TEXT NOT NULL, nama TEXT NOT NULL, hari TEXT NOT NULL DEFAULT '',
   jam TEXT NOT NULL, perintah TEXT NOT NULL, aktif INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS jalan_jadwal(jadwal_id INTEGER NOT NULL, slot TEXT NOT NULL, waktu TEXT NOT NULL, PRIMARY KEY(jadwal_id, slot));
@@ -89,10 +102,16 @@ function pindahSkema(db) {
   // 15 Des 2026: caption/berkas/durasi/waktu draf disimpan supaya Home bisa menampilkan tugas posting Pak Ricko
   // dan video TikTok yang ia post bisa dicocokkan otomatis
   const tayangKini = kolom('tayang')
-  if (tayangKini.length) for (const [k, def] of [['caption', "TEXT NOT NULL DEFAULT ''"], ['berkas', "TEXT NOT NULL DEFAULT ''"], ['durasi', 'REAL'], ['diunggah', "TEXT NOT NULL DEFAULT ''"]])
+  if (tayangKini.length) for (const [k, def] of [
+    ['caption', "TEXT NOT NULL DEFAULT ''"], ['berkas', "TEXT NOT NULL DEFAULT ''"], ['durasi', 'REAL'], ['diunggah', "TEXT NOT NULL DEFAULT ''"],
+    ['tipe_hook', "TEXT NOT NULL DEFAULT ''"], ['detik_mekanisme', 'REAL'], ['pola_penutup', "TEXT NOT NULL DEFAULT ''"], ['hipotesis', "TEXT NOT NULL DEFAULT ''"],
+  ])
     if (!tayangKini.includes(k)) db.exec(`ALTER TABLE tayang ADD COLUMN ${k} ${def}`)
   const metrik = kolom('metrik')
   if (metrik.length && !metrik.includes('jenis')) db.exec("ALTER TABLE metrik ADD COLUMN jenis TEXT NOT NULL DEFAULT 'utama'; ALTER TABLE metrik ADD COLUMN follower INTEGER")
+  const metrikKini = kolom('metrik')
+  if (metrikKini.length) for (const [k, def] of [['reach', 'INTEGER'], ['durasi_tonton', 'REAL'], ['retensi_persen', 'REAL'], ['skip_3dtk_persen', 'REAL']])
+    if (!metrikKini.includes(k)) db.exec(`ALTER TABLE metrik ADD COLUMN ${k} ${def}`)
   // nomor tayang publik (#1, #2, ...): episode yang sudah terunggah diberi nomor menurut urutan tayangnya
   const episode = kolom('episode')
   if (episode.length && !episode.includes('nomor')) transaksi(db, () => {
@@ -101,6 +120,9 @@ function pindahSkema(db) {
       WHERE jenis = 'utama' AND status IN ('tayang','dijadwalkan') GROUP BY episode ORDER BY awal, episode`).all()
     urut.forEach((t, i) => db.prepare('UPDATE episode SET nomor = ? WHERE id = ?').run(i + 1, t.episode))
   })
+  const episodeKini = kolom('episode')
+  if (episodeKini.length) for (const [k, def] of [['format', "TEXT NOT NULL DEFAULT ''"], ['pilar', "TEXT NOT NULL DEFAULT ''"]])
+    if (!episodeKini.includes(k)) db.exec(`ALTER TABLE episode ADD COLUMN ${k} ${def}`)
 }
 
 /** Tabel biaya bentuk lama (14 Des 2026: dengan kolom jenis bayar/pakai, atau hanya pembayaran tanpa token): dibangun ulang
@@ -190,17 +212,21 @@ export function tulisCatatanInduk(folder, id, judul) {
 }
 
 /** Episode baru + folder dokumen (dengan isi template) + folder media. Gagal bikin folder tidak membatalkan episode. */
-export function baru(db, { judul, topik = '', pic = '', tenggat = '', oleh }) {
+export function baru(db, { judul, topik = '', pic = '', tenggat = '', format = '', pilar = '', oleh }) {
   judul = bersih(judul)
   if (!judul) throw new Error('Judul wajib diisi (--judul).')
   pic = picSah(pic)
   tenggat = bersih(tenggat)
   if (tenggat && !/^\d{4}-\d{2}-\d{2}$/.test(tenggat)) throw new Error('Tenggat harus berformat YYYY-MM-DD.')
+  format = bersih(format).toLowerCase()
+  if (format) pilih(format, FORMAT_EPISODE, 'Format')
+  pilar = bersih(pilar).toLowerCase()
+  if (pilar) pilih(pilar, PILAR_TOPIK, 'Pilar')
   const id = transaksi(db, () => {
     const maks = db.prepare("SELECT MAX(CAST(SUBSTR(id, 5) AS INTEGER)) AS n FROM episode").get().n ?? 0
     const id = 'UNL-' + String(maks + 1).padStart(3, '0'), t = iso()
-    db.prepare('INSERT INTO episode(id, judul, topik, tahap, pic, tenggat, dibuat, diubah) VALUES (?,?,?,?,?,?,?,?)').run(id, judul, bersih(topik), 'ide', pic, tenggat, t, t)
-    tulisLog(db, id, pelaku(oleh), `Episode baru: ${judul}`)
+    db.prepare('INSERT INTO episode(id, judul, topik, tahap, pic, tenggat, format, pilar, dibuat, diubah) VALUES (?,?,?,?,?,?,?,?,?,?)').run(id, judul, bersih(topik), 'ide', pic, tenggat, format, pilar, t, t)
+    tulisLog(db, id, pelaku(oleh), `Episode baru: ${judul}${format ? ` [${format}]` : ''}`)
     return id
   })
   const nomor = id.slice(4), folder = path.join(dirDrive(), `Episode ${nomor} - ${judul.replace(/[<>:"/\\|?*]/g, '').trim()}`), media = path.join(dirMedia(), id)
@@ -226,6 +252,26 @@ export function setTahap(db, id, tahap, { pic, versi, catatan, oleh } = {}) {
   transaksi(db, () => {
     db.prepare(`UPDATE episode SET ${bagian.join(', ')} WHERE id = ?`).run(...nilai, e.id)
     tulisLog(db, e.id, pelaku(oleh), `Tahap ${e.tahap} -> ${tahap}${versi ? ' ' + versiSah(versi) : ''}${catatan ? '. ' + bersih(catatan) : ''}`)
+  })
+}
+
+export function setDna(db, id, { format, pilar, oleh } = {}) {
+  const e = ambilEpisode(db, id)
+  const bagian = ['diubah = ?'], nilai = [iso()]
+  if (format !== undefined) {
+    const f = bersih(format).toLowerCase()
+    if (f) pilih(f, FORMAT_EPISODE, 'Format')
+    bagian.push('format = ?'); nilai.push(f)
+  }
+  if (pilar !== undefined) {
+    const p = bersih(pilar).toLowerCase()
+    if (p) pilih(p, PILAR_TOPIK, 'Pilar')
+    bagian.push('pilar = ?'); nilai.push(p)
+  }
+  if (bagian.length === 1) throw new Error('Isi --format dan/atau --pilar.')
+  transaksi(db, () => {
+    db.prepare(`UPDATE episode SET ${bagian.join(', ')} WHERE id = ?`).run(...nilai, e.id)
+    tulisLog(db, e.id, pelaku(oleh), `DNA episode diperbarui:${format !== undefined ? ' format=' + (bersih(format) || '-') : ''}${pilar !== undefined ? ' pilar=' + (bersih(pilar) || '-') : ''}`)
   })
 }
 
@@ -313,24 +359,33 @@ const jenisSah = (jenis, kanal) => {
 }
 
 /** Satu baris per postingan: episode + kanal + jenis. Oke final episode mencakup postingan turunannya. */
-export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', url = '', waktu = '', catatan = '', caption = '', berkas = '', durasi = null, oleh } = {}) {
+export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', url = '', waktu = '', catatan = '', caption = '', berkas = '', durasi = null, tipeHook = '', detikMekanisme = null, polaPenutup = '', hipotesis = '', oleh } = {}) {
   const e = ambilEpisode(db, id)
   pilih(kanal, KANAL, 'Kanal'); pilih(status, STATUS_TAYANG, 'Status'); jenisSah(jenis, kanal)
   if ((status === 'dijadwalkan' || status === 'tayang') && !oke(db, e.id, 'final')) throw new Error(`${e.id} belum disetujui Pak Ricko di gerbang final: tidak boleh ${status}.`)
   if (waktu && Number.isNaN(Date.parse(waktu))) throw new Error('Waktu harus berformat ISO, mis. 2026-07-01T19:00.')
   if (!waktu && status === 'tayang') waktu = iso()
   if (durasi !== null && !(Number(durasi) > 0)) throw new Error('Durasi harus angka detik.')
+  const th = bersih(tipeHook).toLowerCase()
+  if (th) pilih(th, TIPE_HOOK, 'Tipe hook')
+  if (detikMekanisme !== null && (!Number.isFinite(Number(detikMekanisme)) || Number(detikMekanisme) < 0)) throw new Error('Detik mekanisme harus angka >= 0.')
   // caption disimpan utuh (baris baru dipertahankan) supaya bisa disalin Pak Ricko dari Home
   const teksCaption = String(caption ?? '').trim().slice(0, 5000)
   transaksi(db, () => {
-    db.prepare(`INSERT INTO tayang(episode, kanal, jenis, status, url, waktu, catatan, hook, caption, berkas, durasi, diunggah) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+    db.prepare(`INSERT INTO tayang(episode, kanal, jenis, status, url, waktu, catatan, hook, caption, berkas, durasi, diunggah, tipe_hook, detik_mekanisme, pola_penutup, hipotesis) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(episode, kanal, jenis) DO UPDATE SET status = excluded.status, url = excluded.url, waktu = excluded.waktu, catatan = excluded.catatan,
         hook = CASE WHEN excluded.hook = '' THEN tayang.hook ELSE excluded.hook END,
         caption = CASE WHEN excluded.caption = '' THEN tayang.caption ELSE excluded.caption END,
         berkas = CASE WHEN excluded.berkas = '' THEN tayang.berkas ELSE excluded.berkas END,
         durasi = COALESCE(excluded.durasi, tayang.durasi),
-        diunggah = CASE WHEN excluded.diunggah = '' THEN tayang.diunggah ELSE excluded.diunggah END`)
-      .run(e.id, kanal, jenis, status, bersih(url), waktu, bersih(catatan), bersih(hook), teksCaption, String(berkas ?? '').trim(), durasi === null ? null : Number(durasi), status === 'dijadwalkan' ? iso() : '')
+        diunggah = CASE WHEN excluded.diunggah = '' THEN tayang.diunggah ELSE excluded.diunggah END,
+        tipe_hook = CASE WHEN excluded.tipe_hook = '' THEN tayang.tipe_hook ELSE excluded.tipe_hook END,
+        detik_mekanisme = COALESCE(excluded.detik_mekanisme, tayang.detik_mekanisme),
+        pola_penutup = CASE WHEN excluded.pola_penutup = '' THEN tayang.pola_penutup ELSE excluded.pola_penutup END,
+        hipotesis = CASE WHEN excluded.hipotesis = '' THEN tayang.hipotesis ELSE excluded.hipotesis END`)
+      .run(e.id, kanal, jenis, status, bersih(url), waktu, bersih(catatan), bersih(hook), teksCaption, String(berkas ?? '').trim(),
+        durasi === null ? null : Number(durasi), status === 'dijadwalkan' ? iso() : '',
+        th, detikMekanisme === null ? null : Number(detikMekanisme), bersih(polaPenutup), bersih(hipotesis))
     tulisLog(db, e.id, pelaku(oleh), `${kanal}${jenis === 'utama' ? '' : ' ' + jenis}: ${status}${url ? ' ' + bersih(url) : ''}`)
     // postingan utama pertama yang terunggah memberi episode nomor tayang publik berikutnya
     if (jenis === 'utama' && (status === 'tayang' || status === 'dijadwalkan') && e.nomor == null) {
@@ -408,11 +463,139 @@ export function catatMetrik(db, id, kanal, angka, oleh) {
   const e = ambilEpisode(db, id)
   pilih(kanal, KANAL, 'Kanal')
   const jenis = jenisSah(angka.jenis ?? 'utama', kanal)
-  const nilai = k => { if (angka[k] === undefined) return null; const n = Number(angka[k]); if (!Number.isFinite(n) || n < 0) throw new Error(`--${k} harus angka >= 0.`); return n }
-  const v = ['tayangan', 'suka', 'komentar', 'bagikan', 'simpan', 'klik', 'komisi', 'follower'].map(nilai)
+  const nilai = (...kunci) => {
+    const k = kunci.find(x => angka[x] !== undefined && angka[x] !== null && angka[x] !== '')
+    if (!k) return null
+    const n = Number(angka[k])
+    if (!Number.isFinite(n) || n < 0) throw new Error(`--${k} harus angka >= 0.`)
+    return n
+  }
+  const v = [
+    nilai('tayangan'), nilai('suka'), nilai('komentar'), nilai('bagikan'), nilai('simpan'), nilai('klik'), nilai('komisi'), nilai('follower'),
+    nilai('reach'), nilai('durasiTonton', 'durasi-tonton', 'durasi_tonton'), nilai('retensiPersen', 'retensi', 'retensi_persen'), nilai('skip3dtk', 'skip-3dtk', 'skip_3dtk_persen'),
+  ]
   if (v.every(x => x === null)) throw new Error('Isi minimal satu angka (--tayangan, --suka, ...).')
-  db.prepare('INSERT INTO metrik(episode, kanal, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi, follower, jenis) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(e.id, kanal, iso(), ...v, jenis)
-  tulisLog(db, e.id, pelaku(oleh), `Metrik ${kanal}${jenis === 'utama' ? '' : ' ' + jenis}: ${v[0] ?? '-'} tayangan`)
+  db.prepare(`INSERT INTO metrik(episode, kanal, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi, follower, reach, durasi_tonton, retensi_persen, skip_3dtk_persen, jenis)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(e.id, kanal, iso(), ...v, jenis)
+  tulisLog(db, e.id, pelaku(oleh), `Metrik ${kanal}${jenis === 'utama' ? '' : ' ' + jenis}: ${v[0] ?? '-'} tayangan${v[9] != null ? `, tonton ${v[9]} dtk` : ''}${v[11] != null ? `, skip 3d ${v[11]}%` : ''}`)
+}
+
+// ---------- eksperimen & analitik pola (self-learning) ----------
+
+export function tambahEksperimen(db, { minggu = '', variabel, hipotesis, episodeUji = '', oleh } = {}) {
+  variabel = bersih(variabel); hipotesis = bersih(hipotesis)
+  if (!variabel || !hipotesis) throw new Error('Isi --variabel dan --hipotesis.')
+  const m = bersih(minggu) || tglLokal(new Date())
+  const t = iso()
+  return transaksi(db, () => {
+    const r = db.prepare('INSERT INTO eksperimen(minggu, variabel, hipotesis, episode_uji, status, dibuat, diubah, oleh) VALUES (?,?,?,?,?,?,?,?)')
+      .run(m, variabel, hipotesis, bersih(episodeUji), 'berjalan', t, t, pelaku(oleh))
+    tulisLog(db, '', pelaku(oleh), `Eksperimen #${r.lastInsertRowid} (${variabel}): ${hipotesis}`)
+    return Number(r.lastInsertRowid)
+  })
+}
+
+export function tutupEksperimen(db, id, { status, hasil = '', pelajaran = '', oleh } = {}) {
+  pilih(status, STATUS_EKSPERIMEN, 'Status eksperimen')
+  const r = db.prepare('UPDATE eksperimen SET status = ?, hasil = ?, pelajaran = ?, diubah = ? WHERE id = ?')
+    .run(status, bersih(hasil), bersih(pelajaran), iso(), Number(id))
+  if (!r.changes) throw new Error(`Eksperimen #${id} tidak ada.`)
+  tulisLog(db, '', pelaku(oleh), `Eksperimen #${id} = ${status.toUpperCase()}${pelajaran ? ': ' + bersih(pelajaran) : ''}`)
+}
+
+export const daftarEksperimen = db => db.prepare('SELECT * FROM eksperimen ORDER BY id DESC').all()
+
+/** Hitung ringkasan pola performa lintas dimensi (kanal, jenis, format, pilar, tipe hook, kelompok durasi)
+ *  dari baris metrik terbaru per postingan agar AI menemukan pola berbasis data, bukan tebakan. */
+export function analitikPola(db) {
+  const baris = db.prepare(`
+    SELECT m.episode, m.kanal, m.jenis, m.diambil, m.tayangan, m.suka, m.komentar, m.bagikan, m.simpan, m.follower,
+      m.reach, m.durasi_tonton, m.retensi_persen, m.skip_3dtk_persen,
+      e.judul, e.format, e.pilar, t.hook, t.durasi, t.tipe_hook, t.detik_mekanisme, t.pola_penutup, t.hipotesis
+    FROM metrik m
+    LEFT JOIN episode e ON e.id = m.episode
+    LEFT JOIN tayang t ON t.episode = m.episode AND t.kanal = m.kanal AND t.jenis = m.jenis
+    WHERE m.id IN (SELECT MAX(id) FROM metrik GROUP BY episode, kanal, jenis)
+    ORDER BY COALESCE(m.tayangan, 0) DESC, m.episode
+  `).all()
+
+  const r1 = n => Math.round(n * 10) / 10
+  const rata = arr => arr.length ? r1(arr.reduce((a, b) => a + b, 0) / arr.length) : null
+  const per1k = (num, den) => den > 0 ? r1((num / den) * 1000) : null
+
+  const olah = baris.map(b => {
+    const v = Number(b.tayangan ?? 0)
+    const basis = Number(b.reach ?? 0) > 0 ? Number(b.reach) : v
+    const hold3s = b.skip_3dtk_persen != null ? r1(Math.max(0, 100 - b.skip_3dtk_persen)) : null
+    const durKel = b.durasi == null ? 'belum-diisi' : b.durasi < 35 ? '<35 dtk' : '>=35 dtk'
+    return {
+      ...b,
+      tayangan: v,
+      likeRate: v > 0 && b.suka != null ? r1((b.suka / v) * 100) : null,
+      savesPer1k: b.simpan != null ? per1k(b.simpan, basis) : null,
+      sendsPer1k: b.bagikan != null ? per1k(b.bagikan, basis) : null,
+      followsPer1k: b.follower != null ? per1k(b.follower, basis) : null,
+      hold3sPct: hold3s,
+      durasiKelompok: durKel,
+    }
+  })
+
+  const kelompokkan = kunciFn => {
+    const peta = new Map()
+    for (const x of olah) {
+      const k = kunciFn(x) || '(belum dilabel)'
+      if (!peta.has(k)) peta.set(k, [])
+      peta.get(k).push(x)
+    }
+    return [...peta.entries()].map(([nilai, list]) => {
+      const totalViews = list.reduce((a, x) => a + x.tayangan, 0)
+      const totalReach = list.reduce((a, x) => a + (x.reach > 0 ? x.reach : x.tayangan), 0)
+      const totalShare = list.filter(x => x.bagikan != null).reduce((a, x) => a + x.bagikan, 0)
+      const basisShare = list.filter(x => x.bagikan != null).reduce((a, x) => a + (x.reach > 0 ? x.reach : x.tayangan), 0)
+      const totalSave = list.filter(x => x.simpan != null).reduce((a, x) => a + x.simpan, 0)
+      const basisSave = list.filter(x => x.simpan != null).reduce((a, x) => a + (x.reach > 0 ? x.reach : x.tayangan), 0)
+      const totalFol = list.filter(x => x.follower != null).reduce((a, x) => a + x.follower, 0)
+      const basisFol = list.filter(x => x.follower != null).reduce((a, x) => a + (x.reach > 0 ? x.reach : x.tayangan), 0)
+      return {
+        nilai,
+        n: list.length,
+        totalViews,
+        rataViews: Math.round(totalViews / list.length),
+        rataTonton: rata(list.filter(x => x.durasi_tonton != null).map(x => x.durasi_tonton)),
+        rataRetensi: rata(list.filter(x => x.retensi_persen != null).map(x => x.retensi_persen)),
+        rataHold3s: rata(list.filter(x => x.hold3sPct != null).map(x => x.hold3sPct)),
+        sendsPer1k: per1k(totalShare, basisShare),
+        savesPer1k: per1k(totalSave, basisSave),
+        followsPer1k: per1k(totalFol, basisFol),
+        totalReach,
+      }
+    }).sort((a, b) => b.rataViews - a.rataViews)
+  }
+
+  return {
+    jumlahPostingan: olah.length,
+    perKanal: kelompokkan(x => x.kanal),
+    perJenis: kelompokkan(x => x.jenis),
+    perFormat: kelompokkan(x => x.format),
+    perPilar: kelompokkan(x => x.pilar),
+    perTipeHook: kelompokkan(x => x.tipe_hook),
+    perDurasi: kelompokkan(x => x.durasiKelompok),
+    teratas: olah.slice(0, 5),
+    terbawah: [...olah].reverse().slice(0, 5),
+    eksperimenAktif: daftarEksperimen(db).filter(e => e.status === 'berjalan'),
+  }
+}
+
+/** Baca ringkasan PLAYBOOK-UNLAYER.md untuk disuntikkan ke sesi setiap karyawan saat mulai shift (tools/jobdesk.mjs). */
+export function ringkasanPlaybook(file = path.join(dirDrive(), 'PLAYBOOK-UNLAYER.md')) {
+  if (!fs.existsSync(file)) return ''
+  try {
+    const teks = fs.readFileSync(file, 'utf8')
+    const blok = teks.match(/<!-- RINGKASAN-SHIFT:MULAI -->([\s\S]*?)<!-- RINGKASAN-SHIFT:SELESAI -->/)?.[1]?.trim()
+    const isi = (blok || teks.trim()).slice(0, 1800).trim()
+    if (!isi) return ''
+    return `Playbook hidup Unlayer (aturan terbukti & eksperimen aktif minggu ini; patuhi sebelum bikin ide, naskah, storyboard, atau render):\n${isi}\n`
+  } catch { return '' }
 }
 
 /** Jumlah follower akun per kanal (angka di profil saat dicek), untuk grafik menuju syarat afiliasi. */
@@ -616,8 +799,9 @@ export function ringkasan(db) {
     persetujuan: [...menunggu, ...putusan],
     tayang: db.prepare("SELECT * FROM tayang ORDER BY episode, kanal, jenis <> 'utama', jenis").all(),
     // baris terbaru per postingan (episode, kanal, jenis)
-    metrik: db.prepare('SELECT episode, kanal, jenis, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi, follower FROM metrik WHERE id IN (SELECT MAX(id) FROM metrik GROUP BY episode, kanal, jenis) ORDER BY episode, kanal, jenis').all(),
+    metrik: db.prepare('SELECT episode, kanal, jenis, diambil, tayangan, suka, komentar, bagikan, simpan, klik, komisi, follower, reach, durasi_tonton, retensi_persen, skip_3dtk_persen FROM metrik WHERE id IN (SELECT MAX(id) FROM metrik GROUP BY episode, kanal, jenis) ORDER BY episode, kanal, jenis').all(),
     follower: daftarFollower(db),
+    eksperimen: daftarEksperimen(db),
     biaya: daftarBiaya(db),
     tarif: daftarTarif(db),
     targetFollower: TARGET_FOLLOWER,

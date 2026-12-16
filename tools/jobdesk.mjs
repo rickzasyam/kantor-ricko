@@ -32,5 +32,7 @@ if (id && existsSync(fileDb)) {
     const db = S.buka(fileDb)
     process.stdout.write(S.tugasKaryawan(db, id))
     db.close()
+    const pb = S.ringkasanPlaybook()
+    if (pb) process.stdout.write('\n' + pb)
   } catch (e) { process.stdout.write(`(Tugas terbuka gagal dibaca dari Task Control: ${e.message}. Jalankan: node ../../tools/unlayer.mjs daftar)\n`) }
 }

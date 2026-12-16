@@ -5,22 +5,22 @@ description: Menulis naskah narasi Unlayer (script.md + beats.csv) untuk video U
 
 # Naskah Unlayer
 
-## Struktur (40–50 detik ≈ 110–135 kata, ±10–14 beat)
+## Struktur (Zona Emas 0→10K: 25–35 detik ≈ 70–95 kata, 7–10 beat; maks 45–50 dtk hanya bila mekanisme butuh)
+Buka juga skill `unlayer-shortform-hooks` dan cek `PLAYBOOK-UNLAYER.md` sebelum menulis.
 
 | Bagian | Waktu | Isi |
 |---|---|---|
-| Hook | 0–2/3 dtk | Pertanyaan atau kejanggalan yang dekat dengan pengalaman penonton. Tanpa salam, tanpa "halo guys". |
-| Masuk | 3–7 dtk | "Rahasianya ada di dalam…" — alasan untuk membuka benda. |
-| Mekanisme | 7–30 dtk | Sebab → akibat, satu langkah per beat, mengikuti urutan fisik. Istilah teknis didefinisikan saat pertama muncul. |
-| Jawaban | akhir | Jawab pertanyaan hook dalam satu kalimat yang bisa diingat. |
-| Penutup | 3–5 dtk | **Janji lanjutan** seri ("Besok kita bongkar isi rice cooker.") **atau** satu pertanyaan untuk kolom komentar ("Benda apa di dapurmu yang mau kita bongkar?"). Ini yang membuat orang menekan Follow. |
-| CTA produk (opsional) | 2–3 dtk | Ajakan ringan sesuai paket tayang, mis. "Lagi pilih panci presto? Cek varian yang kami periksa." Sampai 600/1.000 follower, penutup follower didahulukan. |
+| Hook | 0–2 dtk | Pertanyaan akrab atau kejutan visual. Mekanisme sudah terbuka ≤ detik ke-2. Tanpa salam, tanpa klise AI ("Tahukah kamu..."). |
+| Mekanisme | 2–26 dtk | Sebab → akibat padat, perubahan visual tiap 2–3 dtk, *micro-payoff* tiap 5–7 dtk. Istilah teknis didefinisikan saat muncul. |
+| Jawaban + Sendability | 26–31 dtk | Jawab pertanyaan hook dalam satu kalimat tajam yang membuat penonton ingin mengirim ke teman (fakta mengejutkan / keselamatan / hemat uang). |
+| Penutup (Loop + Teaser) | 2–3 dtk | **Seamless loop** (kalimat penutup menyambung ke kalimat pembuka) + **janji sub-seri & teaser siluet 1 dtk** episode berikutnya (*"Besok kita bongkar Air Fryer — follow biar nggak lewat"*). |
+| CTA produk (opsional) | 2 dtk | Hanya bila cocok; sampai 600/1.000 follower, pemicu follow & loop didahulukan. |
 
 Cuplikan pembuktian 15–20 detik: 0–3 pertanyaan, 3–7 membuka bagian dalam, 7–15 mekanisme, sisa jawaban.
 
-## Hook dan postingan turunan (strategi follower, 14 Des 2026)
-- **Mekanisme sudah terlihat sebelum detik ke-3.** Frame pertama sudah menarik tanpa suara (bukan logo, bukan benda utuh diam). Teks pertanyaan muncul di layar sejak frame pertama.
-- **Dua versi hook** di `script.md`: hook A (TikTok) dan hook B (Instagram), beda kalimat pembuka atau beda frame pertama. Isi videonya sama; Joko cukup merender detik-detik awal dua kali. Catat versinya saat tayang (`--hook A|B`) supaya Neneng bisa membandingkan.
+## Hook dan postingan turunan (diperbarui 16 Des 2026)
+- **Mekanisme sudah terlihat ≤ detik ke-2.** Frame pertama langsung bergerak + teks pertanyaan besar (lihat 6 arsitektur di skill `unlayer-shortform-hooks`).
+- **A/B Test yang adil (tanpa bias platform):** Jangan membandingkan Hook A di TikTok vs Hook B di Instagram. Ikuti **Eksperimen Aktif Minggu Ini** di `PLAYBOOK-UNLAYER.md` (1 variabel di platform yang sama, atau 2 pembuka untuk **Instagram Trial Reels**), lalu catat `--tipe-hook`, `--detik-mekanisme`, `--pola-penutup`, dan `--hipotesis` di Task Control.
 - **Naskah turunan** ditulis bersama naskah utama, potongan dari render yang sama (tanpa adegan baru):
   - *Cuplikan* 15–20 dtk: satu momen terkuat + pertanyaan di awal + "versi lengkapnya di profil".
   - *Fakta tersembunyi* 10–15 dtk: satu fakta mengejutkan dari `facts.md` + janji "masih ada X lagi".
