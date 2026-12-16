@@ -55,6 +55,9 @@ Get-ChildItem env: | Where-Object {
 } | ForEach-Object { Remove-Item -LiteralPath "env:$($_.Name)" }
 
 $env:DISCORD_STATE_DIR = $state
+# Cegah Claude Code mematikan penjaga interkom hybrid (interkom.mjs tunggu) saat RAM sempat penuh
+# ketika Joko merender 3D. Tanpa ini, karyawan Claude berhenti mendengar interkom dari Antigravity.
+$env:CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP = '1'
 $Host.UI.RawUI.WindowTitle = "$($k.nama) - $($k.role)"
 Set-Location $dir
 
