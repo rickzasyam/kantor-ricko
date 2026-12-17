@@ -25,6 +25,7 @@ dengan FFmpeg.
 | `banding.mjs` | video kita di atas reel Kitabedah (`03 Unlayer\Acuan Kitabedah\`) pada detik yang sama → `banding-<nama>.jpg`; wajib sebelum `minta-oke storyboard` |
 | `papan-cerita.mjs` | video previz/preview → satu gambar berderet ala komik (panel bernomor) untuk kartu keputusan Pak Ricko (`ringkas-<gerbang>-vNN.png`) |
 | `rakit.mjs` | frame + narasi + musik/SFX + subtitle → `UNL-NNN_vNN.mp4` |
+| `sfx.mjs` | cari bank Foley SFX CC0 (`D:\Unlayer\aset\sfx\`, 355 berkas) & susun trek `sfx.wav` tersinkron waktu |
 | `templat\` | titik awal episode baru (`scene\adegan.js`, `scene\beats.csv`) |
 | `contoh\` | klip uji panci presto (memakai kelima teknik) |
 | `lib\` | pembaca CSV dan WAV |
@@ -191,11 +192,13 @@ dirender sendiri-sendiri.
 - `kamera.js`:
   - `jalurKamera([[t, pos, sasaran, fov], ...])`, `orbit({...})`.
   - `rangkaianShot([{ mulai, kamera }])`: potong keras antar shot.
+  - `getarKamera(k, t, { mulai, durasi, kuat })`: getaran mikro deterministik untuk bobot fisik benturan (stempel, mesin brebet, katup).
   - `terapkan(S.camera, k, { bukaan })`.
 - `label.js` (selalu di dalam zona aman: 14% atas dan 22% bawah dihindari):
   - `label(ctx, S, { teks, jangkar, di, ke: [x, y], t, masuk, keluar })`.
   - `judul(ctx, S, { baris, aksenBaris, t, masuk, keluar })`.
   - `meter(ctx, S, { x, y, baris: [{ nama, nilai, teks }] })`.
+  - `kartuCek(ctx, S, { x, y, judul, item: [{ teks, status: 'ok'|'gagal'|'tunggu', masuk? }], t, masuk, keluar })`: kartu checklist/status hidup ala dokumenter.
 - `karakter.js` (beserta hitungan murni di `karakter-pose.js` — dipakai untuk **Jalur 2** pembuka situasional & **Jalur 3** cerita karakter; tidak dipaksa pada Jalur 1 benda murni):
   - `buatKarakter({ peran, rambut, warnaKulit, wajah, ekspresi, pose, tinggi })`: figurin matte editorial berambut simpel & ringan (tinggi baku 1,70 m, sol menapak `y = 0`, menghadap `+Z`).
     - `peran`: `'warga'`, `'karyawan'`, `'petinggi-voc'`, `'prajurit-voc'`, `'montir'`, `'pengendara'`, `'ibu'`.
@@ -237,6 +240,7 @@ node produksi\contoh\rakit-contoh.mjs          # -> D:\Unlayer\contoh\UNL-000_vN
 `node --test produksi/uji/` menguji (selain di bawah ini: hitungan `cek-adegan`, `pindai-frame`, dan subtitle karaoke):
 - easing, garis waktu, dan ketukan;
 - preset peran, rambut, pose karakter, transisi pose, dan pose jari (`karakter-pose.js`);
+- getaran mikro kamera (`getarKamera`) dan penyusunan bank Foley SFX CC0 (`sfx.mjs`);
 - CSV dan WAV;
 - susunan `timing.json`;
 - pemotongan subtitle;

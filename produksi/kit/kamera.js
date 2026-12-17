@@ -24,6 +24,24 @@ export function rangkaianShot(daftar) {
   return (t) => { let s = daftar[0]; for (const d of daftar) if (t >= d.mulai) s = d; return s.kamera(t); };
 }
 
+// Getaran mikro deterministik untuk memberi bobot fisik pada benturan (stempel, mesin brebet, katup menutup).
+// Di luar rentang [mulai, mulai + durasi], hasil dikembalikan utuh tanpa perubahan.
+export function getarKamera(k, t, { mulai = 0, durasi = 0.28, kuat = 0.018, frekuensi = 34, sumbu = [1, 0.85, 0.2] } = {}) {
+  const dt = t - mulai;
+  if (dt < 0 || dt > durasi || durasi <= 0 || kuat <= 0) return k;
+  const u = dt / durasi;
+  // Meluruh cepat seperti redaman pegas agar terasa hentakan nyata, bukan kamera goyang terus-menerus
+  const amp = kuat * Math.exp(-u * 4.5) * (1 - u);
+  const dx = Math.sin(dt * frekuensi * 6.283) * amp * sumbu[0];
+  const dy = Math.cos(dt * frekuensi * 7.539 + 0.7) * amp * sumbu[1];
+  const dz = Math.sin(dt * frekuensi * 5.026 + 1.4) * amp * sumbu[2];
+  return {
+    pos: [k.pos[0] + dx, k.pos[1] + dy, k.pos[2] + dz],
+    sasaran: [k.sasaran[0] + dx * 0.45, k.sasaran[1] + dy * 0.45, k.sasaran[2] + dz * 0.45],
+    fov: k.fov,
+  };
+}
+
 // Pasang hasil ke kamera three. bukaan = jari-jari lensa (0 = semua tajam); fokus = jarak fokus atau titik [x,y,z].
 export function terapkan(kamera, k, { bukaan = 0, fokus = null } = {}) {
   kamera.position.set(...k.pos); kamera.up.set(0, 1, 0); kamera.lookAt(...k.sasaran);
