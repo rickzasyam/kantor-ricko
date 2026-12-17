@@ -1,31 +1,41 @@
-// Halaman Home: yang perlu Pak Ricko dulu (persetujuan + karyawan yang tertahan di terminal), lalu
-// tim saat ini, angka kunci, diagram alur (episode per tahap dan PIC, alur.js), aktivitas (log Task Control + interkom), jadwal
-// berikutnya, kuota Claude, dan Ready to post (draf TikTok, YouTube private, unggahan manual, postingan gagal). Tiap panel digambar ulang hanya saat datanya sendiri berubah.
+// Halaman Home: yang perlu Pak Ricko dulu (persetujuan lengkap pratinjau video terbaru + karyawan yang tertahan),
+// lalu Ready to post, angka kunci, Team & Pipeline (status tim digabung ke lajur diagram alur, alur.js),
+// komentar, aktivitas (log Task Control + interkom), jadwal berikutnya, dan kuota Claude.
 import { h, ikon, pil, lalu, angka, ringkas, panel, kosong, memuat, galat, avatar, lencana, gambarSaatAman, tombol, salin, kabar, barisPath, waktu } from './ui.js'
 import { toko, ambil, api, segarkanStudio, menunggu, tertahan, namaOrang, TAHAP_AKTIF } from './data.js'
 import { tombolBerkas, bisaDibuka } from './penampil.js'
 import { kartuPersetujuan } from './persetujuan.js'
+import { pilihVideoPersetujuan } from './media-setuju.js'
 import { biayaBulanIni, rupiah, jumlahRp, tokenBaris } from './pengeluaran.js'
-import { diagramAlur } from './alur.js'
-import { statusOrang, kuotaRinci, daftarAktivitas, teksKapan, berikutnya, teksJadwal, KANAL, JENIS_POSTING } from './bersama.js'
+import { diagramAlur, segarkanStatusAlur, ringkasStatusTim } from './alur.js'
+import { kuotaRinci, daftarAktivitas, teksKapan, berikutnya, teksJadwal, KANAL, JENIS_POSTING } from './bersama.js'
 
 export function pasang(wadah, rute, ctx) {
   const perlu = panel('Needs you', { id: 'perlu-kamu', kelas: 'panel-perlu' })
   const siap = panel('Ready to post', { id: 'siap-post', kelas: 'panel-siap' })
-  const tim = panel('Team', { id: 'tim-kini', tautan: ['Team', '#/team'] })
-  const pipa = panel('Pipeline', { id: 'pipa', kelas: 'panel-alur', tautan: ['Production', '#/production'] })
+  const pipa = panel('Team & Pipeline', { id: 'pipa', kelas: 'panel-alur' })
+  const pipaRingkas = h('span', 'redup kecil pipa-ringkas')
+  pipa.kanan.append(pipaRingkas,
+    h('a', { class: 'tautan-kecil', href: '#/team' }, 'Team', ikon('kanan', 14)),
+    h('a', { class: 'tautan-kecil', href: '#/production' }, 'Production', ikon('kanan', 14)))
   const komentar = panel('Recent comments', { id: 'komentar-panel' })
   const aktivitas = panel('Activity', { id: 'aktivitas', tautan: ['All activity', '#/production/activity'] })
   const jadwal = panel('Up next', { id: 'jadwal-berikut', tautan: ['Schedule', '#/production/schedule'] })
   const kuota = panel('Claude quota', { id: 'kuota-panel' })
   const kpi = h('section', { class: 'kpi', 'aria-label': 'Key numbers' })
-  wadah.append(h('div', 'beranda', perlu.akar, tim.akar, siap.akar, kpi, pipa.akar, h('div', 'kolom', komentar.akar, aktivitas.akar), h('div', 'kolom', jadwal.akar, kuota.akar)))
+  wadah.append(h('div', 'beranda', perlu.akar, siap.akar, kpi, pipa.akar, h('div', 'kolom', komentar.akar, aktivitas.akar), h('div', 'kolom', jadwal.akar, kuota.akar)))
 
-  let dokumen = {}   // dokumen per episode dari /api/konten, untuk tautan "baca dulu" di kartu persetujuan
-  ambil('konten').then(d => { dokumen = Object.fromEntries(d.episode.map(e => [e.id, e.dokumen])); tandaSetuju = ''; gambarPerlu() }).catch(() => {})
+  let kontenEp = {}, kunciMintaKonten = ''   // dokumen + render video per episode dari /api/konten
+  function muatKonten(segar = false) {
+    ambil('konten', segar).then(d => {
+      kontenEp = Object.fromEntries(d.episode.map(e => [e.id, e]))
+      gambarPerlu()
+    }).catch(() => {})
+  }
+  muatKonten()
 
-  // Kartu persetujuan hanya dibangun ulang kalau daftarnya berubah: siaran 'state' datang tiap detik
-  // saat karyawan bekerja, dan membangun ulang di tengah klik akan menelan klik itu.
+  // Kartu persetujuan hanya dibangun ulang kalau daftar atau berkas/video terbarunya berubah: siaran 'state'
+  // datang tiap detik saat karyawan bekerja, dan membangun ulang di tengah klik/putar video akan mengganggu.
   const wadahSetuju = h('div', 'daftar-setuju'), wadahTahan = h('div', 'daftar-tahan'), wadahKosong = h('div')
   perlu.isi.append(wadahSetuju, wadahTahan, wadahKosong)
   let tandaSetuju = null
@@ -33,13 +43,21 @@ export function pasang(wadah, rute, ctx) {
     const minta = menunggu(), tahan = tertahan()
     perlu.kepala.querySelector('.lencana')?.remove()
     if (minta.length + tahan.length) perlu.kepala.querySelector('h2').after(lencana(minta.length + tahan.length, 'aksen'))
-    const tanda = (toko.studio ? 'ada' : toko.studioGalat ? 'galat' : 'muat') + minta.map(p => p.id).join()
+    const kunciMinta = minta.map(p => `${p.id}:${p.versi}:${p.file}`).join('|')
+    if (kunciMintaKonten && kunciMinta !== kunciMintaKonten) muatKonten(true)
+    kunciMintaKonten = kunciMinta
+    const tanda = (toko.studio ? 'ada' : toko.studioGalat ? 'galat' : 'muat') + '|' + minta.map(p => {
+      const ep = kontenEp[p.episode]
+      const vid = pilihVideoPersetujuan(p, ep?.render)
+      const ring = ep?.dokumen?.find(d => d.nama === `ringkas-${p.gerbang}-${p.versi}.md`)
+      return `${p.id}:${p.versi}:${vid?.utama?.path ?? ''}:${vid?.utama?.diubah ?? ''}:${vid?.pendamping?.length ?? 0}:${ring?.diubah ?? ''}`
+    }).join('|')
     if (tanda !== tandaSetuju) gambarSaatAman(wadahSetuju, () => {
       tandaSetuju = tanda
       wadahSetuju.textContent = ''
       if (!toko.studio && !toko.studioGalat) return wadahSetuju.append(memuat(4))
       if (toko.studioGalat && !toko.studio) wadahSetuju.append(galat(toko.studioGalat, segarkanStudio))
-      for (const p of minta) wadahSetuju.append(kartuPersetujuan(p, dokumen[p.episode], { lipat: true }))
+      for (const p of minta) wadahSetuju.append(kartuPersetujuan(p, kontenEp[p.episode], { lipat: true }))
     })
     wadahTahan.textContent = ''
     for (const k of tahan) {
@@ -51,23 +69,6 @@ export function pasang(wadah, rute, ctx) {
     }
     wadahKosong.textContent = ''
     if (!minta.length && !tahan.length && toko.studio) wadahKosong.append(kosong('You are all caught up', 'Approvals and permission prompts from the team will appear here.', { ikon: 'check' }))
-  }
-
-  function gambarTim() {
-    const isi = tim.isi, staf = toko.keadaan.karyawan.filter(k => k.id !== 'ricko')
-    isi.textContent = ''
-    if (!staf.length) return isi.append(toko.terhubung ? kosong('No staff found', 'tools/karyawan.json lists the team.') : memuat(6))
-    const ul = h('ul', 'daftar-tim')
-    for (const k of staf) {
-      const [kode, label, nada, kegiatan] = statusOrang(k)
-      const milik = (toko.studio?.episode ?? []).find(e => e.pic === k.id && !['batal', 'evaluasi'].includes(e.tahap))
-      ul.append(h('li', '', h('a', { class: 'tim-baris', href: '#/team/' + k.id, 'data-status': kode },
-        avatar(k.id, k.nama, 30),
-        h('div', 'tim-teks', h('div', 'tim-nama', h('b', '', k.nama), h('span', '', k.jabatan)),
-          h('div', 'tim-kegiatan', kegiatan || (milik ? '' : '—'), kegiatan && milik ? ' · ' : '', milik ? `${milik.id} ${milik.judul}` : '')),
-        pil(label, nada))))
-    }
-    isi.append(ul)
   }
 
   function gambarKpi() {
@@ -95,10 +96,18 @@ export function pasang(wadah, rute, ctx) {
     const isi = pipa.isi, s = toko.studio
     isi.textContent = ''
     if (!s) return isi.append(toko.studioGalat ? galat(toko.studioGalat, segarkanStudio) : memuat(5))
-    isi.append(diagramAlur(s, s.karyawan ?? [], menunggu()))   // daftar tetap: karyawan yang offline tetap punya lajur
+    const staf = s.karyawan ?? []
+    isi.append(diagramAlur(s, staf, menunggu(), toko.keadaan.karyawan))   // daftar tetap: karyawan yang offline tetap punya lajur
+    pipaRingkas.textContent = ringkasStatusTim(staf, toko.keadaan.karyawan)
     const batal = s.episode.filter(e => e.tahap === 'batal').length
     if (!s.episode.length) isi.append(kosong('No episodes yet', 'Pak Asep adds ideas every Monday (routine "Slate ide mingguan").', { ikon: 'ide' }))
     else if (batal) isi.append(h('div', 'redup kecil pipa-kaki', `${batal} cancelled`))
+  }
+
+  function segarkanTim() {
+    const staf = toko.studio?.karyawan ?? toko.keadaan.karyawan.filter(k => k.id !== 'ricko')
+    segarkanStatusAlur(pipa.isi, toko.keadaan.karyawan)
+    pipaRingkas.textContent = ringkasStatusTim(staf, toko.keadaan.karyawan)
   }
 
   function gambarAktivitas() {
@@ -240,11 +249,11 @@ export function pasang(wadah, rute, ctx) {
 
   const gambarKuota = () => { kuota.isi.textContent = ''; kuota.isi.append(kuotaRinci(toko.keadaan.kuota)) }
 
-  const semua = () => { gambarPerlu(); gambarSiap(); gambarTim(); gambarKpi(); gambarPipa(); gambarKomentar(); gambarAktivitas(); gambarJadwal(); gambarKuota() }
+  const semua = () => { gambarPerlu(); gambarSiap(); gambarKpi(); gambarPipa(); gambarKomentar(); gambarAktivitas(); gambarJadwal(); gambarKuota() }
   semua()
-  ctx.dengar('studio', () => { gambarPerlu(); gambarSiap(); gambarTim(); gambarKpi(); gambarPipa(); gambarKomentar(); gambarAktivitas(); gambarJadwal() })
-  ctx.dengar('state', () => { gambarPerlu(); gambarTim(); gambarKuota() })
+  ctx.dengar('studio', () => { if (menunggu().length) muatKonten(true); gambarPerlu(); gambarSiap(); gambarKpi(); gambarPipa(); gambarKomentar(); gambarAktivitas(); gambarJadwal() })
+  ctx.dengar('state', () => { gambarPerlu(); segarkanTim(); gambarKuota() })
   ctx.dengar('interkom', gambarAktivitas)
-  ctx.setiap(5000, gambarTim)        // teks santai dari simulasi (matcha, onsen, ...) berubah tanpa siaran server
+  ctx.setiap(5000, segarkanTim)      // teks santai dari simulasi (matcha, onsen, ...) berubah tanpa siaran server
   ctx.setiap(60000, () => { gambarKomentar(); gambarAktivitas(); gambarJadwal(); gambarKpi(); ulangSiap() })   // "5m ago" tetap benar
 }
