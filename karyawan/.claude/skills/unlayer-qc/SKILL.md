@@ -13,7 +13,10 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
    - Gambar diam yang bersih tidak menjamin animasinya bersih. Jalankan `node produksi\pindai-frame.mjs <video.mp4>`: setiap frame tercurigai dilihat di `kejanggalan.jpg` dan dicatat (wajar / cacat) di review.
    - Minta Joko menyertakan hasil `cek-adegan.mjs` versi itu; temuan MASALAH yang tersisa = temuan utama.
 5. Cocokkan setiap klaim di layar/narasi dengan `facts.md`; cocokkan produk/CTA dengan kartu produk.
-   - **Cek hook & loop (strategi 0→10K)**: lihat frame 0, 1, 2, dan 3 detik tanpa suara. Frame pertama bergerak (bukan logo/benda diam), teks pertanyaan terbaca sejak frame pertama, bagian dalam/mekanisme sudah terlihat **≤ detik ke-2** (maks 3 dtk). Cek juga penutup: ada *seamless loop* atau teaser 1 dtk episode berikutnya / pertanyaan komentar. Gagal salah satu = temuan utama.
+   - **Cek hook & loop (strategi 0→10K)**: lihat frame 0, 1, 2, dan 3 detik tanpa suara. Frame pertama bergerak (bukan logo/benda diam), teks pertanyaan terbaca sejak frame pertama, bagian dalam/mekanisme atau situasi utama sudah terlihat **≤ detik ke-2** (maks 3 dtk). Cek juga penutup: ada *seamless loop* / pertanyaan komentar tanpa menjanjikan judul episode yang belum disetujui. Gagal salah satu = temuan utama.
+   - **Cek ekor mati (dead tail)**: periksa 5 detik terakhir video! Jika kamera membeku di 1 sudut hanya menumpuk kartu `INTINYA / Follow / Comment` lebih dari **2,5 detik** setelah narasi selesai = **temuan utama** (wajib dipangkas).
+   - **Cek kesesuaian Jalur Visual (1/2/3)**: Jalur 1 fokus benda murni (tidak memaksa karakter); Jalur 2 wajib punya pembuka situasional + SFX sebelum menyelam ke mekanisme; Jalur 3 wajib memakai interaksi karakter nyata dari `kit/karakter.js` (rambut simpel tidak botak tanpa alasan, 1 punchline = 1 shot, bukan pion/benda mati dengan poster 2D di satu meja sepanjang video). Tangan close-up wajib memakai `buatTanganHalus`. Pelanggaran jalur atau tangan kaku = **temuan utama**.
+   - **Cek desain suara (preview & final)**: pastikan ada trek audio, SFX fisik kunci sesuai `beats.csv`, dan BGM halus di preview/final. Preview sunyi tanpa SFX/BGM = **temuan utama**; final tanpa trek audio = **temuan kritis**.
    - **Cek retensi**: susuri video dan cek tempo perubahan visual (target ganti sudut/gerak tiap **2–3 detik**, *micro-payoff* tiap **5–7 detik**, tanpa gambar diam > 2,5 detik). Bandingkan dengan temuan `PLAYBOOK-UNLAYER.md` dan `analitik-pola`.
    - Postingan turunan (cuplikan, fakta, carousel) diperiksa dengan cek teknis dan cek hook yang sama; durasinya boleh di bawah 40 detik.
 6. Bandingkan dengan versi sebelumnya di timestamp yang sama (apakah temuan lama sudah beres, ada yang rusak baru?).
@@ -25,7 +28,7 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
 | Akurasi & kejelasan ilmiah | 15 | Klaim cocok dengan `facts.md`; penonton paham sebab-akibatnya; setiap fenomena yang disebut terlihat |
 | Kualitas model 3D | 10 | Bentuk dan proporsi benar, detail cukup dilihat dari dekat, material tidak seperti plastik mainan |
 | Lingkungan & kehidupan dunia | 10 | Benda hidup di dunia yang meyakinkan (bukan studio kosong sepanjang video); dunia tidak beku |
-| Interaksi manusia | 10 | Tangan/tokoh meyakinkan, kontak tepat, tidak tembus/melayang, gerak dengan antisipasi |
+| Interaksi manusia / fisik | 10 | Jalur 2/3: karakter (`kit/karakter.js`, rambut simpel) & tangan (`buatTanganHalus`) meyakinkan, kontak tepat, tidak tembus/melayang, akting ekspresif. Jalur 1 (benda murni tanpa manusia): dinilai dari kejelasan interaksi fisik/mekanis benda (tidak dikurangi poin hanya karena tanpa manusia) |
 | Animasi & visualisasi proses fisik | 15 | Lima teknik dipakai tepat; aliran/panas/tekanan sesuai fisika; gerak sekunder ada |
 | Sinematografi & transisi | 10 | Kamera termotivasi dan halus; perpindahan skala disengaja; sinkron ke kata pemicu |
 | Cahaya, material & art direction | 5 | Sesuai skill `unlayer-gaya-animasi`; tidak ada larangan yang dilanggar |
@@ -34,7 +37,7 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
 
 Nilai berdasarkan bukti visual yang sebenarnya (frame, timestamp), jangan menaikkan skor supaya lolos. Kalau sebuah adegan gagal, tulis kenapa dan usulan perbaikannya.
 
-**Lulus = skor ≥ 85 (target 8,5/10 di Production Brief V2) dan tidak ada temuan kritis.** Temuan kritis (otomatis tidak lulus, berapa pun skornya): klaim inti salah, render rusak/berkedip, model/varian/listing produk tidak cocok tanpa label "contoh sejenis", disclosure afiliasi tidak ada, lisensi aset di `assets.csv` belum jelas.
+**Lulus = skor ≥ 85 (target 8,5/10 di Production Brief V2) dan tidak ada temuan kritis.** Temuan kritis (otomatis tidak lulus, berapa pun skornya): klaim inti salah, render rusak/berkedip, video final tanpa trek audio, model/varian/listing produk tidak cocok tanpa label "contoh sejenis", disclosure afiliasi tidak ada, lisensi aset di `assets.csv` belum jelas.
 
 ## review.md
 ```

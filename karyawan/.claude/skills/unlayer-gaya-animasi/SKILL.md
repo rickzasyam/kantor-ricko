@@ -11,29 +11,37 @@ Kode untuk semua teknik di bawah ada di kit `produksi/kit/` (lihat `produksi/REA
 
 ## Visual DNA
 - **Kesan**: premium, tenang, bersih, dapat dipercaya — seperti visualisasi produk kelas atas, bukan kartun.
-- **Latar**: benda utama hidup di **dunia yang meyakinkan** (mis. dapur yang hangat, modern, rapi), bukan di latar studio kosong sepanjang video. Latar netral hanya untuk shot mekanisme (X-ray, potongan, simulasi), lalu kembali ke dunia nyata. Lihat bagian "Dunia & manusia".
+- **Latar**: benda utama hidup di **dunia yang meyakinkan** (mis. dapur yang hangat, modern, rapi), bukan di latar studio kosong sepanjang video. Latar netral hanya untuk shot mekanisme (X-ray, potongan, simulasi), lalu kembali ke dunia nyata. Lihat bagian "Dunia, manusia & Matriks 3 Jalur Visual".
 - **Cahaya**: key lembut + fill + rim tipis untuk memisahkan siluet; pantulan lingkungan (PMREM); tone mapping filmis; bayangan kontak halus.
 - **Material** harus bisa dibedakan dan terasa nyata: stainless disikat/dipoles, aluminium, kaca, karet, plastik matte/glossy, air, uap. **Tidak boleh terlihat seperti plastik mainan.**
 - **Warna aksen**: satu warna aksen per episode untuk komponen yang sedang dibahas. Arti warna konsisten di seluruh seri: oranye-merah = panas/energi, biru = dingin/air, kuning = tekanan/gaya, hijau = aman/berhasil. Jangan mengandalkan warna saja: tambah label, kontras bentuk, atau sorotan.
 - **Tipografi**: label pendek (maks ±3 kata), besar, bahasa Indonesia, berjangkar ke komponen dengan garis penunjuk. Subtitle tebal, maks 2 baris.
 - **Safe area 9:16**: jauhi 14% atas dan 22% bawah layar (antarmuka TikTok/Reels/Shorts), serta tepi kanan tempat tombol. Teks penting di tengah.
 
-## Dunia & manusia (dari Production Brief V2 yang disetujui Pak Ricko)
-- **Perjalanan skala tiap episode**: dunia nyata → interaksi manusia sehari-hari → mekanisme tersembunyi → visual ilmiah/mikro (bila perlu) → kembali ke dunia nyata → hasil yang memuaskan. Perpindahan skala harus terasa disengaja (match cut, push-in ke dalam benda, transisi skala).
-- **Lingkungan**: set yang dirancang, tidak berantakan, dan mendukung benda utama. Dunia tidak boleh beku: api bergoyang, uap, bayangan bergerak, cairan, gerak sekunder akibat sentuhan. Jangan ada gerak diam yang mengalihkan perhatian dari penjelasan.
-- **Manusia sebagai pendukung** (tangan, lengan, setengah badan, atau tokoh utuh bila komposisinya lebih kuat), bukan subjek utama. Aksinya mengikuti narasi (mengisi, merakit, menyalakan kompor, menuang). Anatomi dan pegangan harus meyakinkan, kontak dengan benda tepat, tidak tembus atau melayang, gerak dengan antisipasi dan follow-through. Manusia bergaya (stylized) yang digarap rapi lebih baik daripada fotorealistis yang gagal.
-- Kit `produksi/kit/` belum punya set rumah dan rig tangan atau karakter. Joko membangun **Rumah Unlayer** sekali di `G:\My Drive\Kantor Ricko\03 Unlayer\Aset\rumah\` dari gudang aset `produksi/aset.mjs` (Poly Haven, SimReady, Scanned Objects, Sketchfab CC0/CC BY) + bentuk kit, lalu memakai ulang dan memperkayanya tiap episode. Bagian kode yang terbukti bagus diusulkan masuk kit lewat Pull Request (Ujang).
+## Dunia, manusia & Matriks 3 Jalur Visual (diperbarui 17 Des 2026)
+Jangan menyamaratakan semua episode harus selalu menampilkan manusia. Pilih **satu jalur visual** sejak `storyboard.md` berdasarkan kebutuhan ceritanya:
 
-## Patokan Kitabedah (dibedah 12 Des 2026)
-Reelnya ada di `03 Unlayer\Acuan Kitabedah\` (toren, mobil ditarik, motor matic, meteran air); jajarkan video kita dengan `node produksi\banding.mjs <video.mp4>`. Moka Pot bukan pembanding. Dua reel yang dibedah: toren air ("Toren murah, air ijo", 58 dtk) dan mobil matic ditarik tali (44 dtk). Yang membuat mereka di atas kita:
-1. **Satu dunia Indonesia yang utuh.** Toren berdiri di menara besi di atas rumah: atap genteng, dinding bata, dan di bawahnya rumah dibelah memperlihatkan dapur (rice cooker, rak piring, wajan) dan kamar mandi (gayung). Mobil mogok di jalan beraspal retak dengan trotoar, mobil tetangga, dan truk derek. Benda utama selalu berada di tempat penonton memakainya.
-2. **Benda utama sangat detail.** Ruang mesin lengkap (baut tutup mesin, selang, pegas suspensi, karet as roda, aki), jelas dirakit dari banyak bagian dan aset jadi, bukan kotak dan tabung.
-3. **Kamera mengalir.** Toren: 2 potongan dalam 58 dtk. Mobil: satu gerakan 34 dtk dari jalan masuk ke transmisi lalu keluar. Skala berpindah dengan mulus: rumah → dinding toren → ikut sinar matahari menembus dinding → masuk air → sel lumut membelah.
-4. **Cerita = keputusan penonton.** Buka dengan benda nyata yang bermasalah (ember air hijau, mobil mogok), bandingkan pilihan dengan angka bersumber ("±Rp2 jt · Harga Tokopedia, 24 Nov 2026"), jelaskan mekanismenya, tutup dengan kesimpulan yang berguna ("Selisih harga = beli gelap. Gelap nggak harus mahal."), lalu **kembali ke gambar pembuka** supaya video berputar mulus.
-5. **Tulisan membantu penonton tanpa suara**: judul bab tetap di atas dengan kata kunci berwarna ("Dinding toren murah: **tipis**"), kartu cek yang berubah mengikuti cerita ("Lumut butuh: air ✓ cahaya ✓ makanan ✓"), penanda skala dan waktu ("ILUSTRASI · diperbesar", "hitungan minggu"), kutipan buku manual atau angka di layar, dan kartu **INTINYA** di akhir.
-6. **Detail dari model jadi.** Halaman kredit kitabedah.id (diperbarui 5 Des 2026) menyebut Paket 3D mereka: 3.874 model (2.595 NVIDIA SimReady, 1.031 Google Scanned Objects, 219 Sketchfab), tekstur ambientCG/Poly Haven, HDRI Poly Haven. Mereka merakit dunia dari model itu, bukan dari kotak. Semua sumber itu ada di gudang aset kita.
+| Jalur | Jenis episode | Peran manusia & karakter | Ritme & gaya visual |
+|---|---|---|---|
+| **Jalur 1: Benda & Mekanisme Murni** | *How It Works* alat/benda sehari-hari yang fokus pada fisika di dalam benda (mis. Air Fryer, Moka Pot, Toren, Keramik) | **Tidak dipaksa ada karakter utuh.** Fokus 100% pada benda nyata di dunianya. Boleh pakai tangan close-up (`buatTanganHalus`) bila perlu aksi fisik (menyemprot, menarik gagang, memutar knop). | Satu dunia nyata yang utuh + bedah dalam (X-ray/cutaway/simulasi). Kamera mengalir panjang (1–3 gerakan utama). |
+| **Jalur 2: Situasi Nyata → Bedah Mekanisme** | *How It Works* masalah/kejadian harian (mis. Motor brebet habis hujan, Regulator LPG mendesis, Mobil matic ditarik) | **Muncul di pembuka situasional (0–4 dtk) & penutup** untuk empati (pengendara, ibu di dapur, tangan memasang regulator), lalu kamera menyelam masuk ke mesin/benda. | Wajib buka dengan **momen konkret + SFX khas** (cipratan air + brebet, bunyi *psss* gas) → transisi masuk ke bedah mekanisme. |
+| **Jalur 3: Cerita Karakter & Sosial** | *What If* sejarah/sosial, sistem publik, skenario komedi/satir (mis. Andai VOC Tidak Bangkrut) | **Wajib pakai interaksi karakter** (`buatKarakter` di `kit/karakter.js`) yang berakting di set nyata (menyerahkan benda, antre, tap kartu, bingung, lemas). | **1 punchline / gagasan narasi = 1 shot komposisi khusus**, tempo cut cepat **1,5–3 dtk**. Dilarang mengganti tokoh dengan pion/benda mati di satu meja terus-menerus. |
 
-Wajib di setiap storyboard: dunia tempat cerita terjadi, 1–3 gerakan kamera panjang, judul bab, satu bukti bersumber di layar, kartu INTINYA, dan penutup yang kembali ke pembuka.
+Standar karakter & tangan (`produksi/kit/karakter.js`):
+- **Gaya karakter**: figurin matte editorial (ala Fern/Hoog) **dengan rambut simpel & ringan** (pilihan: `pendek`, `klimis`, `ikal`, `bob`, `kuncir`, `hijab`, `wig-voc`) — **bukan mannequin botak** kecuali cerita memang memintanya.
+- **Tangan close-up**: wajib pakai `buatTanganHalus` (5 jari 2 ruas + manset kain + titik `pegangan`) saat kamera dekat ke aksi tangan — dilarang memakai kapsul/kotak kaku seperti Lego.
+- **Kontak & akting**: tempelkan properti ke `peganganKanan` / `peganganKiri` / `pegangan` agar tidak melayang atau menembus, gunakan `poseKarakter` / `transisiPose` dengan gerak napas & antisipasi.
+- **Lingkungan**: set yang dirancang, tidak berantakan, dan mendukung benda utama. Dunia tidak boleh beku (api bergoyang, uap, bayangan, cairan, getaran mesin). Joko memakai ulang dan memperkaya aset di `G:\My Drive\Kantor Ricko\03 Unlayer\Aset\` + gudang `produksi/aset.mjs`.
+
+## Patokan Kitabedah (dibedah 12 & 17 Des 2026)
+Reel acuan ada di `03 Unlayer\Acuan Kitabedah\`; jajarkan video kita dengan `node produksi\banding.mjs <video.mp4>`. Selain bedah awal (toren & mobil ditarik), audit 564 post IG + 200 video YT `@kitabedah.id` (17 Des 2026) mengonfirmasi pola pemenangnya:
+1. **Satu dunia Indonesia yang utuh.** Toren berdiri di menara besi di atas rumah beratap genteng; mobil mogok di jalan beraspal retak dengan trotoar & truk derek. Benda utama selalu berada di tempat penonton memakainya.
+2. **Tiga jalur visual yang pas dengan topik.** Mereka TIDAK memaksa karakter di semua video: benda murni (*Toren*, *Ular vs Garam* 2,54 jt views YT) fokus 100% benda; masalah harian (*Mobil Ditarik*) buka situasi nyata + SFX lalu masuk mesin; cerita keluarga/kebiasaan (*Tuas P Nyangkut*) memakai akting karakter berpotongan cepat (42 shot dalam 56 dtk!).
+3. **Pembuka situasional + jangkar konkret Indonesia.** Post dengan pembuka situasi nyata meraih **+74% likes**, dan yang memuat jangkar konkret Indonesia (harga `Rp`, waktu nyata, nama benda akrab) meraih **2× rata-rata likes**.
+4. **Benda utama sangat detail & model jadi.** Ruang mesin lengkap dirakit dari model berlisensi (NVIDIA SimReady, Google Scanned Objects, Sketchfab, Poly Haven) yang juga sudah tersedia di gudang `produksi/aset.mjs`.
+5. **Tulisan membantu penonton tanpa suara**: judul bab tetap di atas dengan kata kunci berwarna, kartu cek hidup, penanda skala/waktu, kutipan sumber resmi di layar, dan penutup yang tajam (tanpa ekor statis panjang) langsung kembali ke pembuka.
+
+Wajib di setiap storyboard: **Jalur Visual (1/2/3)**, dunia tempat cerita terjadi, rencana gerak kamera/shot, judul bab, bukti bersumber (jika ada klaim angka), **daftar SFX kunci**, dan penutup yang tajam kembali ke pembuka.
 
 ## Resep gaya (prompt Futurepedia, kode lengkap di `03 Unlayer\Gaya\3D-Style-Prompts-Part-*.txt`)
 Tampilan dasar Unlayer tetap dunia realistis di atas. Gaya di bawah ini hanya **sisipan untuk satu adegan** yang butuh cara pandang khusus, supaya identitas seri tidak berubah-ubah. Kode gaya memakai kit STAGE yang sama dengan `produksi/kit/panggung.js`, jadi bisa dipindahkan: ambil fungsi pembentuk (mis. `turned`, `helix`, material, cara menata label), bukan seluruh gaya beserta latarnya.
@@ -85,7 +93,7 @@ Video bagus yang ditinggal di detik ke-3 tidak menambah follower. Storyboard dir
 | tiap 8–10 dtk | **Pengait ulang** | Satu perubahan besar: ganti teknik/gaya atau skala, angka mengejutkan di layar, atau pertanyaan kecil baru ("tapi kenapa nggak meledak?"). Untuk 45 dtk minimal 3 pengait ulang (±10, ±20, ±30 dtk). |
 | 55–70% durasi | **Momen wow** | Adegan paling berani dan paling indah, biasanya gabungan gaya (exploded → X-ray → simulasi, atau gaya lain dari Resep gaya). Gambar yang ingin di-screenshot dan dibagikan. Frame pertama video boleh mengambil sekilas dari sini. |
 | akhir −8 dtk | **Jawaban** | Pertanyaan hook dijawab dalam satu kalimat + kartu INTINYA. |
-| 3–5 dtk terakhir | **Penutup/CTA** | Kartu seri **tanpa nomor**: "Berikutnya: <benda/topik>" + ajakan follow (atau pertanyaan untuk kolom komentar). Frame terakhir menyambung ke frame pertama supaya video berputar mulus dan ditonton ulang. CTA produk, kalau ada, setelah ini dan singkat. |
+| 2–3 dtk terakhir | **Penutup/CTA** | Penutup tetap bergerak aktif lalu menyambung mulus ke frame pertama (*seamless loop*) + ajakan follow sub-seri atau pertanyaan terbuka untuk komentar (**dilarang menjanjikan judul episode berikutnya yang belum disetujui Pak Ricko**). **Dilarang ekor mati > 2 dtk** hanya menumpuk kartu teks diam setelah narasi selesai. CTA produk, kalau ada, singkat. |
 
 Aturan tambahan:
 - **Tidak ada gambar diam lebih dari 3 detik.** Framing berganti tiap 2–4 dtk (potongan atau gerak kamera), tanpa melanggar aturan kamera di atas.
@@ -105,6 +113,9 @@ Dari tiga video "3D engineering explainer" yang dibuat kanal lain dengan cara ya
 - **Bagian yang rumit** (lubang, ulir, sirip, profil bertingkat) boleh dimodelkan Joko dengan sculta (MCP), diekspor ke GLB, lalu dimuat ke adegan (lihat README produksi). Bentuk dasar tetap lebih ringan untuk bagian sederhana.
 
 ## Larangan
+- **Ekor mati > 2 detik** di akhir video: dilarang membiarkan kamera diam di satu sudut sambil bergantian menumpuk kartu `INTINYA / Follow / Comment` setelah narasi habis.
+- **Poster 2D datar di belakang properti mati** untuk menggantikan adegan interaksi karakter di Jalur 3 (atau menampilkan mannequin botak / tangan kotak kaku).
+- **Preview atau final yang sunyi tanpa desain suara**: bunyi fisik kunci (SFX) dan BGM halus wajib dipasang sejak preview agar ritme storytelling bisa dinilai utuh.
 - Transisi acak/dekoratif (wipe, spin, glitch, zoom blur tanpa alasan).
 - Kamera goyang, berputar terus, atau bergerak tanpa motivasi.
 - Objek sekadar berputar dengan label diam (kritik untuk eksperimen lama).
@@ -115,12 +126,13 @@ Dari tiga video "3D engineering explainer" yang dibuat kanal lain dengan cara ya
 - Video AI generatif atau aset tanpa lisensi jelas.
 
 ## Cek cepat sebelum menyerahkan visual
-- [ ] Hook terlihat ≤ 2 detik, benda dikenali dari siluetnya; frame pertama sudah mengejutkan tanpa suara.
-- [ ] Peta retensi lengkap: loop terbuka, pengait ulang tiap 8–10 dtk, momen wow, jawaban, penutup seri + ajakan follow yang menyambung ke frame pertama.
-- [ ] Setiap shot punya satu alasan yang bisa disebut dalam satu kalimat.
-- [ ] Teknik dipakai sesuai tabel; cutaway bertutup, X-ray tetap menampakkan bagian dalam yang padat.
+- [ ] **Jalur Visual (1/2/3)** sesuai topik: tidak memaksa karakter di Jalur 1, ada pembuka situasional di Jalur 2, ada interaksi karakter berambut simpel di Jalur 3.
+- [ ] Hook terlihat ≤ 2 detik, benda/situasi dikenali seketika; frame pertama sudah bergerak & terbaca tanpa suara.
+- [ ] Peta retensi lengkap: loop terbuka, pengait ulang tiap 8–10 dtk, momen wow, jawaban tajam, **tanpa ekor mati > 2 detik** di penutup.
+- [ ] Setiap shot punya satu alasan yang bisa disebut dalam satu kalimat; Jalur 3 memakai shot terpisah per punchline (1,5–3 dtk).
+- [ ] Teknik dipakai sesuai tabel; cutaway bertutup, X-ray tetap menampakkan bagian dalam yang padat; tangan close-up memakai `buatTanganHalus`.
 - [ ] Label pendek, berjangkar, terbaca di layar HP, di dalam safe area.
-- [ ] Gerak sinkron dengan kata pemicu; ada jeda untuk membaca.
+- [ ] Gerak sinkron dengan kata pemicu; ada SFX fisik kunci + BGM halus di preview/final.
 - [ ] Tidak ada pelanggaran daftar larangan.
 - [ ] `node produksi\cek-adegan.mjs <episode>\scene` tanpa MASALAH (dijalankan setiap adegan.js berubah, sebelum render).
 - [ ] Setelah render: `node produksi\pindai-frame.mjs <folder-frame>` dan setiap frame tercurigai sudah dilihat.
