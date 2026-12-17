@@ -116,6 +116,51 @@ export function meter(ctx, S, o) {
   ctx.restore();
 }
 
+// kartuCek(ctx, S, { x, y, judul, item: [{ teks, status: 'ok'|'gagal'|'tunggu', masuk? }], t, masuk, keluar })
+// Kartu status/checklist hidup ala dokumenter sains (mis. "Percikan ✓ / Bensin ✓ / Udara ✗") yang berubah mengikuti cerita.
+export function kartuCek(ctx, S, o) {
+  const { W, H } = S, u = W / 1080, t = o.t;
+  const tampak = selubung(t, o.masuk, o.keluar, 0.35, 0.25);
+  if (tampak <= 0) return;
+  S.catatLabel?.('kartuCek: ' + (o.judul || o.item.map((x) => x.teks).join(', ')));
+  const lebar = (o.lebar || 440) * u, pad = 24 * u, barisT = 56 * u, judulT = o.judul ? 44 * u : 0;
+  const tinggi = pad * 2 + judulT + o.item.length * barisT;
+  const x = jepit(o.x * W, ZONA.sisi * W, W * (1 - ZONA.sisi) - lebar);
+  const y = jepit(o.y * H, ZONA.atas * H, ZONA.subtitleAtas * H - tinggi);
+  const naik = (1 - kurva.keluar(segmen(t, o.masuk, o.masuk + 0.35))) * 18 * u;
+  const warnaStatus = { ok: '#4ec982', gagal: '#ef6155', tunggu: 'rgba(247,243,236,0.42)' };
+  const simbolStatus = { ok: '✓', gagal: '✗', tunggu: '•' };
+  ctx.save();
+  ctx.globalAlpha = tampak;
+  ctx.shadowBlur = 20 * u; ctx.shadowColor = 'rgba(0,0,0,0.28)';
+  kotakBulat(ctx, x, y + naik, lebar, tinggi, 18 * u); ctx.fillStyle = WARNA.kartu; ctx.fill();
+  ctx.shadowBlur = 0;
+  if (o.judul) {
+    ctx.font = `800 ${Math.round(28 * u)}px ${FONT}`; ctx.fillStyle = o.aksen || S.aksen || '#ff9a3c';
+    ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    ctx.fillText(o.judul.toUpperCase(), x + pad, y + naik + pad);
+  }
+  o.item.forEach((it, i) => {
+    const aktif = it.masuk === undefined ? true : t >= it.masuk;
+    const status = aktif ? (it.status || 'ok') : 'tunggu';
+    const iy = y + naik + pad + judulT + i * barisT + barisT / 2;
+    const w = warnaStatus[status] || warnaStatus.tunggu;
+    // Lencana bulat status di sisi kiri
+    ctx.beginPath(); ctx.arc(x + pad + 18 * u, iy, 17 * u, 0, Math.PI * 2);
+    ctx.fillStyle = status === 'tunggu' ? 'rgba(247,243,236,0.12)' : w; ctx.fill();
+    ctx.font = `800 ${Math.round(24 * u)}px ${FONT}`;
+    ctx.fillStyle = status === 'tunggu' ? 'rgba(247,243,236,0.55)' : WARNA.tinta;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(simbolStatus[status] || '•', x + pad + 18 * u, iy + 1 * u);
+    // Teks butir
+    ctx.font = `700 ${Math.round(32 * u)}px ${FONT}`;
+    ctx.fillStyle = status === 'tunggu' ? 'rgba(247,243,236,0.50)' : WARNA.kertas;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(it.teks, x + pad + 48 * u, iy + 1 * u);
+  });
+  ctx.restore();
+}
+
 // Garis bantu QC: area yang tertutup UI platform (merah) dan pita subtitle (biru). Aktif dengan ?aman=1.
 export function zonaAman(ctx, W, H) {
   ctx.save();

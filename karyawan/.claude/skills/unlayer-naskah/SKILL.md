@@ -27,13 +27,16 @@ Cuplikan pembuktian 15–20 detik: 0–3 pertanyaan, 3–7 membuka bagian dalam,
   - *Carousel IG* 5–7 slide: hook, 3–5 langkah mekanisme (frame dari render), slide penutup dengan pertanyaan.
   Semua turunan dicantumkan di kartu `ringkas-final`: oke final episode berlaku untuk turunan yang tercantum.
 
-## Gaya bahasa & jangkar konkret
+## Gaya bahasa, kedalaman "KENAPA" & jangkar konkret (Standar 9,5–10/10)
+- **Benang Merah Tunggal (Hook ↔ Isi Wajib Nyambung):** Jika pembuka memancing rasa penasaran tentang *satu kejadian spesifik* (mis. motor lewat genangan lalu brebet), paruh tengah **wajib membedah sebab-akibat fisika dari kejadian itu sampai tuntas** — dilarang pindah topik menjadi daftar servis berkala (*"Pertama... Kedua... Ketiga..."*) yang memutus rasa penasaran pembuka.
+- **Bongkar "KENAPA", bukan cuma "APA":** Jangan berhenti di kalimat permukaan (*"pegas dan bagian lentur menstabilkan tekanan"*). Jelaskan *feedback loop* atau proses fisiknya dalam 1–2 kalimat konkret yang bisa digambar (*"tekanan naik mendorong karet membran naik, tuas otomatis menyempitkan katup; saat kompor menyala tekanan turun, pegas mendorong membran turun dan katup membuka lagi"*), sampai penonton refleks bilang *"OHHH pantesan!"*.
+- **Grafik Emosi & 1 Momen Twist di 55–70% Durasi:** Jangan datar seperti buku teks. Sisipkan 1 titik balik, perbandingan mengejutkan, atau fakta tak terduga (mis. *"saat pilek, bau gas bisa tidak tercium"*, atau pergeseran nada serius Banda 1621 di `UNL-018`) yang memicu penonton mengirim video ke teman/keluarga.
 - Bahasa Indonesia baku yang hangat, kalimat pendek (≤ 15 kata), aktif, konkret. Tanpa logat berlebihan, tanpa bercanda kantor.
 - **Jangkar konkret Indonesia** (terbukti 2× rata-rata likes pada audit Kitabedah): gunakan konteks lokal & angka nyata yang ada di `facts.md` (mis. *Rp*, jarak/menit nyata, benda dapur/jalan Indonesia) alih-alih pernyataan abstrak.
 - **Anti-gaya brosur/checklist**: jangan menulis seperti papan tips K3 (*"Pertama cek ini, kedua cek itu, ketiga..."*). Ceritakan *mengapa* suatu benda bereaksi secara fisik (sebab → akibat → satu tindakan kunci).
 - Satu ide per kalimat. Kata kerja yang bisa digambar ("uap mendorong katup ke atas", "pejabat VOC menyodorkan keranjang pala").
 - Jangan melebih-lebihkan ("paling", "dua kali lebih cepat") kecuali ada di `facts.md`.
-- **Bentuk ucap** (untuk TTS) terpisah dari **caption**: angka, satuan, simbol ditulis seperti diucapkan ("seratus dua puluh derajat Celsius", "satu koma tiga bar"). Caption boleh memakai simbol (120 °C).
+- **Bentuk ucap** (untuk TTS) terpisah dari **caption**: angka, satuan, simbol ditulis seperti diucapkan ("seratus dua puluh derajat Celsius", "satu koma tiga bar"). Caption boleh memakai simbol (120 °C). Pastikan kata di `teks` sama persis dengan subtitle yang akan tampil (hindari selisih kata seperti *komen* vs *komentar*).
 
 ## beats.csv
 Header wajib (UTF-8, koma, kutip bila isinya ada koma):
@@ -57,6 +60,7 @@ Untuk **Instagram Reels & TikTok**, pakai pola **Caption Mini-Artikel** (120–2
 3. **CTA Share Spesifik + Pertanyaan Komentar**: *"Simpan buat nanti, atau kirim ke temen yang sering..."* lalu *"Menurutmu, benda atau skenario apa lagi yang wajib kita bedah?"* (tanpa menjanjikan judul episode belum disetujui; tambah disclosure afiliasi bila ada tautan).
 
 ## Cek sebelum menyerahkan
+- [ ] **Benang merah tunggal & kedalaman "KENAPA"**: isi tengah menjawab tuntas pertanyaan pembuka (tidak belok jadi daftar terputus), menjelaskan mekanisme *feedback loop*/fisika bukan sekadar nama komponen, dan memiliki 1 titik balik/twist di paruh kedua.
 - [ ] **Jalur Visual (1/2/3)** tertulis jelas di `script.md`; Jalur 2 & 3 dibuka dengan momen situasional konkret (bukan pertanyaan textbook datar).
 - [ ] Hook ≤ 2–3 detik, bebas gaya brosur/daftar cek, memuat jangkar konkret Indonesia bila relevan; ada variasi hook A dan B.
 - [ ] Penutup menyambung ke loop + pertanyaan komentar / ajakan sub-seri **tanpa menjanjikan judul episode yang belum disetujui Pak Ricko**.
