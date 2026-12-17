@@ -197,10 +197,11 @@ dirender sendiri-sendiri.
   - `judul(ctx, S, { baris, aksenBaris, t, masuk, keluar })`.
   - `meter(ctx, S, { x, y, baris: [{ nama, nilai, teks }] })`.
 - `karakter.js` (beserta hitungan murni di `karakter-pose.js` — dipakai untuk **Jalur 2** pembuka situasional & **Jalur 3** cerita karakter; tidak dipaksa pada Jalur 1 benda murni):
-  - `buatKarakter({ peran, rambut, warnaKulit, wajah, pose, tinggi })`: figurin matte editorial berambut simpel & ringan (tinggi baku 1,70 m, sol menapak `y = 0`, menghadap `+Z`).
+  - `buatKarakter({ peran, rambut, warnaKulit, wajah, ekspresi, pose, tinggi })`: figurin matte editorial berambut simpel & ringan (tinggi baku 1,70 m, sol menapak `y = 0`, menghadap `+Z`).
     - `peran`: `'warga'`, `'karyawan'`, `'petinggi-voc'`, `'prajurit-voc'`, `'montir'`, `'pengendara'`, `'ibu'`.
     - `rambut`: `'pendek'`, `'klimis'`, `'ikal'`, `'bob'`, `'kuncir'`, `'hijab'`, `'wig-voc'` (dan `'botak'` hanya bila cerita meminta).
-    - `wajah`: `'editorial'` (hidung pahatan polos) atau `'minimal'` (+ mata titik & alis halus).
+    - `wajah`: bawaan **`'minimal'`** (mata titik kecil, garis hidung tipis, alis dinamis & mulut emotikon sederhana); opsi `'editorial'` (polos terpahat) untuk siluet latar.
+    - `ekspresi`: `'netral'`, `'senyum'`, `'bingung'`, `'lemas'`, `'kaget'`, `'serius'` — otomatis mengikuti pose (`poseKarakter`), atau diatur manual lewat `aturEkspresi(kar, nama)` / `kar.setEkspresi(nama)`.
     - Titik tempel properti: `kar.peganganKanan` & `kar.peganganKiri` (otomatis menjaga benda tegak saat diulurkan).
   - `poseKarakter(kar, nama, t, opsi)` & `transisiPose(kar, poseA, poseB, u, t)`: 13 preset pose deterministik (`diam`, `jalan`, `antre`, `bingung`, `lemas`, `menyerahkan`, `menerima`, `tap-kartu`, `menunjuk`, `stempel`, `kaget`, `berkendara`, `duduk`).
   - `buatTanganHalus({ sisi, warnaKulit, warnaLengan, pose, skala })` & `aturJari(tangan, pose, intensitas)`: rig tangan close-up 5 jari 2 ruas + manset kain + `tangan.pegangan` (`buka`, `santai`, `genggam`, `cubit`, `tunjuk`, `semprot`).

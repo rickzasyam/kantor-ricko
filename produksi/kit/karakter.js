@@ -9,12 +9,27 @@ import {
   PERAN_KARAKTER,
   DAFTAR_POSE,
   POSE_JARI,
+  DAFTAR_EKSPRESI,
+  EKSPRESI_BAKU_POSE,
   hitungPose,
   campurPose,
   hitungPoseJari,
+  hitungEkspresi,
 } from './karakter-pose.js';
 
-export { WARNA_KULIT, GAYA_RAMBUT, PERAN_KARAKTER, DAFTAR_POSE, POSE_JARI, hitungPose, campurPose, hitungPoseJari };
+export {
+  WARNA_KULIT,
+  GAYA_RAMBUT,
+  PERAN_KARAKTER,
+  DAFTAR_POSE,
+  POSE_JARI,
+  DAFTAR_EKSPRESI,
+  EKSPRESI_BAKU_POSE,
+  hitungPose,
+  campurPose,
+  hitungPoseJari,
+  hitungEkspresi,
+};
 
 const matKulit = (warna) =>
   new THREE.MeshPhysicalMaterial({
@@ -256,15 +271,96 @@ function bangunTopi(induk, jenis) {
   induk.add(g);
 }
 
+// Proyeksi titik (x, y) tepat ke permukaan depan batok kepala ovoid [0, 0.145, 0] agar garis wajah menempel rapi tanpa mengambang.
+function titikWajah(x, y, lebih = 0.0028) {
+  const rx = 0.094 * 0.89;
+  const ry = 0.094 * 1.08;
+  const rz = 0.094 * 0.96;
+  const ny = (y - 0.145) / ry;
+  const nx = x / rx;
+  const sisa = Math.max(0.02, 1 - nx * nx - ny * ny);
+  return new THREE.Vector3(x, y, rz * Math.sqrt(sisa) + lebih);
+}
+
+// Bangun wajah emotikon sederhana: mata titik kecil, garis hidung tipis, alis dinamis, & 6 preset mulut ekspresif.
+function bangunWajahMinimal(kepala, warnaRambut) {
+  const mGaris = new THREE.MeshStandardMaterial({ color: '#241e1a', roughness: 0.56 });
+  const mHidung = new THREE.MeshStandardMaterial({ color: '#5c4030', roughness: 0.65 });
+  const mAlis = matRambut(warnaRambut || '#241e1a');
+
+  // Mata titik kecil di permukaan wajah
+  for (const sx of [-1, 1]) {
+    const pMata = titikWajah(sx * 0.030, 0.153, 0.0012);
+    const mata = pasang(kepala, new THREE.SphereGeometry(0.0080, 14, 12), mGaris, [pMata.x, pMata.y, pMata.z]);
+    mata.scale.set(0.92, 1.12, 0.48);
+  }
+
+  // Garis hidung halus bergaya emotikon/ilustrasi (garis vertikal tipis + lengkung ujung lembut)
+  const kurvaHidung = new THREE.CatmullRomCurve3([
+    titikWajah(0.0, 0.146, 0.0030),
+    titikWajah(0.0, 0.135, 0.0048),
+    titikWajah(0.001, 0.126, 0.0052),
+    titikWajah(-0.005, 0.123, 0.0036),
+  ]);
+  const garisHidung = pasang(kepala, new THREE.TubeGeometry(kurvaHidung, 14, 0.0023, 8, false), mHidung, [0, 0, 0], 'garisHidung');
+  garisHidung.castShadow = false;
+
+  // Alis kanan (-X) & kiri (+X) dalam grup sendi agar bisa naik/turun/miring mengikuti ekspresi
+  const buatAlis = (sx, nama) => {
+    const pAlis = titikWajah(sx * 0.030, 0.172, 0.0020);
+    const g = new THREE.Group();
+    g.name = nama;
+    g.position.set(pAlis.x, pAlis.y, pAlis.z);
+    g.userData.yDasar = pAlis.y;
+    const bilah = pasang(g, kotakBulat(0.023, 0.0046, 0.0046, 0.002, 2), mAlis, [0, 0, 0]);
+    bilah.castShadow = false;
+    kepala.add(g);
+    return g;
+  };
+  const alisKanan = buatAlis(-1, 'alisKanan');
+  const alisKiri = buatAlis(1, 'alisKiri');
+
+  // 6 bentuk mulut emotikon yang menempel rapi di kontur wajah
+  const buatGarisMulut = (titikXY, r = 0.0028) => {
+    const kurva = new THREE.CatmullRomCurve3(titikXY.map(([x, y]) => titikWajah(x, y, 0.0026)));
+    const m = pasang(kepala, new THREE.TubeGeometry(kurva, 16, r, 8, false), mGaris, [0, 0, 0]);
+    m.castShadow = false;
+    // Bulatkan kedua ujung garis mulut agar rapi seperti coretan pena
+    for (const pt of [titikXY[0], titikXY[titikXY.length - 1]]) {
+      const p = titikWajah(pt[0], pt[1], 0.0026);
+      const ujung = pasang(m, new THREE.SphereGeometry(r, 8, 8), mGaris, [p.x, p.y, p.z]);
+      ujung.castShadow = false;
+    }
+    return m;
+  };
+
+  const pKaget = titikWajah(0, 0.104, 0.0026);
+  const mulutKaget = pasang(kepala, new THREE.TorusGeometry(0.0088, 0.0027, 10, 20), mGaris, [pKaget.x, pKaget.y, pKaget.z]);
+  mulutKaget.scale.set(0.86, 1.12, 0.65);
+  mulutKaget.rotation.x = 0.32;
+  mulutKaget.castShadow = false;
+
+  const mulut = {
+    netral: buatGarisMulut([[-0.015, 0.106], [0, 0.103], [0.015, 0.106]]),
+    senyum: buatGarisMulut([[-0.022, 0.110], [-0.011, 0.103], [0, 0.101], [0.011, 0.103], [0.022, 0.110]]),
+    bingung: buatGarisMulut([[-0.018, 0.103], [-0.005, 0.107], [0.007, 0.104], [0.019, 0.108]]),
+    lemas: buatGarisMulut([[-0.019, 0.100], [0, 0.107], [0.019, 0.100]]),
+    kaget: mulutKaget,
+    serius: buatGarisMulut([[-0.017, 0.105], [0, 0.105], [0.017, 0.105]]),
+  };
+
+  return { alisKanan, alisKiri, mulut };
+}
+
 /**
  * Bangun karakter manusia bergaya matte editorial berambut simpel & sendi lengkap.
- * Mengembalikan { akar, sendi, peganganKiri, peganganKanan, tinggi, aturPose(pose), setPose(nama, t, opsi) }.
+ * Mengembalikan { akar, sendi, peganganKiri, peganganKanan, tinggi, aturPose(pose), setPose(nama, t, opsi), setEkspresi(nama) }.
  */
 export function buatKarakter(opsi = {}) {
   const peranNama = opsi.peran && PERAN_KARAKTER[opsi.peran] ? opsi.peran : 'warga';
   const cfg = Object.assign({}, PERAN_KARAKTER[peranNama], opsi);
   const warnaKulit = WARNA_KULIT[cfg.warnaKulit] ?? cfg.warnaKulit ?? WARNA_KULIT.sawo;
-  const wajah = cfg.wajah ?? 'editorial'; // 'editorial' (hidung pahatan polos ala Fern) | 'minimal' (+mata titik & alis halus)
+  const wajah = cfg.wajah ?? 'minimal'; // 'minimal' (bawaan: mata titik, garis hidung, mulut emotikon) | 'editorial' (polos)
 
   const akar = new THREE.Group();
   akar.name = opsi.nama || `karakter_${peranNama}`;
@@ -410,17 +506,15 @@ export function buatKarakter(opsi = {}) {
     const tel = pasang(kepala, new THREE.SphereGeometry(0.018, 12, 10), mKulit, [sx * 0.082, 0.138, -0.006]);
     tel.scale.set(0.52, 1.25, 0.82);
   }
-  const hidung = pasang(kepala, new THREE.CapsuleGeometry(0.009, 0.014, 6, 10), mKulit, [0, 0.134, 0.089]);
-  hidung.rotation.x = -0.22;
-
+  let fiturWajah = null;
   if (wajah === 'minimal') {
-    const mMata = new THREE.MeshStandardMaterial({ color: '#241e1a', roughness: 0.55 });
-    for (const sx of [-1, 1]) {
-      const mata = pasang(kepala, new THREE.SphereGeometry(0.0085, 12, 10), mMata, [sx * 0.030, 0.152, 0.084]);
-      mata.scale.set(0.88, 1.12, 0.50);
-      const alis = pasang(kepala, kotakBulat(0.025, 0.0052, 0.0052, 0.002, 2), matRambut(cfg.warnaRambut || '#241e1a'), [sx * 0.031, 0.171, 0.080]);
-      alis.rotation.z = -sx * 0.07;
-    }
+    // Sedikit tonjolan lembut di bawah garis hidung agar tetap berdimensi saat tampak samping
+    const hidungTipis = pasang(kepala, new THREE.CapsuleGeometry(0.0068, 0.010, 6, 10), mKulit, [0, 0.132, 0.088]);
+    hidungTipis.rotation.x = -0.20;
+    fiturWajah = bangunWajahMinimal(kepala, cfg.warnaRambut);
+  } else {
+    const hidung = pasang(kepala, new THREE.CapsuleGeometry(0.009, 0.014, 6, 10), mKulit, [0, 0.134, 0.089]);
+    hidung.rotation.x = -0.22;
   }
 
   const topiKetat = cfg.topi === 'helm' || cfg.topi === 'topi-bengkel';
@@ -526,6 +620,8 @@ export function buatKarakter(opsi = {}) {
   const kar = {
     akar,
     sendi,
+    wajah,
+    fiturWajah,
     peganganKanan: lenganKanan.pegangan,
     peganganKiri: lenganKiri.pegangan,
     tinggi: opsi.tinggi ?? 1.70,
@@ -535,9 +631,27 @@ export function buatKarakter(opsi = {}) {
     setPose(nama, t = 0, o = {}) {
       poseKarakter(kar, nama, t, o);
     },
+    setEkspresi(nama) {
+      aturEkspresi(kar, nama);
+    },
   };
-  poseKarakter(kar, opsi.pose ?? 'diam', 0);
+  const poseAwal = opsi.pose ?? 'diam';
+  poseKarakter(kar, poseAwal, 0, opsi.ekspresi ? { ekspresi: opsi.ekspresi } : {});
   return kar;
+}
+
+/** Atur ekspresi wajah emotikon ('netral' | 'senyum' | 'bingung' | 'lemas' | 'kaget' | 'serius'). */
+export function aturEkspresi(kar, nama = 'netral') {
+  if (!kar.fiturWajah) return;
+  const e = hitungEkspresi(nama);
+  const { alisKanan, alisKiri, mulut } = kar.fiturWajah;
+  alisKanan.position.y = alisKanan.userData.yDasar + e.alisKananY;
+  alisKanan.rotation.z = e.alisKananZ;
+  alisKiri.position.y = alisKiri.userData.yDasar + e.alisKiriY;
+  alisKiri.rotation.z = e.alisKiriZ;
+  for (const [kunci, mesh] of Object.entries(mulut)) {
+    mesh.visible = kunci === e.nama;
+  }
 }
 
 /** Terapkan objek sudut pose (hasil hitungPose / campurPose) ke sendi karakter. */
@@ -557,14 +671,21 @@ export function aturPose(kar, p) {
   s.lututKiri.rotation.x = p.lututKiriX ?? 0;
 }
 
-/** Atur pose karakter berdasarkan nama preset pada waktu t. */
+/** Atur pose karakter berdasarkan nama preset pada waktu t (+ otomatis set ekspresi bawaan pose kecuali ditimpa). */
 export function poseKarakter(kar, nama = 'diam', t = 0, opsi = {}) {
   aturPose(kar, hitungPose(nama, t, opsi));
+  if (kar.fiturWajah && opsi.ekspresi !== false) {
+    aturEkspresi(kar, opsi.ekspresi ?? EKSPRESI_BAKU_POSE[nama] ?? 'netral');
+  }
 }
 
 /** Transisi mulus dari poseA ke poseB dengan faktor u [0..1] pada waktu t. */
 export function transisiPose(kar, poseA, poseB, u, t = 0, opsiA = {}, opsiB = {}) {
   aturPose(kar, campurPose(hitungPose(poseA, t, opsiA), hitungPose(poseB, t, opsiB), u));
+  if (kar.fiturWajah) {
+    const eksp = u < 0.5 ? (opsiA.ekspresi ?? EKSPRESI_BAKU_POSE[poseA] ?? 'netral') : (opsiB.ekspresi ?? EKSPRESI_BAKU_POSE[poseB] ?? 'netral');
+    aturEkspresi(kar, eksp);
+  }
 }
 
 /**

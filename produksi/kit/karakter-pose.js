@@ -106,6 +106,38 @@ export const DAFTAR_POSE = [
 
 export const POSE_JARI = ['buka', 'santai', 'genggam', 'cubit', 'tunjuk', 'semprot'];
 
+export const DAFTAR_EKSPRESI = ['netral', 'senyum', 'bingung', 'lemas', 'kaget', 'serius'];
+
+export const EKSPRESI_BAKU_POSE = {
+  diam: 'netral',
+  jalan: 'netral',
+  antre: 'netral',
+  bingung: 'bingung',
+  lemas: 'lemas',
+  menyerahkan: 'senyum',
+  menerima: 'senyum',
+  'tap-kartu': 'netral',
+  menunjuk: 'senyum',
+  stempel: 'serius',
+  kaget: 'kaget',
+  berkendara: 'netral',
+  duduk: 'netral',
+};
+
+/** Parameter posisi/kemiringan alis (Kanan di -X, Kiri di +X) untuk ekspresi wajah emotikon minimal. */
+export function hitungEkspresi(nama = 'netral') {
+  const tabel = {
+    netral: { alisKananY: 0, alisKananZ: 0.06, alisKiriY: 0, alisKiriZ: -0.06 },
+    senyum: { alisKananY: 0.003, alisKananZ: 0.10, alisKiriY: 0.003, alisKiriZ: -0.10 },
+    bingung: { alisKananY: 0.006, alisKananZ: 0.20, alisKiriY: -0.002, alisKiriZ: 0.14 },
+    lemas: { alisKananY: -0.003, alisKananZ: 0.24, alisKiriY: -0.003, alisKiriZ: -0.24 },
+    kaget: { alisKananY: 0.008, alisKananZ: 0.14, alisKiriY: 0.008, alisKiriZ: -0.14 },
+    serius: { alisKananY: -0.004, alisKananZ: -0.18, alisKiriY: -0.004, alisKiriZ: 0.18 },
+  }[nama];
+  if (!tabel) throw new Error(`Ekspresi karakter tidak dikenal: "${nama}". Pilihan: ${DAFTAR_EKSPRESI.join(', ')}`);
+  return { nama, ...tabel };
+}
+
 // Bentuk baku sudut sendi (radian).
 export function poseKosong() {
   return {

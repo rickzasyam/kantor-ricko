@@ -7,10 +7,13 @@ import {
   PERAN_KARAKTER,
   DAFTAR_POSE,
   POSE_JARI,
+  DAFTAR_EKSPRESI,
+  EKSPRESI_BAKU_POSE,
   poseKosong,
   hitungPose,
   campurPose,
   hitungPoseJari,
+  hitungEkspresi,
 } from '../kit/karakter-pose.js';
 
 const dekat = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -78,4 +81,19 @@ test('hitungPoseJari lengkap untuk 5 jari x 2 ruas dan menskalakan intensitas', 
     dekat(setengah[1][0], penuh[1][0] * 0.5);
   }
   assert.throws(() => hitungPoseJari('mengepal-aneh'), /tidak dikenal/i);
+});
+
+test('ekspresi wajah emotikon lengkap dan terpetakan ke seluruh pose bawaan', () => {
+  assert.ok(DAFTAR_EKSPRESI.length >= 6);
+  for (const nama of DAFTAR_EKSPRESI) {
+    const e = hitungEkspresi(nama);
+    assert.equal(e.nama, nama);
+    for (const k of ['alisKananY', 'alisKananZ', 'alisKiriY', 'alisKiriZ']) {
+      assert.ok(Number.isFinite(e[k]), `ekspresi ${nama}.${k} harus finite`);
+    }
+  }
+  for (const pose of DAFTAR_POSE) {
+    assert.ok(DAFTAR_EKSPRESI.includes(EKSPRESI_BAKU_POSE[pose]), `pose ${pose} harus punya ekspresi bawaan valid`);
+  }
+  assert.throws(() => hitungEkspresi('marah-meledak'), /tidak dikenal/i);
 });
