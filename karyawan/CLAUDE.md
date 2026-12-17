@@ -98,7 +98,7 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 | 3 | `naskah` | Naskah ucap 40–50 detik + beat; kandidat produk afiliasi kalau topiknya cocok | Kokom | `script.md`, `beats.csv` |
 | 4 | `storyboard` | Shot list + gaya (Ayu); model utama + lingkungan dibangun dari referensi, putaran model di samping foto, lalu previz (Joko); Pak Ricko menyetujui bentuk + alur sekaligus (**oke storyboard**) | Ayu (arah) + Joko (visual) | `storyboard.md`, `model-sheet.md`, `renders/model-vNN.png`, `renders/previz-vNN.mp4` |
 | 5 | `produksi` | Suara narasi (TTS) + timing + subtitle; scene 3D + animasi + render; rakit video | Ujang (suara), Joko (seluruh visual, render, rakit) | `audio/`, `scene/`, `renders/preview-vNN.mp4` |
-| 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; skor ≥ 85/100 | Neneng | `review.md` |
+| 6 | `qc` | Review fakta, visual, timing, audio, tampilan HP; **skor ≥ 95/100** untuk episode baru `UNL-020+` (standar 9,5–10/10, keputusan Pak Ricko 17 Des 2026; batch lama `UNL-004/007/018/019` ≥ 85) | Neneng | `review.md` |
 | 7 | `siap` | Paket tayang (caption, cover, tautan, disclosure); Pak Ricko menyetujui versi final (**oke final**) | Pak Asep + Ujang + Kokom | `publish.md`, `renders/UNL-NNN_vNN.mp4` |
 | 8 | `tayang` | Unggah ke 4 kanal, cek posting, catat URL | Ujang | Task Control |
 | 9 | `evaluasi` | Metrik 48 jam & 7 hari per postingan (termasuk follower baru), satu pelajaran untuk episode berikutnya | Neneng, Kokom | `metrics.csv` |
