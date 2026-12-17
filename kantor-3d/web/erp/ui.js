@@ -229,18 +229,36 @@ export function salin(teks) {
 /** Baris path berkas: teks terpotong + tombol salin (path lengkap ada di tooltip). */
 export const barisPath = (p, label = 'Copy path') => h('div', 'path', h('code', { 'data-tip': p }, p), h('button', { type: 'button', class: 'tombol ikon-saja kecil', 'aria-label': label, 'data-tip': label, onclick: () => salin(p) }, ikon('copy', 14)))
 
-/** Gambar ulang, tapi tunda selama pengguna mengetik di dalam wadah (ketikan & kursor tidak hilang). */
+/** Gambar ulang, tapi tunda selama pengguna mengetik atau sedang memutar video di dalam wadah. */
 export function gambarSaatAman(wadah, gambar) {
+  wadah._tundaGambar = gambar
   const a = document.activeElement
   if (a && wadah.contains(a) && a.matches('input, textarea, select')) {
     if (!wadah._tunda) {
-      wadah._tunda = e => { if (!wadah.contains(e.relatedTarget)) gambarSaatAman(wadah, gambar) }
+      wadah._tunda = e => { if (!wadah.contains(e.relatedTarget)) gambarSaatAman(wadah, wadah._tundaGambar) }
       wadah.addEventListener('focusout', wadah._tunda)
     }
     return
   }
+  const putar = [...wadah.querySelectorAll('video')].find(v => !v.paused && !v.ended)
+  if (putar) {
+    if (!wadah._tundaVideo) {
+      const lepas = () => {
+        putar.removeEventListener('pause', lepas)
+        putar.removeEventListener('ended', lepas)
+        wadah._tundaVideo = null
+        gambarSaatAman(wadah, wadah._tundaGambar)
+      }
+      wadah._tundaVideo = lepas
+      putar.addEventListener('pause', lepas)
+      putar.addEventListener('ended', lepas)
+    }
+    return
+  }
   if (wadah._tunda) { wadah.removeEventListener('focusout', wadah._tunda); wadah._tunda = null }
-  gambar()
+  const fn = wadah._tundaGambar
+  wadah._tundaGambar = null
+  fn()
 }
 
 // ---------- toast & tooltip (satu elemen bersama di index.html) ----------

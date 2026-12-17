@@ -108,7 +108,7 @@ export function pasang(wadah, rute, ctx) {
 
     const minta = s.persetujuan.filter(p => p.episode === id && p.status === 'menunggu')
     const dok = konten?.episode.find(x => x.id === id)
-    if (minta.length) akar.append(bagianDetail('Waiting on you', minta.map(p => kartuPersetujuan(p, dok?.dokumen))))
+    if (minta.length) akar.append(bagianDetail('Waiting on you', minta.map(p => kartuPersetujuan(p, dok))))
     const riwayat = s.persetujuan.filter(p => p.episode === id && p.status !== 'menunggu')
     akar.append(bagianDetail('Approvals', riwayat.length ? h('ul', 'riwayat', riwayat.map(barisKeputusan)) : h('p', 'redup kecil', 'No decisions yet.')))
 

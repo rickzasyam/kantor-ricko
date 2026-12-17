@@ -1,10 +1,11 @@
 // Kartu persetujuan yang menunggu Pak Ricko (dipakai Home dan detail episode di Production):
-// episode, gerbang, versi, berkas lampiran (dibuka di penampil), dokumen untuk dibaca, catatan,
-// lalu Approve / Request changes / Reject (Reject hanya untuk gerbang topik, dengan konfirmasi).
-import { h, ikon, pil, lalu, kabar, tombol, namaBerkas, memuat } from './ui.js'
+// episode, gerbang, versi, pratinjau video terbaru (langsung diputar di kartu kalau sudah ada render),
+// kartu keputusan + papan storyboard, berkas lampiran, lalu Approve / Request changes / Reject.
+import { h, ikon, pil, lalu, kabar, tombol, namaBerkas, ukuranBerkas, memuat } from './ui.js'
 import { api, segarkanStudio, namaOrang, urlBerkas } from './data.js'
-import { bukaBerkas, ikonBerkas, markdown } from './penampil.js'
+import { bukaBerkas, ikonBerkas, markdown, pemutar } from './penampil.js'
 import { pilFormat, labelPilar } from './bersama.js'
+import { pilihVideoPersetujuan } from './media-setuju.js'
 
 export const GERBANG = { topik: 'Topic', storyboard: 'Storyboard', final: 'Final cut' }
 export const KEPUTUSAN = { setuju: ['Approved', 'hijau'], revisi: ['Changes requested', 'amber'], tolak: ['Rejected', 'merah'], menunggu: ['Waiting on you', 'aksen'] }
@@ -15,28 +16,41 @@ const draf = new Map()     // catatan per id persetujuan: tidak hilang saat kart
 const sibuk = new Set()
 const terbuka = new Set()  // kartu terlipat yang sedang dibuka: tetap terbuka saat digambar ulang
 
-/** dokumen = daftar dokumen episode dari /api/konten (boleh kosong). lipat: hanya judul, isi dibuka dengan klik (Home). */
-export function kartuPersetujuan(p, dokumen = [], { lipat = false } = {}) {
+/** kontenEp = objek episode { dokumen, render } dari /api/konten (atau array dokumen lama). lipat = mode ringkas Home. */
+export function kartuPersetujuan(p, kontenEp = [], { lipat = false } = {}) {
+  const dokumen = Array.isArray(kontenEp) ? kontenEp : (kontenEp?.dokumen ?? [])
+  const render = Array.isArray(kontenEp) ? [] : (kontenEp?.render ?? [])
+  const media = pilihVideoPersetujuan(p, render)
+
   const label = `${p.episode} ${GERBANG[p.gerbang] ?? p.gerbang} ${p.versi}`
   const kartu = lipat ? h('details', { class: 'setuju-kartu lipat', 'aria-label': label }) : h('article', { class: 'setuju-kartu', 'aria-label': label })
   const isi = lipat ? h('div', 'setuju-isi') : kartu
-  if (lipat) {
-    kartu.open = terbuka.has(p.id)
-    kartu.addEventListener('toggle', () => kartu.open ? terbuka.add(p.id) : terbuka.delete(p.id))
-  }
+  if (lipat) kartu.open = terbuka.has(p.id)
+
   kartu.append(h(lipat ? 'summary' : 'div', 'setuju-atas',
     h('a', { class: 'ep-id', href: '#/production/' + p.episode }, p.episode),
     h('b', 'setuju-judul', p.judul),
     pilFormat(p.format),
     pil(GERBANG[p.gerbang] ?? p.gerbang, 'aksen'),
     h('span', 'versi', p.versi),
+    media && h('span', { class: 'setuju-vid-chip', 'data-tip': `Latest video: ${media.utama.nama}` }, ikon('film', 12), media.utama.nama),
     h('span', 'setuju-waktu', lalu(p.diminta))))
   if (lipat) kartu.append(isi)
   const pilarTeks = labelPilar(p.pilar)
   isi.append(h('div', 'setuju-meta', `Requested by ${namaOrang(p.diminta_oleh)}${pilarTeks ? ' · ' + pilarTeks : ''}`, p.catatan && h('q', '', p.catatan)))
 
   const ringkas = dokumen.find(d => d.nama === `ringkas-${p.gerbang}-${p.versi}.md`)
-  if (ringkas) isi.append(kartuRingkas(ringkas))
+  const videoKotak = media ? pratinjauVideo(p, media, !lipat || kartu.open) : null
+  if (videoKotak && ringkas) isi.append(h('div', 'setuju-media-tata', videoKotak.akar, kartuRingkas(ringkas)))
+  else if (videoKotak) isi.append(videoKotak.akar)
+  else if (ringkas) isi.append(kartuRingkas(ringkas))
+
+  if (lipat) {
+    kartu.addEventListener('toggle', () => {
+      if (kartu.open) { terbuka.add(p.id); videoKotak?.pasang() }
+      else { terbuka.delete(p.id); videoKotak?.jeda() }
+    })
+  }
 
   const bacaan = (BACAAN[p.gerbang] ?? []).map(n => dokumen.find(d => d.nama === n)).filter(Boolean)
   if (p.file || bacaan.length) {
@@ -77,6 +91,68 @@ export function kartuPersetujuan(p, dokumen = [], { lipat = false } = {}) {
       .finally(() => { sibuk.delete(p.id); segarkanStudio() })
   }
   return kartu
+}
+
+// Pemutar video terbaru langsung di dalam kartu persetujuan (beserta tombol ganti cepat untuk varian
+// satu paket seperti Opening B / Clip / Fact). Dimuat malas saat kartu terlipat dibuka.
+function pratinjauVideo(p, media, langsungPasang) {
+  const pilihan = [{ ...media.utama, label: 'Main', utama: true }, ...media.pendamping.map(v => ({ ...v, utama: false }))]
+  let aktif = pilihan[0], terpasang = false
+
+  const lencanaSlot = h('span', 'setuju-video-lencana')
+  const namaEl = h('b', 'setuju-video-nama')
+  const bingkai = h('div', 'setuju-video-bingkai')
+  const metaEl = h('span', 'redup kecil')
+  const keKonten = h('a', { class: 'tautan-kecil', 'data-tip': 'View all renders in Content' }, 'All renders', ikon('kanan', 13))
+  const perbesar = tombol('', {
+    ikon: 'external', kelas: 'kecil hantu ikon-saja', label: 'Open video in larger viewer', tip: 'Open larger viewer',
+    onclick: () => { bingkai.querySelector('video')?.pause(); bukaBerkas(aktif.path, `${p.episode} · ${aktif.nama}`) },
+  })
+  const varianWadah = pilihan.length > 1 ? h('div', { class: 'setuju-video-varian', role: 'group', 'aria-label': 'Video versions for this approval' }) : null
+
+  const akar = h('div', 'setuju-video',
+    h('div', 'setuju-video-kepala', lencanaSlot, namaEl, perbesar),
+    bingkai,
+    h('div', 'setuju-video-kaki', metaEl, keKonten),
+    varianWadah)
+
+  function isiInfo() {
+    lencanaSlot.textContent = ''
+    lencanaSlot.append(aktif.utama ? pil('Latest', 'hijau', false) : pil(aktif.label, 'biru', false))
+    namaEl.textContent = aktif.nama
+    namaEl.dataset.tip = aktif.path
+    const bagian = [aktif.ukuran != null ? ukuranBerkas(aktif.ukuran) : '', aktif.diubah ? 'saved ' + lalu(aktif.diubah) : ''].filter(Boolean)
+    metaEl.textContent = bagian.join(' · ')
+    if (aktif.diubah) metaEl.dataset.tip = new Date(aktif.diubah).toLocaleString('en-GB')
+    else delete metaEl.dataset.tip
+    keKonten.href = '#/content?v=' + encodeURIComponent(aktif.path)
+    if (varianWadah) {
+      varianWadah.textContent = ''
+      for (const item of pilihan) {
+        const dipilih = item.path === aktif.path
+        varianWadah.append(h('button', {
+          type: 'button',
+          class: 'setuju-varian-tombol',
+          'aria-pressed': String(dipilih),
+          'data-tip': item.nama,
+          onclick: () => { if (dipilih) return; aktif = item; isiInfo(); pasang(true) },
+        }, item.label))
+      }
+    }
+  }
+
+  function pasang(ganti = false) {
+    if (terpasang && !ganti) return
+    bingkai.querySelector('video')?.pause()
+    bingkai.textContent = ''
+    bingkai.append(pemutar(aktif.path))
+    terpasang = true
+  }
+  const jeda = () => bingkai.querySelector('video')?.pause()
+
+  isiInfo()
+  if (langsungPasang) pasang()
+  return { akar, pasang, jeda }
 }
 
 // Kartu keputusan (ringkas-<gerbang>-vNN.md) dibaca langsung di kartu, plus papan cerita
