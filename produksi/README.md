@@ -92,7 +92,7 @@ adegan memakai durasi cadangan di `ketukan(timing, {...})`. Samakan `durasi` di 
 
 Pilihan `rakit.mjs`:
 - `--musik` diulang kalau pendek, dan diredam otomatis saat narasi bicara.
-- `--sfx` adalah satu file sepanjang video, ikut diredam.
+- `--sfx` adalah satu file sepanjang video yang sudah ditata waktunya; **tidak** diredam narasi (hanya `--musik` yang diredam), jadi SFX yang jatuh bersama suara tetap terdengar.
 - `--tanpa-subtitle` tidak membakar subtitle.
 - `--versi N` memaksa nomor versi.
 
