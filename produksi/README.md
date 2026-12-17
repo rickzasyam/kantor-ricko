@@ -13,7 +13,7 @@ dengan FFmpeg.
 
 | Path | Isi |
 |---|---|
-| `kit\` | modul adegan (ES module, dimuat di Chrome): panggung, bahan, bentuk, 5 teknik, kamera, label |
+| `kit\` | modul adegan (ES module, dimuat di Chrome): panggung, bahan, bentuk, karakter & tangan (`karakter.js`), 5 teknik, kamera, label |
 | `render.mjs` | adegan → frame JPG (`00000.jpg` ...); bisa dilanjutkan kalau terhenti |
 | `suara.mjs` | `beats.csv` → narasi Gemini TTS + `audio\timing.json` (waktu terukur) |
 | `subtitle.mjs` | `timing.json` → `narasi.srt` + `narasi.ass` (kata menyala satu per satu, kata `sorot` kuning) |
@@ -196,6 +196,15 @@ dirender sendiri-sendiri.
   - `label(ctx, S, { teks, jangkar, di, ke: [x, y], t, masuk, keluar })`.
   - `judul(ctx, S, { baris, aksenBaris, t, masuk, keluar })`.
   - `meter(ctx, S, { x, y, baris: [{ nama, nilai, teks }] })`.
+- `karakter.js` (beserta hitungan murni di `karakter-pose.js` — dipakai untuk **Jalur 2** pembuka situasional & **Jalur 3** cerita karakter; tidak dipaksa pada Jalur 1 benda murni):
+  - `buatKarakter({ peran, rambut, warnaKulit, wajah, ekspresi, pose, tinggi })`: figurin matte editorial berambut simpel & ringan (tinggi baku 1,70 m, sol menapak `y = 0`, menghadap `+Z`).
+    - `peran`: `'warga'`, `'karyawan'`, `'petinggi-voc'`, `'prajurit-voc'`, `'montir'`, `'pengendara'`, `'ibu'`.
+    - `rambut`: `'pendek'`, `'klimis'`, `'ikal'`, `'bob'`, `'kuncir'`, `'hijab'`, `'wig-voc'` (dan `'botak'` hanya bila cerita meminta).
+    - `wajah`: bawaan **`'minimal'`** (mata titik kecil, garis hidung tipis, alis dinamis & mulut emotikon sederhana); opsi `'editorial'` (polos terpahat) untuk siluet latar.
+    - `ekspresi`: `'netral'`, `'senyum'`, `'bingung'`, `'lemas'`, `'kaget'`, `'serius'` — otomatis mengikuti pose (`poseKarakter`), atau diatur manual lewat `aturEkspresi(kar, nama)` / `kar.setEkspresi(nama)`.
+    - Titik tempel properti: `kar.peganganKanan` & `kar.peganganKiri` (otomatis menjaga benda tegak saat diulurkan).
+  - `poseKarakter(kar, nama, t, opsi)` & `transisiPose(kar, poseA, poseB, u, t)`: 13 preset pose deterministik (`diam`, `jalan`, `antre`, `bingung`, `lemas`, `menyerahkan`, `menerima`, `tap-kartu`, `menunjuk`, `stempel`, `kaget`, `berkendara`, `duduk`).
+  - `buatTanganHalus({ sisi, warnaKulit, warnaLengan, pose, skala })` & `aturJari(tangan, pose, intensitas)`: rig tangan close-up 5 jari 2 ruas + manset kain + `tangan.pegangan` (`buka`, `santai`, `genggam`, `cubit`, `tunjuk`, `semprot`).
 
 **Lima teknik**
 1. **PBR fotoreal**: bahan dari `bahan.js` dan `pasangStudio`. Tone mapping, bloom, vinyet, dan grain diatur `RENDER_BAKU` (bisa ditimpa lewat `render: {...}` di adegan).
@@ -227,6 +236,7 @@ node produksi\contoh\rakit-contoh.mjs          # -> D:\Unlayer\contoh\UNL-000_vN
 ## Uji
 `node --test produksi/uji/` menguji (selain di bawah ini: hitungan `cek-adegan`, `pindai-frame`, dan subtitle karaoke):
 - easing, garis waktu, dan ketukan;
+- preset peran, rambut, pose karakter, transisi pose, dan pose jari (`karakter-pose.js`);
 - CSV dan WAV;
 - susunan `timing.json`;
 - pemotongan subtitle;
