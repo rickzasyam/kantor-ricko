@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // rakit.mjs: frame JPG + narasi + (musik/SFX opsional) + subtitle ASS -> MP4 siap unggah.
 // Video: 1080x1920, 30 fps, H.264 High, yuv420p, BT.709 (tv range), faststart. Audio: AAC 48 kHz stereo, -14 LUFS (2 lintasan loudnorm).
-// Musik/SFX diredam otomatis saat narasi bicara (sidechain). Hasil diberi versi: UNL-002_v01.mp4, _v02, ...
+// Musik diredam otomatis saat narasi bicara (sidechain); SFX tidak diredam. Hasil diberi versi: UNL-002_v01.mp4, _v02, ...
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -17,7 +17,7 @@ const BANTUAN = `Pakai: node produksi/rakit.mjs [folder-episode] --frames DIR --
   --subtitle ASS   bawaan <episode>/audio/narasi.ass
   --tanpa-subtitle tidak membakar subtitle
   --musik FILE     musik latar (diulang bila pendek, diredam saat narasi bicara)
-  --sfx FILE       efek suara sepanjang video (sudah ditata waktunya), ikut diredam seperti musik
+  --sfx FILE       efek suara sepanjang video (sudah ditata waktunya), TIDAK diredam narasi (hanya musik yang diredam)
   --keluar DIR     bawaan <episode>/renders
   --versi N        paksa nomor versi (bawaan: versi berikutnya yang belum ada)`;
 
@@ -40,22 +40,27 @@ export function grafAudio({ narasi, musik, sfx, durasi }) {
   const nar = narasi ? (masuk.push('-i', narasi), `[${i++}:a]`) : null;
   const latar = [];
   if (musik) { masuk.push('-stream_loop', '-1', '-i', musik); latar.push(`[${i++}:a]volume=${TARGET.musikDb}dB`); }
-  if (sfx) { masuk.push('-i', sfx); latar.push(`[${i++}:a]anull`); }
+  const sfxMasuk = sfx ? (masuk.push('-i', sfx), `[${i++}:a]`) : null;
   const rapikan = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
-  if (!nar && !latar.length) {
-    masuk.push('-f', 'lavfi', '-t', String(durasi), '-i', 'anullsrc=r=48000:cl=stereo');
+  if (!nar && !latar.length && !sfxMasuk) {
+    masuk.push('-f', 'lavfi', '-t', String(durasi), '-i', `anullsrc=r=48000:cl=stereo`);
     rantai.push(`[${i}:a]${rapikan}[aout]`);
     return { masuk, graf: rantai.join(';'), sunyi: true };
   }
-  latar.forEach((l, j) => rantai.push(`${l},${rapikan}[l${j}]`));
-  if (latar.length > 1) rantai.push(`${latar.map((_, j) => `[l${j}]`).join('')}amix=inputs=${latar.length}:normalize=0[lat]`);
-  const lat = latar.length > 1 ? '[lat]' : latar.length ? '[l0]' : null;
-  if (nar && lat) {
+  const bagian = []; // yang dicampur di akhir: narasi, musik (diredam bila ada narasi), SFX (tidak pernah diredam)
+  if (latar.length) rantai.push(`${latar[0]},${rapikan}[l0]`);
+  if (nar && latar.length) {
     rantai.push(`${nar}${rapikan},asplit=2[nar][sc]`);
-    // latar turun saat narasi bicara, naik lagi pelan di jeda
-    rantai.push(`${lat}[sc]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=450:makeup=1[duck]`);
-    rantai.push(`[nar][duck]amix=inputs=2:normalize=0:duration=longest,apad,atrim=0:${durasi}[aout]`);
-  } else rantai.push(`${nar ? `${nar}${rapikan}` : `${lat}anull`},apad,atrim=0:${durasi}[aout]`);
+    // musik turun saat narasi bicara, naik lagi pelan di jeda
+    rantai.push('[l0][sc]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=450:makeup=1[duck]');
+    bagian.push('[nar]', '[duck]');
+  } else {
+    if (nar) { rantai.push(`${nar}${rapikan}[nar]`); bagian.push('[nar]'); }
+    if (latar.length) bagian.push('[l0]');
+  }
+  if (sfxMasuk) { rantai.push(`${sfxMasuk}${rapikan}[sfx]`); bagian.push('[sfx]'); }
+  rantai.push(bagian.length > 1 ? `${bagian.join('')}amix=inputs=${bagian.length}:normalize=0:duration=longest,apad,atrim=0:${durasi}[aout]`
+    : `${bagian[0]}apad,atrim=0:${durasi}[aout]`);
   return { masuk, graf: rantai.join(';'), sunyi: false };
 }
 

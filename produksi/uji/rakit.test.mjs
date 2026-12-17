@@ -24,7 +24,13 @@ test('audio: tanpa apa pun -> sunyi; narasi + musik -> diredam sidechain', () =>
   assert.match(a.graf, /\[l0\]\[sc\]sidechaincompress/);
   assert.match(a.graf, /atrim=0:12.5\[aout\]$/);
   const s = grafAudio({ narasi: 'n.wav', musik: 'm.mp3', sfx: 's.wav', durasi: 5 });
-  assert.match(s.graf, /amix=inputs=2:normalize=0\[lat\]/);
+  // SFX tidak ikut sidechain: hanya musik ([l0]) yang diredam, SFX dicampur sesudahnya
+  assert.match(s.graf, /\[l0\]\[sc\]sidechaincompress/);
+  assert.match(s.graf, /\[nar\]\[duck\]\[sfx\]amix=inputs=3:normalize=0/);
+  const t2 = grafAudio({ narasi: 'n.wav', sfx: 's.wav', durasi: 5 });
+  assert.match(t2.graf, /\[nar\]\[sfx\]amix=inputs=2/);
+  assert.doesNotMatch(t2.graf, /sidechain/);
+  assert.equal(grafAudio({ sfx: 's.wav', durasi: 5 }).sunyi, false);
 });
 
 test('video & encode: 1080x1920 BT.709, subtitle dibakar, H.264 yuv420p, AAC 48 kHz, faststart, loudnorm 2 lintasan', () => {
