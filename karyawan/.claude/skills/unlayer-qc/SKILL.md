@@ -1,6 +1,6 @@
 ---
 name: unlayer-qc
-description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2) dan format review.md untuk previz, preview, dan video final Unlayer (semua format). Pakai saat memeriksa video, naskah, atau paket tayang sebelum minta oke Pak Ricko.
+description: Rubrik QC 100 poin Unlayer (lulus ≥ 95 untuk episode baru UNL-020+ / standar 9,5–10/10 keputusan Pak Ricko 17 Des 2026; batch lama UNL-004/007/018/019 ≥ 85) dan format review.md untuk previz, preview, dan video final Unlayer. Pakai saat memeriksa video, naskah, atau paket tayang sebelum minta oke Pak Ricko.
 ---
 
 # QC Unlayer
@@ -16,9 +16,9 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
    - **Cek hook & loop (strategi 0→10K)**: lihat frame 0, 1, 2, dan 3 detik tanpa suara. Frame pertama bergerak (bukan logo/benda diam), teks pertanyaan terbaca sejak frame pertama, bagian dalam/mekanisme atau situasi utama sudah terlihat **≤ detik ke-2** (maks 3 dtk). Cek juga penutup: ada *seamless loop* / pertanyaan komentar tanpa menjanjikan judul episode yang belum disetujui. Gagal salah satu = temuan utama.
    - **Cek ekor mati (dead tail)**: periksa 5 detik terakhir video! Jika kamera membeku di 1 sudut hanya menumpuk kartu `INTINYA / Follow / Comment` lebih dari **2,5 detik** setelah narasi selesai = **temuan utama** (wajib dipangkas).
    - **Cek kesesuaian Jalur Visual (1/2/3)**: Jalur 1 fokus benda murni (tidak memaksa karakter); Jalur 2 wajib punya pembuka situasional + SFX sebelum menyelam ke mekanisme; Jalur 3 wajib memakai interaksi karakter nyata dari `kit/karakter.js` (rambut simpel tidak botak tanpa alasan, 1 punchline = 1 shot, bukan pion/benda mati dengan poster 2D di satu meja sepanjang video). Tangan close-up wajib memakai `buatTanganHalus`. Pelanggaran jalur atau tangan kaku = **temuan utama**.
-   - **Cek benang merah & kedalaman "KENAPA" (standar 9,5+)**: pastikan isi tengah menjawab langsung kejadian/pertanyaan pembuka (tidak putus menjadi daftar servis/tips terpisah), menjelaskan *bagaimana/kenapa* fisiknya bekerja (bukan sekadar menyebut nama komponen), dan memiliki 1 titik balik/fakta mengejutkan di paruh kedua.
-   - **Cek telemetry hidup & proporsi skala**: shot mekanisme inti dianjurkan menampilkan indikator hidup (`meter()` / `kartuCek()`) yang sinkron dengan animasi 3D; skala tinggi dan posisi duduk karakter harus proporsional terhadap meja/kendaraan.
-   - **Cek desain suara & kesesuaian teks (preview & final)**: pastikan ada trek audio, utamakan Foley asli CC0 (`produksi/sfx.mjs`), ambient kontinu (kipas/angin) tidak bising seperti *white noise*, dan kata di subtitle 100% cocok dengan ucapan TTS. Preview sunyi tanpa SFX/BGM = **temuan utama**; final tanpa trek audio = **temuan kritis**.
+   - **Cek benang merah & kedalaman "KENAPA" (WAJIB ≥ 95 untuk `UNL-020+`)**: pastikan isi tengah menjawab langsung kejadian/pertanyaan pembuka (tidak putus menjadi daftar servis/tips terpisah), menjelaskan *feedback loop*/fisika **KENAPA** mekanismenya bekerja (bukan sekadar menyebut nama komponen), dan memiliki 1 titik balik/fakta mengejutkan di paruh kedua. Gagal salah satu pada `UNL-020+` = **temuan utama**.
+   - **Cek telemetry hidup, mood & proporsi skala (WAJIB untuk `UNL-020+`)**: shot mekanisme inti wajib menampilkan indikator hidup (`meter()` / `kartuCek()`) yang sinkron dengan animasi 3D; pencahayaan bermood sesuai emosi adegan (tidak datar semua) + `getarKamera()` pada benturan fisik; skala tinggi & posisi duduk karakter harus proporsional terhadap meja/kendaraan. Gagal pada `UNL-020+` = **temuan utama**.
+   - **Cek desain suara & kesesuaian teks (preview & final)**: pastikan ada trek audio, utamakan Foley asli CC0 (`produksi/sfx.mjs`, `D:\Unlayer\aset\sfx\`), ambient kontinu (kipas/angin) tidak bising seperti *white noise*, dan kata di subtitle 100% cocok dengan ucapan TTS. Preview sunyi tanpa SFX/BGM atau subtitle beda kata dengan ucapan = **temuan utama**; final tanpa trek audio = **temuan kritis**.
    - **Cek retensi**: susuri video dan cek tempo perubahan visual (target ganti sudut/gerak tiap **2–3 detik**, *micro-payoff* tiap **5–7 detik**, tanpa gambar diam > 2,5 detik). Bandingkan dengan temuan `PLAYBOOK-UNLAYER.md` dan `analitik-pola`.
    - Postingan turunan (cuplikan, fakta, carousel) diperiksa dengan cek teknis dan cek hook yang sama; durasinya boleh di bawah 40 detik.
 6. Bandingkan dengan versi sebelumnya di timestamp yang sama (apakah temuan lama sudah beres, ada yang rusak baru?).
@@ -39,7 +39,11 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 85, bobot Production Brief V2
 
 Nilai berdasarkan bukti visual yang sebenarnya (frame, timestamp), jangan menaikkan skor supaya lolos. Kalau sebuah adegan gagal, tulis kenapa dan usulan perbaikannya.
 
-**Lulus = skor ≥ 85 (target 8,5/10 di Production Brief V2) dan tidak ada temuan kritis.** Temuan kritis (otomatis tidak lulus, berapa pun skornya): klaim inti salah, render rusak/berkedip, video final tanpa trek audio, model/varian/listing produk tidak cocok tanpa label "contoh sejenis", disclosure afiliasi tidak ada, lisensi aset di `assets.csv` belum jelas.
+**Ambang lulus QC (keputusan Pak Ricko, 17 Des 2026):**
+- **Episode baru (`UNL-020` ke atas): WAJIB skor ≥ 95/100 (standar 9,5–10/10)**, tanpa temuan kritis, dan tanpa temuan utama. Skor 85–94 **BELUM LULUS** — kembalikan ke tim untuk menaikkan kedalaman penjelasan, telemetry hidup, mood/bobot visual, atau Foley CC0. **Dilarang keras mengatrol skor agar lulus.**
+- **Batch transisi (`UNL-004`, `UNL-007`, `UNL-018`, `UNL-019`):** tetap lulus di ≥ 85/100 dengan catatan poles produksi di `memo-standar-95-dan-poles-produksi.md`.
+
+Temuan kritis (otomatis tidak lulus, berapa pun skornya): klaim inti salah, render rusak/berkedip, video final tanpa trek audio, model/varian/listing produk tidak cocok tanpa label "contoh sejenis", disclosure afiliasi tidak ada, lisensi aset di `assets.csv` belum jelas.
 
 ## review.md
 ```
