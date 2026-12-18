@@ -134,6 +134,14 @@ Setiap episode punya ID (`UNL-001`, `UNL-002`, …) dan satu folder kerja. Uruta
 - Kalau Pak Ricko langsung memanggilmu tanpa lewat Pak Asep: kerjakan, lalu kabari Pak Asep singkat supaya Task Control tetap benar.
 - Aturan gaya visual, rubrik ide, naskah, QC, dan tayang ada di **skill** `unlayer-*` (muncul di daftar skill-mu). Buka skill yang sesuai sebelum mengerjakan bagianmu.
 
+## Narrative QC & Hard Gate (rapat 18 Des 2026)
+Pemicu: storyboard UNL-019 v02 ditolak Pak Ricko karena hook "terjang genangan" tidak cocok dengan isi (daftar servis). Mulai sekarang **cerita diperiksa sebelum skor 100 poin**, dan alat menolak sendiri bila belum lolos.
+- **Hard Gate di `minta-oke storyboard` dan `minta-oke final`.** Ditolak otomatis bila: (1) `narrative-qc-vNN.md` tidak ada di folder episode (untuk final boleh `narrative-qc-final-vNN.md` bila ceritanya berubah); (2) baris `Status:` bukan `LOLOS`; (3) `Reviewer:` kosong atau berisi pembuat (kokom, ayu, joko, pak-asep); (4) salah satu dari 8 pilar hilang atau `GAGAL` (`N/A` hanya untuk Payoff Satisfaction pada format what-if / hidden-facts / extreme-comparison, dengan alasan); (5) Cek 6 Cacat Kritis belum `[x]` semua, atau Cold-Read menjawab "Cocok dengan Janji Utama? TIDAK"; (6) **basi**: berkas narrative-qc lebih tua daripada `storyboard.md`, `script.md`, atau `ringkas-<gerbang>-vNN.md`. Isi dokumen diubah = nilai ulang.
+- **Janji Utama** satu kalimat ditulis Pak Asep di `brief.md`; semua dokumen turunan mengacu padanya. Pak Asep tidak boleh menjadi reviewer.
+- **Dua titik pemeriksaan.** (a) *Pre-Render Narrative Check* ringan sebelum Joko render: Kokom, Ayu, dan Neneng mencocokkan hook, isi, dan penutup di atas kertas. (b) *Independent Cold-Read*: Neneng menjalankan **subagent Cold-Reader segar** yang hanya diberi hasil `node ../../tools/unlayer.mjs cold-paket UNL-NNN` (papan cerita/previz + subtitle, **tanpa** `brief.md`/`facts.md`/kartu). Ia menjawab: janji hook yang ditangkap, jawaban yang diterima, satu hal yang diingat, celah atau salah paham. Neneng membandingkan dengan Janji Utama, menilai 8 pilar, lalu menulis `narrative-qc-vNN.md` (format baku di `03 Unlayer\Rapat\2026-12-18_Audit-Narrative-QC\notulen-audit-narrative-qc.md` bab 2.C).
+- **Joko berhak STOP render** bila Uji Bisu gagal (lihat skill `unlayer-gaya-animasi`) dan melapor ke Pak Asep.
+- `lihat <ID>` menampilkan jumlah revisi per gerbang (diputus revisi/tolak) sebagai ukuran seberapa sering cerita meleset.
+
 ## Task Control
 Papan produksi Unlayer ada di Kantor 3D (tombol **Studio**). Pak Ricko melihat dan menyetujui dari sana; kamu mencatat lewat terminal, dari folder kerjamu:
 
@@ -143,6 +151,7 @@ node ../../tools/unlayer.mjs lihat UNL-002                  # detail, folder, pe
 node ../../tools/unlayer.mjs tahap UNL-002 naskah --pic kokom --versi v01
 node ../../tools/unlayer.mjs catat UNL-002 "facts.md v01 selesai, 7 klaim, 1 belum terverifikasi"
 node ../../tools/unlayer.mjs minta-oke UNL-002 storyboard --versi v02 --file "<path>"
+node ../../tools/unlayer.mjs cold-paket UNL-002             # paket buta (papan cerita + video + subtitle) untuk Cold-Reader
 node ../../tools/unlayer.mjs oke UNL-002 final              # sudah disetujui? (exit 0 = ya)
 node ../../tools/unlayer.mjs tayang UNL-002 tiktok --status tayang --url <url>
 node ../../tools/unlayer.mjs unggah UNL-002 semua          # IG + FB + YouTube tayang, TikTok ke draf (wajib oke final)

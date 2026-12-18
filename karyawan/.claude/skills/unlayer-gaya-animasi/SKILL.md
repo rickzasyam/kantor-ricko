@@ -116,6 +116,12 @@ Dari tiga video "3D engineering explainer" yang dibuat kanal lain dengan cara ya
 - **Angka di layar hanya dari tabel cek fakta.** Kalau tidak ada angka yang terverifikasi, pakai penunjuk tanpa angka (mis. jarum suhu bertanda C dan H).
 - **Bagian yang rumit** (lubang, ulir, sirip, profil bertingkat) boleh dimodelkan Joko dengan sculta (MCP), diekspor ke GLB, lalu dimuat ke adegan (lihat README produksi). Bentuk dasar tetap lebih ringan untuk bagian sederhana.
 
+## Buku Janji & Uji Bisu (wajib sejak 18 Des 2026)
+- `storyboard.md` mulai dengan baris **`Janji Hook:`** (disalin dari Janji Utama di `brief.md`) dan tabel shot punya kolom **"Janji Dibuka/Dibayar di Shot"** (Buku Janji): shot mana yang membuka janji, shot mana yang membayarnya. Janji tanpa shot pembayar = storyboard belum boleh diajukan.
+- **Disclaimer di dokumen tidak menghapus janji visual.** Bila visual hook menunjukkan A, penonton menganggap A dijanjikan walau naskah/caption berkata lain.
+- **Uji Bisu (Mute Causal Test)** oleh Joko sebelum render penuh: putar previz tanpa suara; penonton harus tetap bisa mengikuti sebab-akibat dari gambar saja (apa yang terjadi, mengapa, hasilnya). Gagal = Joko **STOP render**, lapor ke Pak Asep dan Ayu, tidak lanjut sampai storyboard diperbaiki.
+- Perubahan hook mengharuskan Ayu menyusun ulang shot, bukan menempel shot baru di depan.
+
 ## Larangan
 - **Ekor mati > 2 detik** di akhir video: dilarang membiarkan kamera diam di satu sudut sambil bergantian menumpuk kartu `INTINYA / Follow / Comment` setelah narasi habis.
 - **Poster 2D datar di belakang properti mati** untuk menggantikan adegan interaksi karakter di Jalur 3 (atau menampilkan mannequin botak / tangan kotak kaku).

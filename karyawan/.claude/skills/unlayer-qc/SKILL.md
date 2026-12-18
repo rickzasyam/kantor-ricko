@@ -23,6 +23,14 @@ description: Rubrik QC 100 poin Unlayer (lulus ≥ 95 untuk episode baru UNL-020
    - Postingan turunan (cuplikan, fakta, carousel) diperiksa dengan cek teknis dan cek hook yang sama; durasinya boleh di bawah 40 detik.
 6. Bandingkan dengan versi sebelumnya di timestamp yang sama (apakah temuan lama sudah beres, ada yang rusak baru?).
 
+## Gerbang naratif (biner) sebelum rubrik skor
+Jalankan **sebelum** menghitung skor 100 poin (rapat 18 Des 2026). Hasilnya `narrative-qc-vNN.md` dengan `Status: LOLOS` atau `GAGAL`; episode `GAGAL` tidak diberi skor dan kembali ke pembuat. `minta-oke storyboard/final` menolak otomatis tanpa berkas ini (lihat "Narrative QC & Hard Gate" di `karyawan/CLAUDE.md`).
+1. **Pre-Render Narrative Check** (ringan, sebelum Joko render): cocokkan hook, isi, penutup dengan Janji Utama di brief.
+2. **Independent Cold-Read:** `node ../../tools/unlayer.mjs cold-paket UNL-NNN`, lalu jalankan subagent segar yang hanya melihat isi folder itu. Ia menjawab empat hal: janji hook yang ditangkap, jawaban yang diterima, satu hal yang diingat, celah/salah paham. Bandingkan dengan Janji Utama (`Cocok dengan Janji Utama? YA/TIDAK`).
+3. **8 pilar** (`LULUS`/`GAGAL`/`N/A`, satu baris per pilar, format baku di notulen bab 2.C): Hook-Payoff Alignment, Narrative Consistency, Cause-and-Effect Validation, Viewer Perspective, Information Relevance, Payoff Satisfaction, Visual-Narrative Alignment, Retention Quality. Sesuaikan penafsiran dengan format: How It Works menutup dengan solusi/pegangan praktis; What If, Hidden Facts, Extreme Comparison boleh `N/A` untuk Payoff Satisfaction (dengan alasan format).
+4. **6 Cacat Kritis**: centang `[x]` hanya bila cacatnya benar-benar tidak ada. Satu saja tidak tercentang = `GAGAL`.
+- Reviewer = Neneng (atau subagent bentukannya), **tidak pernah** pembuat isi (Kokom, Ayu, Joko) maupun Pak Asep. Berkas dinilai basi bila storyboard.md, script.md, atau kartu keputusan diubah sesudahnya: nilai ulang.
+
 ## Rubrik (100 poin, bobot dari scorecard Production Brief V2)
 | Bagian | Poin | Yang dinilai |
 |---|---:|---|

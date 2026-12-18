@@ -307,6 +307,9 @@ test('CLI: perintah utama, kode keluar, dan pelaku dari nama folder', () => {
   // oke storyboard: selain kartu, wajib papan referensi (referensi.md + 5 foto), putaran model, dan lembar banding Kitabedah
   const folder = baru.stdout.split('\n')[1].slice('Folder: '.length)
   fs.writeFileSync(path.join(folder, 'ringkas-storyboard-v01.md'), '# Kartu\n')
+  const gagalQc = jalan(['minta-oke', 'UNL-001', 'storyboard', '--versi', 'v01'], dirAyu)   // Hard Gate: tanpa narrative-qc ditolak
+  assert.equal(gagalQc.status, 1); assert.match(gagalQc.stderr, /Narrative QC[\s\S]*narrative-qc-v01\.md belum ada/)
+  fs.writeFileSync(path.join(folder, 'narrative-qc-v01.md'), ['Status: LOLOS', 'Pembuat: ayu', 'Reviewer: neneng', ...['Hook-Payoff Alignment', 'Narrative Consistency', 'Cause-and-Effect Validation', 'Viewer Perspective', 'Information Relevance', 'Payoff Satisfaction', 'Visual-Narrative Alignment', 'Retention Quality'].map(p => `- ${p}: LULUS — ok`), '## 3. Cek', ...Array(6).fill('- [x] ok'), '## 4. Kesimpulan'].join('\n'))
   const tanpaRef = jalan(['minta-oke', 'UNL-001', 'storyboard', '--versi', 'v01'], dirAyu)
   assert.equal(tanpaRef.status, 1); assert.match(tanpaRef.stderr, /Papan referensi[\s\S]*referensi\.md[\s\S]*baru 0[\s\S]*model-vNN/)
   fs.mkdirSync(path.join(folder, 'referensi'))
