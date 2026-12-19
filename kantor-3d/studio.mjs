@@ -9,6 +9,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { periksaNarrativeQc, buatColdPaket } from './narrative-qc.mjs'
 
 // node:sqlite masih "experimental" dan mencetak peringatan; hanya peringatan itu yang dibungkam.
 const emitAsli = process.emitWarning
@@ -202,6 +203,7 @@ export function lihat(db, id) {
   return {
     episode: e,
     persetujuan: db.prepare('SELECT * FROM persetujuan WHERE episode = ? ORDER BY id').all(e.id),
+    revisi: Object.fromEntries(db.prepare("SELECT gerbang, COUNT(*) n FROM persetujuan WHERE episode = ? AND status IN ('revisi','tolak') GROUP BY gerbang").all(e.id).map(r => [r.gerbang, r.n])),
     tayang: db.prepare("SELECT * FROM tayang WHERE episode = ? ORDER BY kanal, jenis <> 'utama', jenis").all(e.id),
     log: db.prepare('SELECT * FROM log WHERE episode = ? ORDER BY id DESC LIMIT 10').all(e.id).reverse(),
   }
@@ -296,8 +298,18 @@ export function cekRingkas(db, id, gerbang, versi) {
   pilih(gerbang, GERBANG, 'Gerbang')
   const f = path.join(e.folder || dirDrive(), namaRingkas(gerbang, versi))
   if (!fs.existsSync(f)) throw new Error(`Kartu keputusan untuk Pak Ricko belum ada: ${f}\nTulis dulu sesuai format "Kartu keputusan" di karyawan/CLAUDE.md, lalu ulangi minta-oke.`)
+  if (gerbang !== 'topik') {   // Hard Gate Narrative QC (rapat 18 Des 2026)
+    const m = periksaNarrativeQc(path.dirname(f), gerbang, versiSah(versi), e.format)
+    if (m.length) throw new Error(`Narrative QC belum lolos untuk oke ${gerbang} ${versiSah(versi)}:\n${m.map(x => '- ' + x).join('\n')}\nLihat "Narrative QC & Hard Gate" di karyawan/CLAUDE.md.`)
+  }
   if (gerbang === 'storyboard') cekReferensi(path.dirname(f))
   return f
+}
+
+/** Paket buta untuk Cold-Reader: papan cerita + video + subtitle saja, disalin ke folder media episode. */
+export function coldPaket(db, id, versi = '') {
+  const e = ambilEpisode(db, id)
+  return buatColdPaket(e.folder || dirDrive(), path.join(dirMedia(), e.id, `cold-read-${iso().replace(/\D/g, '').slice(0, 12)}`), versi && versiSah(versi))
 }
 
 // Keputusan Pak Ricko 12 Des 2026: model harus dibangun dari riset bentuk (manual + foto), bukan dari ingatan,

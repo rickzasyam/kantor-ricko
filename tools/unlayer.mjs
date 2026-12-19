@@ -13,6 +13,7 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   baru --judul "<t>" [--topik "<satu baris>"] [--pic <id>] [--tenggat YYYY-MM-DD] [--format <f>] [--pilar <p>]
   dna <ID> [--format <f>] [--pilar <p>]    labeli DNA episode agar analitik pola bisa mengelompokkannya
   tahap <ID> <tahap> [--pic <id>] [--versi vNN] [--catatan "<t>"]     tahap: ${S.TAHAP.map(t => t.id).join(' | ')}
+  cold-paket <ID> [--versi vNN]                              paket buta untuk Cold-Reader (papan cerita + video + subtitle, tanpa brief/facts)
   minta-oke <ID> <gerbang> --versi vNN [--file <path>] [--catatan "<t>"]   gerbang: ${S.GERBANG.join(' | ')}
   putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan "<t>"]
   oke <ID> <gerbang>                       cetak versi yang disetujui, atau BELUM (exit 1)
@@ -80,6 +81,7 @@ async function jalankan() {
         const r = S.lihat(db, pos[0]), e = r.episode
         console.log(`${e.id}  ${e.judul}${e.nomor ? `  (Bongkar #${e.nomor})` : ''}\nTahap: ${e.tahap}   PIC: ${e.pic || '-'}   Versi: ${e.versi || '-'}   Tenggat: ${e.tenggat || '-'}\nTopik: ${e.topik || '-'}\nFolder: ${e.folder || '-'}\nCatatan: ${e.catatan || '-'}`)
         console.log('\nPersetujuan:' + (r.persetujuan.length ? '\n' + r.persetujuan.map(p => `  #${p.id} ${p.gerbang} ${p.versi} [${p.status}] diminta ${p.diminta_oleh} ${tgl(p.diminta)}${p.file ? ' file ' + p.file : ''}${p.catatan_putus ? ' catatan: ' + p.catatan_putus : ''}`).join('\n') : ' -'))
+        console.log('Revisi (diputus revisi/tolak): ' + S.GERBANG.map(g => `${g} ${r.revisi[g] ?? 0}`).join(', '))
         console.log('Tayang:' + (r.tayang.length ? '\n' + r.tayang.map(t => `  ${t.kanal}${t.jenis === 'utama' ? '' : ' ' + t.jenis}${t.hook ? ' [hook ' + t.hook + ']' : ''}: ${t.status}${t.url ? ' ' + t.url : ''}${t.waktu ? ' (' + tgl(t.waktu) + ')' : ''}`).join('\n') : ' -'))
         console.log('Log terakhir:' + (r.log.length ? '\n' + r.log.map(l => `  ${tgl(l.waktu)} ${l.oleh}: ${l.pesan}`).join('\n') : ' -'))
         return 0
@@ -101,6 +103,12 @@ async function jalankan() {
         S.setTahap(db, pos[0], pos[1], { pic: opsi.pic, versi: opsi.versi, catatan: opsi.catatan, oleh })
         console.log(`${S.idEpisode(pos[0])} sekarang di tahap ${pos[1]}.`)
         return 0
+      case 'cold-paket': {
+        butuh(pos.length === 1, 'cold-paket <ID> [--versi vNN]')
+        const r = S.coldPaket(db, pos[0], opsi.versi)
+        console.log(`Paket Cold-Reader siap: ${r.tujuan}\n${r.berkas.join('\n')}\nSerahkan HANYA folder ini ke subagent Cold-Reader segar (jangan brief.md/facts.md).`)
+        return 0
+      }
       case 'minta-oke':
         butuh(pos.length === 2 && opsi.versi, 'minta-oke <ID> <gerbang> --versi vNN [--file ..] [--catatan ..]')
         S.cekRingkas(db, pos[0], pos[1], opsi.versi)

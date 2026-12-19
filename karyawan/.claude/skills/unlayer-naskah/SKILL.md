@@ -38,6 +38,13 @@ Cuplikan pembuktian 15–20 detik: 0–3 pertanyaan, 3–7 membuka bagian dalam,
 - Jangan melebih-lebihkan ("paling", "dua kali lebih cepat") kecuali ada di `facts.md`.
 - **Bentuk ucap** (untuk TTS) terpisah dari **caption**: angka, satuan, simbol ditulis seperti diucapkan ("seratus dua puluh derajat Celsius", "satu koma tiga bar"). Caption boleh memakai simbol (120 °C). Pastikan kata di `teks` sama persis dengan subtitle yang akan tampil (hindari selisih kata seperti *komen* vs *komentar*).
 
+## Benang merah & Janji Utama (wajib sejak 18 Des 2026)
+- `brief.md` memuat **Janji Utama** (satu kalimat). Tabel klaim di `facts.md` punya kolom **"Menjawab Janji Hook?"**; klaim yang tidak menjawab janji dan tidak menjadi sebab/bukti dibuang atau dijadikan bonus.
+- Tulis **Kartu Benang Merah 4 Baris** di atas `script.md`: *Janji* (apa yang hook tanyakan), *Sebab/Logika Inti* (mengapa jawabannya begitu), *Bukti* (satu bukti yang bisa dilihat), *Jawaban 1 Kalimat* (yang diucapkan di penutup).
+- **Tes Hapus Hook:** hapus kalimat hook; bila isi video masih "utuh" tanpa terasa kehilangan arah, hook tidak terkait isi. Perbaiki.
+- **Mengganti hook = menulis ulang isi** agar menjawabnya. Dilarang menambal dengan satu kalimat sambungan.
+- Naskah baru diserahkan ke Neneng setelah Pre-Render Narrative Check ringan; berkas `narrative-qc-vNN.md` ditulis Neneng, bukan penulis naskah.
+
 ## beats.csv
 Header wajib (UTF-8, koma, kutip bila isinya ada koma):
 ```
