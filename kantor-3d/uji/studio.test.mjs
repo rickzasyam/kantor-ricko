@@ -101,6 +101,7 @@ test('tayang ditolak sebelum gerbang final disetujui; metrik dan tahap divalidas
   S.setTayang(db, id, 'youtube', { status: 'dijadwalkan' })
   S.setTayang(db, id, 'tiktok', { status: 'tayang', jenis: 'cuplikan', url: 'https://t.example/c' })
   assert.equal(S.lihat(db, id).episode.tahap, 'siap')                      // draf dan turunan belum memindahkan kartu
+  galat(() => S.setTahap(db, id, 'tayang', { oleh: 'pak-asep' }), /belum punya postingan utama/)
   S.setTayang(db, id, 'tiktok', { status: 'tayang', url: 'https://t.example/1' })
   assert.equal(S.lihat(db, id).episode.tahap, 'tayang')                    // postingan utama tayang -> Published
   const t = S.lihat(db, id).tayang.find(x => x.kanal === 'tiktok' && x.jenis === 'utama')
@@ -111,8 +112,17 @@ test('tayang ditolak sebelum gerbang final disetujui; metrik dan tahap divalidas
   galat(() => S.catatMetrik(db, id, 'tiktok', {}), /minimal/)
   galat(() => S.setTahap(db, id, 'entah'), /Tahap/)
   S.setTahap(db, id, 'evaluasi', { versi: 'v07', pic: 'neneng', catatan: 'selesai' })
+  S.setTahap(db, id, 'tayang'); S.setTahap(db, id, 'evaluasi')              // sudah ada postingannya: boleh kembali
   assert.deepEqual([S.lihat(db, id).episode.tahap, S.lihat(db, id).episode.pic], ['evaluasi', 'neneng'])
   db.close()
+})
+
+test('angka yang belum tercatat tidak dijumlahkan sebagai nol', async () => {
+  const { jumlahAda } = await import('../web/erp/angka.js')
+  assert.equal(jumlahAda([{ klik: null }, {}], 'klik'), null)
+  assert.equal(jumlahAda([], 'klik'), null)
+  assert.equal(jumlahAda([{ klik: 0 }, { klik: null }], 'klik'), 0)
+  assert.equal(jumlahAda([{ klik: 2 }, { klik: null }, { klik: 3 }], 'klik'), 5)
 })
 
 test('episode siap terkunci: karyawan tidak bisa membongkarnya tanpa kutipan izin Pak Ricko', () => {

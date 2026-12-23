@@ -265,6 +265,9 @@ export function setTahap(db, id, tahap, { pic, versi, catatan, izin, oleh } = {}
   // Video RAM yang sudah diterima Pak Ricko pernah dibongkar tim karena skor QC (23 Des 2026): mundur dari siap perlu kutipan izinnya.
   if (e.tahap === 'siap' && !['siap', 'tayang', 'evaluasi'].includes(tahap) && pelaku(oleh) !== 'ricko' && !bersih(izin))
     throw new Error(`${e.id} sudah siap tayang dan terkunci. Jangan dibongkar karena skor QC. Kalau Pak Ricko memang meminta perubahan, ulangi dengan --izin "<kutipan pesan Pak Ricko>".`)
+  // UNL-007 pernah tertulis Published sebelum ada satu pun postingannya yang tercatat (audit 18 Des 2026).
+  if (tahap === 'tayang' && e.tahap !== 'tayang' && !db.prepare("SELECT 1 FROM tayang WHERE episode = ? AND jenis = 'utama' AND status = 'tayang'").get(e.id))
+    throw new Error(`${e.id} belum punya postingan utama yang tercatat tayang. Catat dulu postingannya (unlayer.mjs tayang ${e.id} <kanal> --status tayang --url <link>); tahapnya pindah sendiri.`)
   const bagian = ['tahap = ?', 'diubah = ?'], nilai = [tahap, iso()]
   if (pic !== undefined) { bagian.push('pic = ?'); nilai.push(picSah(pic)) }
   if (versi !== undefined) { bagian.push('versi = ?'); nilai.push(versiSah(versi)) }

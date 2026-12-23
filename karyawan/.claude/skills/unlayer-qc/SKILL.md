@@ -17,7 +17,7 @@ Baca dulu `unlayer/STANDAR.md` (dari folder kerjamu: `../../unlayer/STANDAR.md`)
 3. **Tanpa suara, ukuran HP**: apakah gambar + subtitle cukup menjelaskan.
 4. Lembar banding dengan video RAM (`node produksi\banding.mjs <video.mp4>`), lalu skill `eyes` untuk hook, sambungan, dan jawaban.
 5. `node produksi\pindai-frame.mjs <video.mp4>`: lihat frame yang dicurigai di `kejanggalan.jpg`. Sertakan hasil `cek-adegan.mjs` dari Joko.
-6. Cocokkan klaim dengan `facts.md`, aset dengan `assets.csv`, produk/CTA dengan kartu produk.
+6. Cocokkan klaim dengan `facts.md`, aset dengan `assets.csv`, produk/CTA dengan kartu produk. Setiap ajakan (di ucapan, teks layar, dan caption) harus bisa dilakukan penonton **di kanal itu saat video tayang**: link, keranjang, atau "ada di profil" benar-benar sudah ada. Kalau belum, minta kalimat netral sebelum suara direkam. UNL-001 pernah menyebut keranjang kuning yang belum tersedia.
 
 ## Keputusan
 | Hal yang dibandingkan dengan RAM | Setara kalau |

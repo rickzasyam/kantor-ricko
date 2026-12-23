@@ -5,24 +5,28 @@
 import { h, panel, kosong, galat, memuat, angka, ringkas, lalu, pil } from './ui.js'
 import { toko, segarkanStudio } from './data.js'
 import { KANAL, JENIS_POSTING as JENIS } from './bersama.js'
+import { jumlahAda } from './angka.js'
 
 const KOLOM = ['tayangan', 'suka', 'komentar', 'bagikan', 'simpan', 'klik', 'komisi', 'follower']
-const jumlah = baris => Object.fromEntries(KOLOM.map(k => [k, baris.reduce((s, m) => s + (Number(m[k]) || 0), 0)]))
+const jumlah = baris => Object.fromEntries(KOLOM.map(k => [k, jumlahAda(baris, k)]))
 const interaksi = t => t.suka + t.komentar + t.bagikan + t.simpan
 const teksPersen = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '–'
 
-const uang = n => n ? n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–'
+const uang = n => n != null ? n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–'
 
 // Hitung Hook Rate (3-second hold = 100 - skip_3dtk_persen) serta rata-rata retensi per kelompok.
 const hookDari = m => m?.skip_3dtk_persen == null ? null : Math.max(0, Math.min(100, Math.round((100 - Number(m.skip_3dtk_persen)) * 10) / 10))
+// Instagram mengukur 3 detik pertama; YouTube memakai engaged views. Ukurannya beda, jadi tidak dirata-rata bersama.
+const hookIg = m => m.kanal === 'instagram' ? hookDari(m) : null
 function rata(baris, ambil) {
   const nilai = baris.map(ambil).filter(v => v != null && Number.isFinite(Number(v))).map(Number)
   return nilai.length ? Math.round(nilai.reduce((a, b) => a + b, 0) / nilai.length * 10) / 10 : null
 }
 const teksDetik = v => v == null ? '–' : `${Number(v).toFixed(1)}s`
 const teksRetensi = v => v == null ? '–' : `${Number(v).toFixed(1)}%`
-function selHook(nilai, skip = null) {
+function selHook(nilai, skip = null, kanal = '') {
   if (nilai == null) return h('td', 'angka redup', '–')
+  if (kanal === 'youtube') return h('td', { class: 'angka', 'data-tip': 'Engaged views ÷ views. Not the same measure as Instagram, so no color.' }, pil(`${nilai.toFixed(1)}%`, 'abu', false))
   const nada = nilai >= 70 ? 'hijau' : nilai >= 60 ? 'amber' : 'merah'
   const tip = skip != null ? `3s hold ${nilai.toFixed(1)}% (skip ${Number(skip).toFixed(1)}%) · target >= 65%`
     : `Avg 3s hold ${nilai.toFixed(1)}% · target >= 65%`
@@ -83,20 +87,21 @@ export function pasang(wadah, _rute, ctx) {
     ctx.subjudul(`Latest numbers · updated ${lalu(terbaru)}`)
 
     // --- ringkasan ---
-    const jmlHook = metrik.filter(m => hookDari(m) != null).length
-    const rataHook = rata(metrik, hookDari)
+    const jmlHook = metrik.filter(m => hookIg(m) != null).length
+    const rataHook = rata(metrik, hookIg)
+    const cakupan = k => (n => n ? `Logged for ${n} of ${metrik.length} posts` : 'Not recorded yet')(metrik.filter(m => m[k] != null).length)
     const rataTonton = rata(metrik, m => m.durasi_tonton)
     const rataRetensi = rata(metrik, m => m.retensi_persen)
     const kpi = (label, nilai, kaki, kelas = '') => h('div', 'kpi-sel' + (kelas ? ' ' + kelas : ''), h('span', 'kpi-label', label), h('b', 'kpi-nilai', nilai), h('span', 'kpi-kaki', kaki))
     akar.append(h('section', { class: 'kpi', 'aria-label': 'Totals' },
       kpi('Views', ringkas(total.tayangan), angka(total.tayangan) + ' across all channels'),
       kpi('Hook rate', rataHook != null ? rataHook.toFixed(1) + '%' : '–',
-        jmlHook ? `3s hold avg · ${jmlHook} post${jmlHook === 1 ? '' : 's'} (goal >= 65%)` : 'Waiting for 3s hold data'),
+        jmlHook ? `Instagram, ${jmlHook} post${jmlHook === 1 ? '' : 's'} · goal 65%` : 'Waiting for 3s hold data'),
       kpi('Avg watch', teksDetik(rataTonton),
         rataRetensi != null ? `${rataRetensi.toFixed(1)}% avg retention` : 'Average watch duration'),
       kpi('Engagement', teksPersen(interaksi(total), total.tayangan), 'Interactions ÷ views'),
-      kpi('Link clicks', angka(total.klik), teksPersen(total.klik, total.tayangan) + ' of views'),
-      kpi('Commission', uang(total.komisi), 'As logged by the metrics routine'),
+      kpi('Link clicks', angka(total.klik), cakupan('klik')),
+      kpi('Commission', uang(total.komisi), cakupan('komisi')),
       kpi('Videos live', angka(live.length), (n => `${n} episode${n === 1 ? '' : 's'}`)(new Set(live.map(t => t.episode)).size))))
 
     // --- per kanal ---
@@ -118,9 +123,9 @@ export function pasang(wadah, _rute, ctx) {
       h('tbody', '', perKanal.map(k => h('tr', { class: k.ada ? '' : 'redup-baris' },
         h('th', { scope: 'row' }, k.nama),
         selBatang(k.t.tayangan, maksKanal, `${k.nama}: ${angka(k.t.tayangan)} views (${teksPersen(k.t.tayangan, total.tayangan)} of all)`),
-        selHook(k.hook),
+        selHook(k.hook, null, k.id),
         h('td', 'angka', teksDetik(k.tonton)),
-        ...['suka', 'komentar', 'bagikan', 'simpan', 'klik'].map(c => h('td', 'angka', k.ada ? angka(k.t[c]) : '–')),
+        ...['suka', 'komentar', 'bagikan', 'simpan', 'klik'].map(c => h('td', 'angka', angka(k.t[c]))),
         h('td', 'angka', teksPersen(interaksi(k.t), k.t.tayangan)), h('td', 'angka', uang(k.t.komisi)), h('td', 'angka', String(k.live))))))))
     akar.append(pk.akar)
 
@@ -129,7 +134,7 @@ export function pasang(wadah, _rute, ctx) {
       const m = metrik.filter(x => x.episode === id)
       return {
         id, ep: s.episode.find(e => e.id === id), m, t: jumlah(m),
-        hook: rata(m, hookDari), tonton: rata(m, x => x.durasi_tonton),
+        hook: rata(m, hookIg), tonton: rata(m, x => x.durasi_tonton),
         diambil: m.reduce((a, x) => x.diambil > a ? x.diambil : a, ''),
       }
     }).sort((a, b) => b.t.tayangan - a.t.tayangan)
@@ -137,7 +142,7 @@ export function pasang(wadah, _rute, ctx) {
     const pe = panel('By episode', { id: 'an-episode', hitung: perEp.length })
     pe.isi.append(h('div', 'tabel-gulir', h('table', 'tabel',
       h('thead', '', h('tr', '', h('th', { scope: 'col' }, 'Episode'), h('th', { scope: 'col' }, 'Channels'), h('th', { scope: 'col', class: 'angka lebar-batang' }, 'Views'),
-        h('th', { scope: 'col', class: 'angka', 'data-tip': 'Average 3-second hold rate across posts with retention data' }, 'Hook rate'),
+        h('th', { scope: 'col', class: 'angka', 'data-tip': 'Average 3-second hold rate on Instagram' }, 'Hook rate'),
         h('th', { scope: 'col', class: 'angka', 'data-tip': 'Average watch time in seconds' }, 'Avg watch'),
         h('th', { scope: 'col', class: 'angka' }, 'Engagement'), h('th', { scope: 'col', class: 'angka', 'data-tip': 'New followers per 1,000 views' }, 'Follows / 1k'), h('th', { scope: 'col', class: 'angka' }, 'Clicks'), h('th', { scope: 'col', class: 'angka' }, 'Commission'), h('th', { scope: 'col', class: 'angka' }, 'Updated'))),
       h('tbody', '', perEp.map(e => h('tr', '',
@@ -148,7 +153,7 @@ export function pasang(wadah, _rute, ctx) {
         h('td', 'angka', teksDetik(e.tonton)),
         h('td', 'angka', teksPersen(interaksi(e.t), e.t.tayangan)), h('td', 'angka', e.m.some(x => x.follower != null) && e.t.tayangan ? (e.t.follower / e.t.tayangan * 1000).toFixed(1) : '–'), h('td', 'angka', angka(e.t.klik)), h('td', 'angka', uang(e.t.komisi)),
         h('td', 'angka redup', lalu(e.diambil))))))))
-    pe.isi.append(h('p', 'catatan-kaki', 'Each number is the latest snapshot per post (episode, clip, fact, carousel) and channel. Trend lines need the server to keep history.'))
+    pe.isi.append(h('p', 'catatan-kaki', 'Each number is the latest snapshot per post (episode, clip, fact, carousel) and channel. – means the number has not been recorded, not zero. Trend lines need the server to keep history.'))
     akar.append(pe.akar)
 
     // --- per postingan (Hook & Retensi) ---
@@ -175,7 +180,7 @@ export function pasang(wadah, _rute, ctx) {
             pil(namaKanal, 'abu', false), ' ',
             h('span', 'redup', namaJenis)),
           selBatang(Number(m.tayangan) || 0, maksPost, `${m.episode} · ${namaKanal} ${namaJenis}: ${angka(m.tayangan)} views`),
-          selHook(hookDari(m), m.skip_3dtk_persen),
+          selHook(hookDari(m), m.skip_3dtk_persen, m.kanal),
           h('td', 'angka', teksDetik(m.durasi_tonton)),
           h('td', 'angka', teksRetensi(m.retensi_persen)),
           h('td', 'angka', teksPersen(Number(m.suka) || 0, Number(m.tayangan) || 0)),
@@ -183,7 +188,7 @@ export function pasang(wadah, _rute, ctx) {
           h('td', 'angka', m.simpan != null ? angka(m.simpan) : '–'),
           h('td', 'angka redup', lalu(m.diambil)))
       })))))
-    pp.isi.append(h('p', 'catatan-kaki', 'Hook rate = 100% − 3s skip rate (Instagram Reels automatic; YouTube Shorts automatic via engagedViews ÷ views after 48h). Green >= 70%, amber 60–69%, red < 60%.'))
+    pp.isi.append(h('p', 'catatan-kaki', 'Hook rate = 100% − 3s skip rate (Instagram Reels automatic; YouTube Shorts automatic via engagedViews ÷ views after 48h, shown in grey because it is a different measure). Green >= 70%, amber 60–69%, red < 60%.'))
     akar.append(pp.akar)
   }
 
