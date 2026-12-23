@@ -2,6 +2,16 @@
 
 **Acuan utama: video RAM** (`UNL-024`, `preview-v04-subtitle-puck.mp4`). Salinannya ada di `G:\My Drive\Kantor Ricko\03 Unlayer\Acuan Unlayer\standar-ram.mp4`. Tonton dulu (skill `eyes`) sebelum mengerjakan episode baru. Kata Pak Ricko: visual dan ceritanya sudah bagus sekali, jelas, dan padat informasinya. **Arah gaya jangka panjang: empat video Hasyaapp** (`03 Unlayer\Acuan Hasyaapp\`) untuk realisme bahan, detail benda, cahaya, dan kamera. Kitabedah hanya contoh sumber aset 3D, bukan acuan gaya. Kalau aturan lain di skill, Playbook, atau memo lama bertentangan dengan file ini, **file ini yang berlaku**.
 
+**Contoh tambahan** (Pak Ricko, 23 Des 2026: "Ya, jadikan contoh"), di folder yang sama dengan video RAM, naskahnya di `tambahan-<nama>-naskah.txt`. Tonton yang jenis topiknya paling dekat dengan episodemu:
+
+| File | Untuk topik | Yang ditiru | Jangan ditiru |
+|---|---|---|---|
+| `tambahan-rumput.mp4` (64 dtk) | alat dan mesin | dua harga yang jauh berbeda sebagai pembuka, rumput yang meyakinkan, penutup mesin dibuka lalu titik potongnya diperbesar | - |
+| `tambahan-gerhana.mp4` (53 dtk) | alam dan sains | keanehan di dua kalimat pertama, sudut pandang dari Bulan, penutup yang kembali ke hal sehari-hari (matahari terbenam) | - |
+| `tambahan-motor.mp4` (54 dtk) | gejala dan kerusakan | **ceritanya saja**: gejala, cara kerja normal, bagian yang gagal, akibatnya terasa | adegan awal yang terlalu gelap, bentuk motor yang masih sederhana |
+
+RAM tetap patokan utama dan pembanding QC. Untuk menjajarkan dengan contoh juga: `node produksi\banding.mjs <video.mp4> --acuan ram,rumput`. Tiru cara bercerita dan mutu gambarnya, bukan topik, warna, atau kalimatnya. Ketiganya **hanya contoh, bukan episode siap tayang**: jangan diunggah, dan jangan mengutip angka atau klaimnya tanpa cek sumber sendiri.
+
 ## 1. Yang sudah disukai Pak Ricko tidak boleh dirusak
 - Versi yang sudah disukai atau diterima Pak Ricko (di web, Discord, atau sudah di tahap `siap`) **terkunci**. Jangan menimpa atau menghapus file-nya, dan jangan membuat ulang naskah, suara, atau scene-nya atas inisiatif tim atau karena skor QC.
 - **"Publish aja", "gas", atau "oke tayang" dari Pak Ricko untuk video yang sudah jadi = oke final.** Pak Asep langsung mencatatnya untuk versi yang beliau maksud (`putus ... final --versi vNN setuju`, kutip kata-katanya di `--catatan`) dan meneruskan ke Ujang. Jangan ditahan demi skor, cek tambahan, atau versi baru. Kalau ada temuan kritis (bagian 4), kirim satu pertanyaan ke Pak Ricko saat itu juga. Kalau alat gagal, bilang terus terang bahwa videonya belum tayang.

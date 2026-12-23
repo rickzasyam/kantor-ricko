@@ -22,7 +22,7 @@ dengan FFmpeg.
 | `aset.mjs` | gudang aset: cari, ambil, dan catat kredit model jadi, tekstur foto, HDRI (Poly Haven, NVIDIA SimReady, Google Scanned Objects, Sketchfab) |
 | `kit\aset.js` | `muatModel`, `pasangHdri`, `bahanTekstur` untuk memakai isi gudang di adegan |
 | `contoh-aset\` | contoh adegan teras malam dari isi gudang |
-| `banding.mjs` | video kita di atas video standar RAM (`03 Unlayer\Acuan Unlayer\`) dan video Hasyaapp (`03 Unlayer\Acuan Hasyaapp\`) pada posisi waktu yang sama → `banding-<nama>.jpg`; wajib sebelum `minta-oke storyboard`. `--lawan <versi terbaik.mp4>` menjajarkan dua versi sebelum mengganti yang lama |
+| `banding.mjs` | video kita di atas video standar RAM (`03 Unlayer\Acuan Unlayer\`) dan video Hasyaapp (`03 Unlayer\Acuan Hasyaapp\`) pada posisi waktu yang sama → `banding-<nama>.jpg`; wajib sebelum `minta-oke storyboard`. Contoh tambahan ikut kalau diminta: `--acuan ram,rumput` (atau `gerhana`, `motor`). `--lawan <versi terbaik.mp4>` menjajarkan dua versi sebelum mengganti yang lama |
 | `papan-cerita.mjs` | video previz/preview → satu gambar berderet ala komik (panel bernomor) untuk kartu keputusan Pak Ricko (`ringkas-<gerbang>-vNN.png`) |
 | `rakit.mjs` | frame + narasi + musik/SFX + subtitle → `UNL-NNN_vNN.mp4` |
 | `sfx.mjs` | cari bank Foley SFX CC0 (`D:\Unlayer\aset\sfx\`, 355 berkas) & susun trek `sfx.wav` tersinkron waktu |

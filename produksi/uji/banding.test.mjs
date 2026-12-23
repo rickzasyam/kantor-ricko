@@ -30,9 +30,11 @@ test('banding: video kita di atas, satu baris per video Hasyaapp, tanpa kotak hi
     const dua = spawnSync(process.execPath, [ALAT, kita, '--lawan', path.join(acuan, 'hasyaapp-b.mp4'), '--keluar', path.join(tmp, 'dua.jpg')], { env, encoding: 'utf8' });
     assert.equal(dua.status, 0, dua.stderr); assert.match(dua.stdout, /Baris 2: hasyaapp-b\.mp4\n(?!Baris 3)/);
     // tanpa UNLAYER_ACUAN: video standar RAM di baris 2, sebelum video Hasyaapp
-    for (const [d, n] of [['Acuan Unlayer', 'standar-ram.mp4'], ['Acuan Hasyaapp', 'hasyaapp-a.mp4']]) { fs.mkdirSync(path.join(tmp, d)); fs.copyFileSync(path.join(acuan, 'hasyaapp-a.mp4'), path.join(tmp, d, n)); }
+    for (const [d, n] of [['Acuan Unlayer', 'standar-ram.mp4'], ['Acuan Unlayer', 'tambahan-rumput.mp4'], ['Acuan Hasyaapp', 'hasyaapp-a.mp4']]) { fs.mkdirSync(path.join(tmp, d), { recursive: true }); fs.copyFileSync(path.join(acuan, 'hasyaapp-a.mp4'), path.join(tmp, d, n)); }
     const { UNLAYER_ACUAN: _, ...tanpa } = env;
     assert.match(spawnSync(process.execPath, [ALAT, kita], { env: { ...tanpa, UNLAYER_DRIVE: tmp }, encoding: 'utf8' }).stdout, /Baris 2: standar-ram\.mp4\nBaris 3: hasyaapp-a\.mp4/);
+    // contoh tambahan tidak ikut secara bawaan (di atas), hanya kalau diminta
+    assert.match(spawnSync(process.execPath, [ALAT, kita, '--acuan', 'ram,rumput'], { env: { ...tanpa, UNLAYER_DRIVE: tmp }, encoding: 'utf8' }).stdout, /Baris 2: standar-ram\.mp4\nBaris 3: tambahan-rumput\.mp4/);
     const salah = spawnSync(process.execPath, [ALAT, kita, '--acuan', 'tidakada'], { env, encoding: 'utf8' });
     assert.equal(salah.status, 1); assert.match(salah.stderr, /tidak ditemukan/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

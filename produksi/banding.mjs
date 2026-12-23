@@ -3,7 +3,8 @@
 // (keputusan Pak Ricko 23 Des 2026, unlayer/STANDAR.md), sisanya video Hasyaapp sebagai arah gaya. Tiap baris 6 frame
 // pada posisi waktu yang sama (1/12, 3/12, ... durasi), jadi pembuka dibanding pembuka dan momen wow dibanding momen wow.
 // Pakai: node produksi/banding.mjs <video.mp4> [--keluar <jpg>] [--acuan ram,toren,...] [--lawan <versi-lama.mp4>]
-//   bawaan --keluar: banding-<nama video>.jpg di folder video; bawaan --acuan: semua video di folder acuan.
+//   bawaan --keluar: banding-<nama video>.jpg di folder video; bawaan --acuan: video RAM + semua video Hasyaapp.
+//   Contoh tambahan (tambahan-*.mp4) hanya ikut kalau disebut, supaya lembar tetap terbaca: --acuan ram,rumput
 //   --lawan: jajarkan hanya dengan versi terbaik sebelumnya; revisi yang lebih jelek tidak dipakai.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -45,7 +46,7 @@ try {
   if (!fs.existsSync(video)) throw new Error(`Video tidak ada: ${video}`);
   const semua = opsi.lawan ? [path.resolve(opsi.lawan)] : ACUAN.flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.mp4$/i.test(f)).sort().map(f => path.join(d, f)) : []);
   if (opsi.lawan && !fs.existsSync(semua[0])) throw new Error(`Video tidak ada: ${semua[0]}`);
-  const acuan = opsi.acuan ? semua.filter(f => opsi.acuan.split(',').some(k => path.basename(f).includes(k.trim()))) : semua;
+  const acuan = opsi.acuan ? semua.filter(f => opsi.acuan.split(',').some(k => path.basename(f).includes(k.trim()))) : semua.filter(f => opsi.lawan || !path.basename(f).startsWith('tambahan-'));
   if (!acuan.length) throw new Error(`Video acuan tidak ditemukan di ${ACUAN.join(' atau ')}${opsi.acuan ? ` (cocok dengan "${opsi.acuan}")` : ''}.`);
   const keluar = path.resolve(opsi.keluar ?? path.join(path.dirname(video), `banding-${path.parse(video).name}.jpg`));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'banding-'));
