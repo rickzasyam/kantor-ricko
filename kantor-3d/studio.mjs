@@ -19,6 +19,20 @@ process.emitWarning = emitAsli
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 export const dirKantor = () => process.env.KANTOR_DIR ?? path.join(os.homedir(), '.kantor-ricko')
+
+// Kunci unggah lintas proses: berkas dibuat eksklusif ('wx'); mengembalikan fungsi pelepas, atau null kalau sudah dipegang sesi lain.
+// shortcut: kunci macet dianggap basi setelah umurMaks lalu dibuka sendiri; dua sesi yang membuka kunci basi di detik yang sama bisa lolos bersamaan.
+export function kunciUnggah(id, kanal, jenis, umurMaks = 15 * 60e3) {
+  const dir = path.join(dirKantor(), 'kunci'), file = path.join(dir, `unggah-${id}-${kanal}-${jenis}.lock`)
+  fs.mkdirSync(dir, { recursive: true })
+  for (let i = 0; i < 2; i++) {
+    try { fs.closeSync(fs.openSync(file, 'wx')); return () => fs.rmSync(file, { force: true }) } catch (x) {
+      if (x.code !== 'EEXIST') throw x
+      try { if (Date.now() - fs.statSync(file).mtimeMs > umurMaks) fs.rmSync(file, { force: true }); else return null } catch { /* hilang di antara cek: coba lagi */ }
+    }
+  }
+  return null
+}
 export const dirDrive = () => process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Kantor Ricko\\03 Unlayer'
 export const dirMedia = () => process.env.UNLAYER_MEDIA ?? 'D:\\Unlayer'
 export const roster = () => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'karyawan.json'), 'utf8')) } catch { return [] } }

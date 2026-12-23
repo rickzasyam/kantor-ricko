@@ -444,3 +444,14 @@ test('biaya API: token per episode, tarif menghitung ulang perkiraan, episode da
   jalan('tarif', 'm', '--masuk', '0', '--keluar', '100000')
   assert.match(jalan().stdout, /2\.000\.000 token, ±Rp 200\.000/)
 })
+
+test('kunci unggah: sesi kedua ditolak selama kunci dipegang, kunci basi dibuka sendiri', () => {
+  const lepas = S.kunciUnggah('UNL-900', 'instagram', 'carousel')
+  assert.equal(typeof lepas, 'function')
+  assert.equal(S.kunciUnggah('UNL-900', 'instagram', 'carousel'), null)           // dobel ditolak
+  assert.equal(typeof S.kunciUnggah('UNL-900', 'instagram', 'fakta'), 'function')  // jenis lain bebas
+  assert.equal(typeof S.kunciUnggah('UNL-900', 'instagram', 'carousel', -1), 'function') // umurMaks lewat = basi
+  lepas()
+  const lagi = S.kunciUnggah('UNL-900', 'instagram', 'carousel')
+  assert.equal(typeof lagi, 'function'); lagi()
+})
