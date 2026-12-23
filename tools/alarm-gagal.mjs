@@ -10,6 +10,10 @@
 // di terminal tersembunyi dilaporkan supaya tidak terlihat seperti macet. Kalau pesan Discord
 // terakhir sudah lebih dari 2 jam (tugas datang lewat interkom), laporan masuk ke #ruang-rapat.
 //
+// Karyawan yang berhenti di tengah tugas (MACET: konteks penuh terus, jawaban terpotong) dilaporkan ke
+// Pak Asep lewat interkom supaya tugasnya dikirim ulang tanpa Pak Ricko turun tangan. Tanpa ini sesinya
+// terlihat "menganggur" dan tugasnya hilang saat meja bersih (Neneng, 23 Des 2026).
+//
 // Hanya berjalan saat ada kegagalan (tidak ada proses yang terus menyala). Masalah yang sama di
 // channel yang sama dilaporkan paling sering sekali per 30 menit, supaya tidak banjir pesan.
 //
@@ -19,11 +23,13 @@
 import { readFileSync, writeFileSync, existsSync, openSync, readSync, fstatSync, closeSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { kirimInterkom } from './interkom.mjs'
 
 const [nama = 'Karyawan', id = ''] = process.argv.slice(2)
 const KANTOR = join(homedir(), '.claude', 'channels', 'kantor-ricko')
 const API = process.env.KANTOR_DISCORD_API ?? 'https://discord.com/api/v10'
 const JEDA_MENIT = 30
+const MACET = ['invalid_request', 'max_output_tokens']
 
 const PERBAIKI_LOGIN =
   'Cara memperbaiki:\n' +
@@ -42,6 +48,10 @@ function pesanUntuk(error) {
     case 'billing_error':
     case 'account_on_hold':
       return `⚠️ ${nama} tidak bisa bekerja: **ada masalah akun atau tagihan Claude**. Cek claude.ai → Settings → Billing.`
+    case 'invalid_request':
+    case 'max_output_tokens':
+      return `⚠️ ${nama} berhenti di tengah tugas karena bahan bacaannya terlalu penuh.` +
+        (id === 'pak-asep' ? ' Kirim ulang pesannya.' : ' Pak Asep sudah diminta mengirim ulang tugasnya.')
     default:
       return `⚠️ ${nama} gagal menjawab karena error Claude (\`${error}\`). Coba kirim ulang pesannya sebentar lagi.`
   }
@@ -135,7 +145,17 @@ async function main() {
   const error = izin ? 'izin' : input.error
   if (!error) return
   const tujuan = pesanTerakhir(input.transcript_path)
-  if (sudahDilaporkan(`${error}|${tujuan?.chatId ?? 'ruang-rapat'}`)) return
+  const macet = MACET.includes(error)
+  if (sudahDilaporkan(`${error}|${macet ? id : tujuan?.chatId ?? 'ruang-rapat'}`)) return
+  if (macet && id !== 'pak-asep') {
+    await kirimInterkom({
+      dari: id,
+      ke: 'pak-asep',
+      pesan: `[Alarm otomatis] ${nama} berhenti di tengah tugas (${error}: ${String(input.error_details || input.last_assistant_message || 'konteks penuh').slice(0, 200)}). ` +
+        `Tugas terakhirnya belum selesai. Tolong kirim ulang lewat interkom ke ${id}, sebutkan bagian yang sudah ada hasilnya, dan minta ia membaca file besar sepotong-sepotong.`,
+    })
+    if (!tujuan) return
+  }
   const pemilik = bacaJson(join(KANTOR, 'config.json')).ownerId
   const isi = izin
     ? `🔐 ${nama} menunggu izin Pak Ricko sebelum lanjut bekerja` +
