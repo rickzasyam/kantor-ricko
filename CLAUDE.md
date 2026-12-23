@@ -81,6 +81,7 @@ Peta file: lihat bagian "Isi folder" di `README.md`. Daftar karyawan + jabatan: 
 - Ruangan Kantor 3D: Owner Office, Producer Office, Screening Room (rapat), Matcha Bar, Edit Bay (meja per jabatan, Render Corner, Voice Booth), lalu ruang santai Lounge, Game Room, Dojo, Onsen, Mess.
 
 **PC**
+- Repo boleh dibuka lewat junction (`Documents\Coding\Kantor-Ricko` -> `D:\Coding\Kantor-Ricko`). Node memakai alamat asli untuk `import.meta.url` tapi alamat junction untuk `process.argv[1]`, jadi membandingkan keduanya membuat skrip diam tanpa error. Pakai `import.meta.main`; diuji `kantor-3d/uji/junction.test.mjs`.
 - RAM 16 GB dan disk C: hampir penuh. Enam sesi + game bisa membuat pagefile memenuhi C: (`ENOSPC`, karyawan mati). Jangan menambah proses berat yang selalu menyala.
 
 ## Gaya kode

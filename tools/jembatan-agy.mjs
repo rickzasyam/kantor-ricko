@@ -670,7 +670,7 @@ function uraiArgumen(argv) {
   return { pos, opsi }
 }
 
-if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === resolve(fileURLToPath(import.meta.url)).toLowerCase()) {
+if (import.meta.main) {
   const { pos, opsi } = uraiArgumen(process.argv.slice(2))
   const id = pos[0]
   if (!id) {

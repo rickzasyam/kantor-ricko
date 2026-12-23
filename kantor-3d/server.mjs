@@ -47,7 +47,9 @@ export const dirKantor = () => process.env.KANTOR_DIR ?? path.join(os.homedir(),
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const baca = (f, cadangan) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return cadangan } }
 const roster = () => baca(path.join(ROOT, 'tools', 'karyawan.json'), [])
-const samaJalur = (a, b) => path.resolve(String(a)).toLowerCase() === path.resolve(String(b)).toLowerCase()
+// realpath: repo boleh dibuka lewat junction (Documents\Coding -> D:\Coding), alamatnya beda tapi foldernya sama
+const jalurAsli = p => { try { return fs.realpathSync(String(p)) } catch { return path.resolve(String(p)) } }
+const samaJalur = (a, b) => jalurAsli(a).toLowerCase() === jalurAsli(b).toLowerCase()
 
 /** Status kerja dalam bahasa manusia dari nama tool + inputnya, mis. "Reading Google Sheets (Data!A1:H50)". */
 export function statusAlat(nama, input) {
@@ -504,7 +506,7 @@ export async function mulaiServer({ port = 3737 } = {}) {
   return { server, port: portNyata, token, url, tutup }
 }
 
-if (process.argv[1] && samaJalur(process.argv[1], fileURLToPath(import.meta.url))) {
+if (import.meta.main) {
   const i = process.argv.indexOf('--port')
   const port = i > 0 ? Number(process.argv[i + 1]) : 3737
   if (!fs.existsSync(path.join(VENDOR, 'three.module.js'))) { console.error('Three.js belum terpasang. Jalankan: npm install (di folder kantor-3d)'); process.exit(1) }

@@ -253,7 +253,7 @@ async function main() {
   process.exit(2)
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase()) {
+if (import.meta.main) {
   main().catch(e => {
     console.error('Gagal:', e.message)
     process.exit(1)

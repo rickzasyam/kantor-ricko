@@ -8,7 +8,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { bacaCsv } from './lib/csv.mjs';
 import { bacaWav, tulisWav, potongSunyi } from './lib/wav.mjs';
 
@@ -272,7 +271,7 @@ function bacaArgumen(argv) {
   return a;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   try {
     const a = bacaArgumen(process.argv.slice(2));
     if (a.bantuan || !a.masukan) { console.log(BANTUAN); process.exit(a.bantuan ? 0 : 1); }

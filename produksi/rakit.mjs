@@ -149,7 +149,7 @@ export function rakit(a) {
   return keluar;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   try {
     const a = bacaArgumen(process.argv.slice(2));
     if (a.bantuan || !a.frames) { console.log(BANTUAN); process.exit(a.bantuan ? 0 : 1); }

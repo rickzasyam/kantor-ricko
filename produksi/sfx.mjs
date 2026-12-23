@@ -4,7 +4,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { dirAset } from './aset.mjs';
 
 export function dirSfx() {
@@ -125,6 +124,6 @@ function main() {
   throw new Error(`Perintah tidak dikenal: ${cmd}\n${BANTUAN}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   try { main(); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }

@@ -180,7 +180,7 @@ async function main() {
   console.log(`Terkirim ke Discord channel ${r.channelId} (${r.messageIds.length} pesan).`)
 }
 
-if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === resolve(fileURLToPath(import.meta.url)).toLowerCase()) {
+if (import.meta.main) {
   main().catch(e => {
     console.error('Gagal:', e.message)
     process.exit(1)
