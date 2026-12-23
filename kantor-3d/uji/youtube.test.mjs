@@ -79,7 +79,7 @@ test('unggah Shorts: token disegarkan, metadata publik + bukan untuk anak, berka
   const m = catat.meta.at(-1)
   assert.equal(m.auth, 'Bearer AKSES2'); assert.equal(m.ukuran, '4321')
   assert.equal(m.isi.snippet.title, 'Hook?'); assert.equal(m.isi.snippet.description, 'Hook?\nIsi')
-  assert.deepEqual(m.isi.status, { privacyStatus: 'public', selfDeclaredMadeForKids: false })
+  assert.deepEqual(m.isi.status, { privacyStatus: 'public', selfDeclaredMadeForKids: false, containsSyntheticMedia: true })
   assert.deepEqual(catat.unggah.at(-1), { auth: 'Bearer AKSES2', panjang: 4321 })
   privasi = 'private'
   assert.equal((await Y.unggahKe('youtube', { video, caption: 'x' })).privat, true)

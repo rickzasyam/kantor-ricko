@@ -52,7 +52,7 @@ export async function unggahInstagram({ igUserId, token, video, caption }) {
   // dipakai lagi, jadi tiap percobaan membuat wadah baru (wadah yang tak diterbitkan hangus sendiri dalam 24 jam).
   let wadah
   for (let ke = 1; ; ke++) {
-    wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true' } })
+    wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true', is_ai_generated: 'true' } })
     try { await kirimBerkas(wadah.uri, token, buf); break } catch (e) {
       if (!/Request processing failed/.test(e.message)) throw e
       if (ke === COBA_IG) throw new Error(`${e.message} (${COBA_IG} kali berturut-turut). Ini gangguan di server Instagram, bukan file atau durasi video. Jalankan unggah lagi 15-30 menit kemudian; kalau tetap gagal, Ujang memeriksa penyebabnya. Jangan minta Pak Ricko mengunggah manual.`)
@@ -104,7 +104,7 @@ export async function unggahCarouselInstagram({ igUserId, token, pageId, pageTok
       anak.push((await graf(`${igUserId}/media`, { metode: 'POST', token, param: { image_url: foto.url, is_carousel_item: 'true' } })).id)
     }
     for (const id of anak) await tungguWadah(id, token)
-    const wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'CAROUSEL', children: anak.join(','), caption } })
+    const wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'CAROUSEL', children: anak.join(','), caption, is_ai_generated: 'true' } })
     await tungguWadah(wadah.id, token)
     return await terbitkan(igUserId, token, wadah.id)
   } finally {
