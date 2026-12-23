@@ -7,6 +7,7 @@ import { tombolBerkas, bisaDibuka } from './penampil.js'
 import { kartuPersetujuan } from './persetujuan.js'
 import { pilihVideoPersetujuan } from './media-setuju.js'
 import { biayaBulanIni, rupiah, jumlahRp, tokenBaris } from './pengeluaran.js'
+import { jumlahAda } from './angka.js'
 import { diagramAlur, segarkanStatusAlur, ringkasStatusTim } from './alur.js'
 import { kuotaRinci, daftarAktivitas, teksKapan, berikutnya, teksJadwal, KANAL, JENIS_POSTING } from './bersama.js'
 
@@ -78,7 +79,7 @@ export function pasang(wadah, rute, ctx) {
     const eps = s.episode, minta = menunggu(), minggu = Date.now() - 7 * 864e5
     const tayang7 = new Set(s.tayang.filter(t => t.status === 'tayang' && Date.parse(t.waktu) >= minggu).map(t => t.episode)).size
     const m7 = (s.metrik ?? []).filter(m => Date.parse(m.diambil) >= minggu)
-    const komisi = (s.metrik ?? []).reduce((a, m) => a + (m.komisi || 0), 0)
+    const komisi = jumlahAda(s.metrik ?? [], 'komisi')
     const tertua = minta.reduce((a, p) => Math.min(a, Date.parse(p.diminta) || Infinity), Infinity)
     const biaya = biayaBulanIni(s)
     const jamak = (n, kata) => `${n} ${kata}${n === 1 ? '' : 's'}`
@@ -88,7 +89,7 @@ export function pasang(wadah, rute, ctx) {
       sel('Approvals waiting', angka(minta.length), minta.length ? 'Oldest ' + lalu(tertua) : 'All clear', '#/home', minta.length > 0),
       sel('Published, 7 days', angka(tayang7), `${eps.filter(e => e.tahap === 'siap').length} ready to post`, '#/production/publishing'),
       sel('Views, 7 days', ringkas(m7.reduce((a, m) => a + (m.tayangan || 0), 0)), m7.length ? jamak(new Set(m7.map(m => m.episode)).size, 'video') + ' measured' : 'No metrics this week', '#/analytics'),
-      sel('Commission', komisi.toLocaleString('en-US', { maximumFractionDigits: 2 }), 'Latest per channel', '#/analytics'),
+      sel('Commission', komisi == null ? '–' : komisi.toLocaleString('en-US', { maximumFractionDigits: 2 }), komisi == null ? 'Not recorded yet' : 'Latest per channel', '#/analytics'),
       sel('API cost this month', '≈\u00a0' + rupiah(jumlahRp(biaya)), ringkas(biaya.reduce((a, b) => a + tokenBaris(b), 0)) + ' tokens', '#/expenses'))
   }
 
