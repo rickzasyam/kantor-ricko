@@ -6,7 +6,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 
 const LW = 72, LH = 128;   // frame dikecilkan: cukup untuk kedipan, cepat untuk ribuan frame
 
@@ -61,4 +60,4 @@ async function main() {
   if (daftar.length) console.log('Wajar: gerak kamera sangat cepat, partikel kecil yang melintas, pola berulang. Bukan wajar: benda hitam/hilang sesaat, benda tertinggal.');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+if (import.meta.main) main().catch((e) => { console.error(e.message); process.exitCode = 1; });

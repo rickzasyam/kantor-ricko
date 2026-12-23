@@ -5,7 +5,6 @@
 // ASS \\kf), dan kata di kolom `sorot` beats.csv berwarna kuning. Letak: pita subtitle zona aman (66%-78% tinggi).
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { bacaCsv } from './lib/csv.mjs';
 
 export const GAYA = {
@@ -126,7 +125,7 @@ ${cue.map((c) => `Dialogue: 0,${jam(c.mulai, '.', 2)},${jam(c.selesai, '.', 2)},
 `;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   const argv = process.argv.slice(2);
   const i = argv.indexOf('--keluar');
   const keluarArg = i >= 0 ? argv.splice(i, 2)[1] : null;

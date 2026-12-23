@@ -11,7 +11,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { escFilter } from './rakit.mjs';
 
 export const dirAset = () => process.env.UNLAYER_ASET ?? (fs.existsSync('D:/') ? 'D:\\Unlayer\\aset' : path.join(os.homedir(), 'unlayer-aset'));
@@ -275,5 +274,5 @@ async function utama(argv) {
   } else { console.log(BANTUAN); process.exit(perintah ? 2 : 0); }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href)
+if (import.meta.main)
   utama(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); });

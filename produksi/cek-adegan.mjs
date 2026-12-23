@@ -5,7 +5,6 @@
 // termasuk setelah perbaikan kecil. Keluar dengan kode 1 kalau ada temuan tingkat "masalah".
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mulaiServer, bukaChrome } from './render.mjs';
 
 export function tulisLaporan(h) {
@@ -37,4 +36,4 @@ async function main() {
   } finally { b?.tutup(); srv.tutup(); }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+if (import.meta.main) main().catch((e) => { console.error(e.message); process.exitCode = 1; });

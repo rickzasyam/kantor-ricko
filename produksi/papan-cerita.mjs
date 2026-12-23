@@ -4,7 +4,6 @@
 // ringkas-<gerbang>-vNN.md, jadi Pak Ricko cukup mencocokkan gambar dengan barisnya.
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { escFilter } from './rakit.mjs';
 
 const FONT = path.join(import.meta.dirname, 'kit', 'font', 'Inter-ExtraBold.ttf');
@@ -34,4 +33,4 @@ function main() {
   console.log(`Papan cerita ${detik.length} panel: ${path.resolve(keluar)}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) try { main(); } catch (e) { console.error(e.message); process.exitCode = 1; }
+if (import.meta.main) try { main(); } catch (e) { console.error(e.message); process.exitCode = 1; }

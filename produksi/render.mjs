@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { dirAset } from './aset.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -195,4 +195,4 @@ async function main() {
   } finally { b?.tutup(); srv.tutup(); }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+if (import.meta.main) main().catch((e) => { console.error(e.message); process.exitCode = 1; });
