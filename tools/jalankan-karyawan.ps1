@@ -32,13 +32,22 @@ if (-not (Test-Path (Join-Path $state '.env'))) {
 
 $mesinModel = Get-MesinDanModel $k
 
-# --- Jalur Antigravity (agy CLI + jembatan Discord/interkom Node.js) ---
-if ($mesinModel.mesin -eq 'agy') {
-  $Host.UI.RawUI.WindowTitle = "$($k.nama) - $($k.role) [Antigravity]"
+# Codex dan Antigravity memakai jembatan kantor yang sama.
+if ($mesinModel.mesin -in @('agy','codex')) {
+  $label = if ($mesinModel.mesin -eq 'codex') { 'Codex' } else { 'Antigravity' }
+  if ($label -eq 'Codex') {
+    # Windows Terminal bisa mewarisi PATH lama setelah Codex dipasang.
+    $bin = Join-Path $env:LOCALAPPDATA 'Programs\OpenAI\Codex\bin\codex.exe'
+    if (-not (Test-Path -LiteralPath $bin -PathType Leaf)) {
+      $bin = (Get-Command codex.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    }
+    $env:KANTOR_CODEX_BIN = $bin
+  }
+  $Host.UI.RawUI.WindowTitle = "$($k.nama) - $($k.role) [$label]"
   Set-Location $dir
   $agyArgs = @((Join-Path $root 'tools\jembatan-agy.mjs'), $Id, '--model', $mesinModel.model)
   if ($Baru) { $agyArgs += '--baru' }
-  Write-Host "Menjalankan $($k.nama) ($($k.role)) lewat Antigravity ($($mesinModel.model))..." -ForegroundColor Cyan
+  Write-Host "Menjalankan $($k.nama) ($($k.role)) lewat $label ($($mesinModel.model))..." -ForegroundColor Cyan
   & node @agyArgs
   exit 0
 }

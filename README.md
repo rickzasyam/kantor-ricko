@@ -4,16 +4,16 @@ Enam karyawan AI (Claude Code) yang bekerja lewat Discord, saling berdiskusi lew
 
 | Karyawan | Role | Nama interkom | Mesin & Model dasar | Asal |
 |---|---|---|---|---|
-| Pak Asep | Producer & koordinator produksi (manajer utama) | `pak-asep` | Antigravity · Gemini 4 Neon (High) | Sunda (Bandung) |
+| Pak Asep | Producer & koordinator produksi (manajer utama) | `pak-asep` | Codex · GPT-6.2 Sol (Medium) | Sunda (Bandung) |
 | Kokom | Penulis naskah & monetisasi | `kokom` | Claude · Sonnet 5.5 (High) | Sunda (Garut) |
 | Ujang | Developer & distribusi | `ujang` | Claude · Sonnet 5.5 (High) | Sunda (Sukabumi) |
-| Joko | 3D Technical Artist | `joko` | Antigravity · Gemini 4 Neon (High) | Jawa (Solo) |
+| Joko | 3D Technical Artist | `joko` | Codex · GPT-6.3 Astra (High) | Jawa (Solo) |
 | Neneng | Riset, cek fakta & QC | `neneng` | Claude · Sonnet 5.5 (High) | Jawa (Semarang) |
 | Ayu | Art Director & storyboard | `ayu` | Claude · Sonnet 5.5 (High) | Bali (Denpasar) |
 
 Tiap karyawan punya kepribadian dan logat daerah ringan (bagian "Siapa kamu" di `karyawan/<id>/CLAUDE.md`), dan ngobrol santai seperti rekan kantor, bukan seperti asisten AI (bagian "Ngobrol seperti orang kantor" di `karyawan/CLAUDE.md`). Dokumen untuk client tetap formal.
 
-**Mesin hybrid (Claude + Antigravity) — bisa dibolak-balik kapan saja.** Beban kantor dibagi 50:50 antara **Antigravity (`agy`, Gemini 4 Neon)** dan **Claude Code (Sonnet 5.5)** supaya kuota tidak menumpuk di satu akun. Pilihannya diatur di `tools/karyawan.json` (`"mesin": "agy" | "claude"`, `"modelAgy"`) **atau langsung dari dropdown AI Model di halaman Team web Kantor 3D** (memilih model `gemini-*` otomatis menjalankan karyawan lewat Antigravity; memilih `haiku`/`sonnet`/`opus` atau `claude-*` langsung mengembalikannya ke Claude Code). Setelah mengubah model, klik **Save & restart** atau buka ulang kantor (`.\tutup-kantor.ps1` lalu `.\mulai-kantor.ps1`). Semua konfigurasi Claude lama tetap utuh di `karyawan/<id>/kantor-settings.json`.
+**Mesin hybrid (Claude + Codex + Antigravity) — bisa dibolak-balik kapan saja.** Pak Asep dan Joko memakai **Codex** (akun ChatGPT), empat lainnya **Claude Code**, supaya kuota tidak menumpuk di satu akun. Kalau kredit Codex habis, keduanya berhenti dan melapor di #produksi: isi kreditnya, atau pindahkan sementara ke model Claude. Pilihannya diatur di `tools/karyawan.json` (`"mesin": "codex" | "agy" | "claude"`, `"modelCodex"`, `"usahaCodex"`, `"modelAgy"`) **atau langsung dari dropdown AI Model di halaman Team web Kantor 3D** (memilih model `gpt-*` otomatis menjalankan karyawan lewat Codex, `gemini-*` lewat Antigravity; memilih `haiku`/`sonnet`/`opus` atau `claude-*` langsung mengembalikannya ke Claude Code). Setelah mengubah model, klik **Save & restart** atau buka ulang kantor (`.\tutup-kantor.ps1` lalu `.\mulai-kantor.ps1`). Semua konfigurasi Claude lama tetap utuh di `karyawan/<id>/kantor-settings.json`.
 
 ## Isi folder
 
@@ -40,9 +40,10 @@ tools/
   jobdesk.mjs               hook SessionStart: bacakan job desk tambahan dari dashboard Staff + tugas terbuka dari Task Control
   meja-bersih.ps1           tiap 04.00 (Task Scheduler): buka ulang karyawan yang menganggur dengan percakapan baru
   interkom-log.mjs          salin pesan interkom Claude ke #ruang-rapat + catat ringkasannya untuk animasi Kantor 3D
-  interkom.mjs              interkom hybrid (Claude <-> Antigravity): kotak masuk, penjaga latar, #ruang-rapat & Kantor 3D
-  jembatan-agy.mjs          jembatan karyawan Antigravity (Discord Gateway + interkom + penjaga Task Control + status Kantor 3D)
-  kirim-discord.mjs         kirim pesan/lampiran Discord proaktif atas nama bot karyawan Antigravity
+  interkom.mjs              interkom hybrid (Claude <-> Codex/Antigravity): kotak masuk, penjaga latar, #ruang-rapat & Kantor 3D
+  giliran-codex.mjs         satu giliran kerja Codex: model, batas tulis, peninjau otomatis (dipakai jembatan-agy.mjs)
+  jembatan-agy.mjs          jembatan karyawan Codex dan Antigravity (Discord Gateway + interkom + penjaga Task Control + status Kantor 3D)
+  kirim-discord.mjs         kirim pesan/lampiran Discord proaktif atas nama bot karyawan Codex/Antigravity
   alarm-gagal.mjs           alarm di Discord saat karyawan gagal bekerja (login kedaluwarsa, kuota habis) atau menunggu izin
   status-kantor.mjs         status line karyawan: simpan pemakaian kuota Claude untuk panel Kantor 3D
   rapat.mjs                 mode rapat: karakter peserta berkumpul di Screening Room Kantor 3D
