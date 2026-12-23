@@ -245,16 +245,19 @@ export function baru(db, { judul, topik = '', pic = '', tenggat = '', format = '
   return { id, folder, media, peringatan }
 }
 
-export function setTahap(db, id, tahap, { pic, versi, catatan, oleh } = {}) {
+export function setTahap(db, id, tahap, { pic, versi, catatan, izin, oleh } = {}) {
   const e = ambilEpisode(db, id)
   pilih(tahap, TAHAP.map(t => t.id), 'Tahap')
+  // Video RAM yang sudah diterima Pak Ricko pernah dibongkar tim karena skor QC (23 Des 2026): mundur dari siap perlu kutipan izinnya.
+  if (e.tahap === 'siap' && !['siap', 'tayang', 'evaluasi'].includes(tahap) && pelaku(oleh) !== 'ricko' && !bersih(izin))
+    throw new Error(`${e.id} sudah siap tayang dan terkunci. Jangan dibongkar karena skor QC. Kalau Pak Ricko memang meminta perubahan, ulangi dengan --izin "<kutipan pesan Pak Ricko>".`)
   const bagian = ['tahap = ?', 'diubah = ?'], nilai = [tahap, iso()]
   if (pic !== undefined) { bagian.push('pic = ?'); nilai.push(picSah(pic)) }
   if (versi !== undefined) { bagian.push('versi = ?'); nilai.push(versiSah(versi)) }
   if (catatan) { bagian.push('catatan = ?'); nilai.push(bersih(catatan)) }
   transaksi(db, () => {
     db.prepare(`UPDATE episode SET ${bagian.join(', ')} WHERE id = ?`).run(...nilai, e.id)
-    tulisLog(db, e.id, pelaku(oleh), `Tahap ${e.tahap} -> ${tahap}${versi ? ' ' + versiSah(versi) : ''}${catatan ? '. ' + bersih(catatan) : ''}`)
+    tulisLog(db, e.id, pelaku(oleh), `Tahap ${e.tahap} -> ${tahap}${versi ? ' ' + versiSah(versi) : ''}${catatan ? '. ' + bersih(catatan) : ''}${bersih(izin) ? '. Izin Pak Ricko: ' + bersih(izin) : ''}`)
   })
 }
 
@@ -302,7 +305,7 @@ export function cekRingkas(db, id, gerbang, versi) {
 
 // Keputusan Pak Ricko 12 Des 2026: model harus dibangun dari riset bentuk (manual + foto), bukan dari ingatan,
 // dan bentuknya ikut dinilai di oke storyboard lewat gambar putaran model di samping foto.
-// Keputusan 15 Des 2026: previz juga wajib dijajarkan dengan reel Kitabedah (produksi/banding.mjs), bukan Moka Pot.
+// Previz juga wajib dijajarkan dengan video standar RAM (produksi/banding.mjs, unlayer/STANDAR.md).
 function cekReferensi(folder) {
   const ref = path.join(folder, 'referensi')
   const gambar = fs.existsSync(ref) ? fs.readdirSync(ref).filter(n => /\.(jpe?g|png|webp)$/i.test(n)) : []
@@ -311,7 +314,7 @@ function cekReferensi(folder) {
   if (gambar.length < 5) masalah.push(`- foto produk di ${ref} baru ${gambar.length}, minimal 5`)
   const renders = path.join(folder, 'renders')
   if (!(fs.existsSync(renders) && fs.readdirSync(renders).some(n => /^model-v\d+\.png$/i.test(n)))) masalah.push(`- ${path.join(renders, 'model-vNN.png')} (putaran model di samping foto) belum ada`)
-  if (!(fs.existsSync(renders) && fs.readdirSync(renders).some(n => /^banding-.+\.jpg$/i.test(n)))) masalah.push(`- ${path.join(renders, 'banding-<previz>.jpg')} belum ada: jalankan node produksi\\banding.mjs <previz.mp4> (previz di samping reel Kitabedah)`)
+  if (!(fs.existsSync(renders) && fs.readdirSync(renders).some(n => /^banding-.+\.jpg$/i.test(n)))) masalah.push(`- ${path.join(renders, 'banding-<previz>.jpg')} belum ada: jalankan node produksi\\banding.mjs <previz.mp4> (previz di samping video standar RAM)`)
   if (masalah.length) throw new Error(`Papan referensi belum lengkap untuk oke storyboard:\n${masalah.join('\n')}\nLihat "Papan referensi wajib" di karyawan/CLAUDE.md.`)
 }
 

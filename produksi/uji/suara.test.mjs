@@ -5,7 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buatPermintaan, ambilAudio, bacaKunci, jalankan } from '../suara.mjs';
+import { buatPermintaan, ambilAudio, bacaKunci, jalankan, bagiKetukan, BAKU } from '../suara.mjs';
 import { tulisWav, bacaWav } from '../lib/wav.mjs';
 
 const KUNCI = 'kunci-uji-123';
@@ -40,7 +40,7 @@ test('kunci: env dulu, lalu file (dipangkas); tidak ada -> pesan Indonesia', () 
   fs.rmSync(dir, { recursive: true });
 });
 
-test('jalankan: server tiruan, ulang saat 429, cache per ketukan, timing.json terukur', async () => {
+test('jalankan --per-ketukan: server tiruan, ulang saat 429, cache per ketukan, timing.json terukur', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unlayer-suara-'));
   const csv = path.join(dir, 'scene', 'beats.csv');
   fs.mkdirSync(path.dirname(csv));
@@ -65,7 +65,7 @@ test('jalankan: server tiruan, ulang saat 429, cache per ketukan, timing.json te
   const keluar = path.join(dir, 'audio'), log = [];
   try {
     const pakai = { permintaan: 0, masuk: 0, keluar: 0 };
-    const t = await jalankan({ csv, keluar, kunci: KUNCI, base, jedaUlang: 5, log: (x) => log.push(x), pakai });
+    const t = await jalankan({ csv, keluar, perKetukan: true, kunci: KUNCI, base, jedaUlang: 5, log: (x) => log.push(x), pakai });
     assert.equal(panggilan, 3);   // 1 ditolak 429 + 2 ketukan
     assert.deepEqual(pakai, { permintaan: 2, masuk: 20, keluar: 200 });   // yang ditolak tidak dihitung
     assert.deepEqual(t.ketukan.map((b) => b.id), ['B01', 'B02']);
@@ -90,4 +90,58 @@ test('jalankan: server tiruan, ulang saat 429, cache per ketukan, timing.json te
     server.close();
     fs.rmSync(dir, { recursive: true });
   }
+});
+
+// ucapan tiruan: nada 0,18 dtk per suku kata; [detik diam] di antara potongan
+const ucapan = (bagian, laju = 24000) => {
+  const s = [];
+  for (const [suku, diam] of bagian) {
+    for (let i = 0; i < suku * 0.18 * laju; i++) s.push(Math.round(6000 * Math.sin(i / 4)));
+    for (let i = 0; i < diam * laju; i++) s.push(0);
+  }
+  return Int16Array.from(s);
+};
+
+test('bagiKetukan: jeda koma di dalam kalimat tidak dikira batas ketukan; jeda kurang -> galat jelas', () => {
+  // B01 "Padahal, RAM-nya beda." = 3 + 4 suku dengan jeda koma; B02 "Ada cip." = 3 suku; B03 "Harga bisa naik." = 6 suku
+  const s = ucapan([[3, 0.3], [4, 0.4], [3, 0.35], [6, 0]]);
+  const t = bagiKetukan(s, 24000, ['Padahal, RAM-nya beda.', 'Ada cip.', 'Harga bisa naik.']).map((x) => [x.mulai / 24000, x.selesai / 24000]);
+  const harap = [[0, 1.56], [1.96, 2.5], [2.85, 3.93]];
+  harap.forEach((h, i) => h.forEach((v, k) => assert.ok(Math.abs(t[i][k] - v) < 0.03, `ketukan ${i + 1}: ${t[i]} bukan ${h}`)));
+  assert.throws(() => bagiKetukan(ucapan([[5, 0]]), 24000, ['satu dua', 'tiga']), /--per-ketukan/);
+});
+
+test('jalankan: bawaan satu rekaman utuh bersuara Puck; naskah sama dipakai ulang; episode lama tidak berganti suara', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unlayer-utuh-')), csv = path.join(dir, 'beats.csv'), keluar = path.join(dir, 'audio');
+  fs.writeFileSync(csv, 'id,teks,arahan\nB01,Mau tambah memori.,\nB02,Harga ikut naik.,santai\n');
+  const diminta = [];
+  const server = http.createServer((req, res) => {
+    let isi = ''; req.on('data', (d) => (isi += d));
+    req.on('end', () => {
+      diminta.push(JSON.parse(isi));
+      const s = ucapan([[7, 0.4], [6, 0.2]]);
+      res.end(JSON.stringify({ steps: [{ type: 'model_output', content: [{ type: 'audio', data: tulisWav(s, 24000).toString('base64') }] }] }));
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const o = { csv, keluar, kunci: KUNCI, base: `http://127.0.0.1:${server.address().port}/v1beta`, log: () => {} };
+  try {
+    const t = await jalankan(o);
+    assert.equal(diminta.length, 1);
+    assert.equal(diminta[0].input[0].content[0].text, 'Mau tambah memori. Harga ikut naik.');
+    assert.match(diminta[0].input[0].content[0].annotations[0].style, /Pada kalimat "Harga ikut naik\.": santai/);
+    assert.equal(diminta[0].generation_config.speech_config[0].voice, 'Puck');
+    assert.deepEqual(t.ketukan.map((b) => b.id), ['B01', 'B02']);
+    assert.ok(t.ketukan[0].selesai < t.ketukan[1].mulai && t.ketukan[1].selesai <= t.durasi);
+    assert.ok(fs.existsSync(path.join(keluar, 'beats', 'B02.wav')));
+    await jalankan(o); assert.equal(diminta.length, 1);
+
+    // episode lama: direkam per ketukan dengan Charon -> tetap Charon, tetap per ketukan
+    const lama = path.join(dir, 'lama');
+    await jalankan({ ...o, keluar: lama, perKetukan: true, suara: 'Charon', gaya: 'tenang' });
+    fs.writeFileSync(csv, 'id,teks,arahan\nB01,Mau tambah memori.,\nB02,Harga ikut naik lagi.,santai\n');
+    const t2 = await jalankan({ ...o, keluar: lama });
+    assert.deepEqual([t2.suara, t2.gaya, t2.utuh, diminta.length], ['Charon', 'tenang', undefined, 4]);
+    assert.equal(BAKU.suara, 'Puck');
+  } finally { server.close(); fs.rmSync(dir, { recursive: true }); }
 });

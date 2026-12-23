@@ -1,17 +1,18 @@
 ---
 name: unlayer-naskah
-description: Menulis naskah narasi Unlayer (script.md + beats.csv) untuk video Unlayer 15–50 detik (semua format: What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) — hook, struktur, bahasa ucap untuk TTS Gemini, ID klaim. Pakai saat menulis atau merevisi naskah, caption, dan arahan suara.
+description: Menulis naskah narasi Unlayer (script.md + beats.csv) untuk video Unlayer (episode utama 50–70 detik, turunan 10–20 detik) (semua format: What If, How It Works, Hidden Facts, Extreme Comparison, Deep Dive) — hook, struktur, bahasa ucap untuk TTS Gemini, ID klaim. Pakai saat menulis atau merevisi naskah, caption, dan arahan suara.
 ---
 
 # Naskah Unlayer
 
-## Struktur (25–35 detik untuk mekanisme padat; 35–48 detik untuk cerita situasional / *What If* bertahap)
-Buka juga skill `unlayer-shortform-hooks`, `unlayer-gaya-animasi` (pilih **Jalur Visual 1 / 2 / 3**), dan cek `PLAYBOOK-UNLAYER.md` sebelum menulis. Durasi mengikuti kepadatan cerita: jangan dipaksakan panjang bila mekanismenya selesai di 30 dtk, dan jangan dipotong setengah matang bila cerita situasional butuh 40–45 dtk — yang dilarang keras adalah **ekor mati > 2 dtk**.
+## Struktur (episode utama 50–70 detik, ±135–185 kata)
+Contoh utama: naskah video RAM, `unlayer/STANDAR.md` bagian 2 (kebutuhan penonton → keberatan → masuk ke dalam benda → jawaban).
+Buka juga skill `unlayer-shortform-hooks`, `unlayer-gaya-animasi` (pilih **Jalur Visual 1 / 2 / 3**), dan cek `PLAYBOOK-UNLAYER.md` sebelum menulis. Kalau mekanismenya selesai sebelum 50 dtk, tambahkan jawaban atas keberatan penonton atau bukti bersumber, bukan pengulangan. Yang dilarang keras adalah **ekor mati > 2 dtk**.
 
 | Bagian | Waktu | Isi |
 |---|---|---|
 | Hook | 0–2,5 dtk | Untuk **Jalur 1**: kejanggalan visual + pertanyaan akrab langsung pada benda. Untuk **Jalur 2 & 3**: **momen situasional konkret** yang pernah dialami penonton Indonesia + bunyi/sensasi khasnya (*"Habis terjang genangan air, motor jalan normal… tapi dua kilometer kemudian, gas diputar malah brebet."*). Tanpa salam, tanpa klise AI (*"Tahukah kamu..."*). |
-| Mekanisme / Cerita | 2,5–34 dtk | Satu alur sebab → akibat yang mengalir, perubahan visual tiap 2–3 dtk, *micro-payoff* tiap 5–7 dtk. **Anti-brosur**: hindari gaya daftar kering (*"Pertama... Kedua... Ketiga..."*). Istilah teknis dijelaskan lewat aksi fisik, bukan definisi kamus. |
+| Mekanisme / Cerita | 2,5 dtk – ±80% durasi | Satu alur sebab → akibat yang mengalir, perubahan visual tiap 2–3 dtk, *micro-payoff* tiap 5–7 dtk. **Anti-brosur**: hindari gaya daftar kering (*"Pertama... Kedua... Ketiga..."*). Istilah teknis dijelaskan lewat aksi fisik, bukan definisi kamus. |
 | Jawaban + Sendability | 3–5 dtk sebelum akhir | Jawab pertanyaan hook dalam satu kalimat tajam yang berguna (keselamatan / hemat uang / fakta bikin kaget) sehingga penonton ingin mengirim ke teman/keluarga. |
 | Penutup (Loop + Diskusi) | 1,5–2,5 dtk | **Seamless loop** (kalimat penutup menyambung ke pembuka, potong ekor sunyi ≤ 0,5 dtk) + ajakan follow sub-seri atau pertanyaan terbuka untuk komentar. **Dilarang menjanjikan judul episode berikutnya yang belum disetujui Pak Ricko** (aturan 16 Des 2026). |
 | CTA produk (opsional) | 2 dtk | Hanya bila cocok; sampai 600/1.000 follower, pemicu follow, DM share, & loop didahulukan. |
@@ -27,7 +28,7 @@ Cuplikan pembuktian 15–20 detik: 0–3 pertanyaan, 3–7 membuka bagian dalam,
   - *Carousel IG* 5–7 slide: hook, 3–5 langkah mekanisme (frame dari render), slide penutup dengan pertanyaan.
   Semua turunan dicantumkan di kartu `ringkas-final`: oke final episode berlaku untuk turunan yang tercantum.
 
-## Gaya bahasa, kedalaman "KENAPA" & jangkar konkret (Standar 9,5–10/10)
+## Gaya bahasa, kedalaman "KENAPA" & jangkar konkret 
 - **Benang Merah Tunggal (Hook ↔ Isi Wajib Nyambung):** Jika pembuka memancing rasa penasaran tentang *satu kejadian spesifik* (mis. motor lewat genangan lalu brebet), paruh tengah **wajib membedah sebab-akibat fisika dari kejadian itu sampai tuntas** — dilarang pindah topik menjadi daftar servis berkala (*"Pertama... Kedua... Ketiga..."*) yang memutus rasa penasaran pembuka.
 - **Bongkar "KENAPA", bukan cuma "APA":** Jangan berhenti di kalimat permukaan (*"pegas dan bagian lentur menstabilkan tekanan"*). Jelaskan *feedback loop* atau proses fisiknya dalam 1–2 kalimat konkret yang bisa digambar (*"tekanan naik mendorong karet membran naik, tuas otomatis menyempitkan katup; saat kompor menyala tekanan turun, pegas mendorong membran turun dan katup membuka lagi"*), sampai penonton refleks bilang *"OHHH pantesan!"*.
 - **Grafik Emosi & 1 Momen Twist di 55–70% Durasi:** Jangan datar seperti buku teks. Sisipkan 1 titik balik, perbandingan mengejutkan, atau fakta tak terduga (mis. *"saat pilek, bau gas bisa tidak tercium"*, atau pergeseran nada serius Banda 1621 di `UNL-018`) yang memicu penonton mengirim video ke teman/keluarga.

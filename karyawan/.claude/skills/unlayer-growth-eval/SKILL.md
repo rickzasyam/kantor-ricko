@@ -12,7 +12,7 @@ AI unggul membaca pola dari pengulangan — **hanya jika data berlabel rapi dan 
 | Metrik | Target Sehat | Arti & Aksi Jika Di Bawah Target |
 |---|---:|---|
 | **Hook Rate / 3-Second Hold** (`100 - skip_3dtk`) | **≥ 65–70%** *(alarm < 60%)* | Di bawah 60% = masalah **Hook 0–2 dtk** (frame pertama lambat/terlalu abstrak). Otomatis tersedia di IG (`reels_skip_rate`) dan YT Shorts (`engagedViews ÷ views` setelah 48 jam). |
-| **Average Percentage Viewed (APV)** / Retensi | **≥ 85–100%+** (Shorts/Reels 25–35 dtk) | Drop di tengah = video terlalu panjang / jeda visual > 3 dtk. Pangkas ke 25–35 dtk, tambah *micro-payoff* tiap 5–7 dtk & *seamless loop*. |
+| **Average Percentage Viewed (APV)** / Retensi | **≥ 85–100%+** (bandingkan dengan video berdurasi mirip) | Drop di tengah = video terlalu panjang / jeda visual > 3 dtk. Padatkan bagian itu (target episode tetap 50–70 dtk), tambah *micro-payoff* tiap 5–7 dtk & *seamless loop*. |
 | **Like Rate** (khususnya YouTube Shorts) | **≥ 2–4%** | Di bawah 1% (seperti baseline YT Shorts UNL-014: 0,6%) = salah satu penyebab utama mentok di Pool 2 (~1.200–1.300 views). Perkuat kedekatan topik (`benda-harian`) & pancing interaksi. |
 | **Sends / Share per 1.000 Reach** | **≥ 5 / 1K** | Rendah = kurang momen *"eh liat deh!"* yang layak dikirim ke teman/keluarga via DM. Tambah fakta mengejutkan atau info keselamatan/hemat uang. |
 | **Saves per 1.000 Reach** (IG) | **≥ 5 / 1K** | Rendah = kurang nilai rujukan (cheat sheet visual / label jelas). |
@@ -23,9 +23,9 @@ AI unggul membaca pola dari pengulangan — **hanya jika data berlabel rapi dan 
 | Pola Angka | Diagnosis | Aksi Spesifik Tim |
 |---|---|---|
 | **Hook Rate < 60%** *(mis. UNL-014 IG fakta: 48,2%, tonton 6,6 dtk)* | Masalah **murni di 0–2 detik pertama**. | Neneng bedah detik 0–3 pakai `eyes`; Ayu & Kokom ganti visual/teks pembuka (belah objek 3D langsung di detik 0), **jangan buru-buru buang topiknya**. |
-| **Hook Rate ≥ 70% TAPI Views/Share rendah** *(mis. UNL-014 IG utama: 71,2%, 0 share/save)* | **Hook sudah lolos**; masalah di **isi tengah (pacing/durasi) atau kurang alasan di-share/save**. | **Jangan ubah pola hook-nya!** Fokus pangkas ke 25–35 dtk, tambah *micro-payoff* tiap 5–7 dtk, dan sisipkan 1 fakta *"eh liat deh!"*. |
+| **Hook Rate ≥ 70% TAPI Views/Share rendah** *(mis. UNL-014 IG utama: 71,2%, 0 share/save)* | **Hook sudah lolos**; masalah di **isi tengah (pacing/durasi) atau kurang alasan di-share/save**. | **Jangan ubah pola hook-nya!** Fokus padatkan bagian tengah, tambah *micro-payoff* tiap 5–7 dtk, dan sisipkan 1 fakta *"eh liat deh!"*. |
 | **Hook Rate tinggi + Views > 10K TAPI Follow rendah** *(mis. UNL-001 TikTok: 12K views)* | Video disukai, tapi **alasan follow belum terasa**. | Kunci label sub-seri + tambah teaser siluet 1 detik episode besok di penutup + komen tersemat. |
-| **YouTube Shorts mentok ~1.200–1.300 views** *(Tembok Pool 2)* | Gagal di salah satu dari **3 lampu hijau YT Shorts**: (1) Stayed to watch `< 70%`, (2) APV `< 85%`, atau (3) Like rate `< 2%` + 0 komen. | Kunci durasi 25–35 dtk + *seamless loop*, pakai topik `benda-harian` (80% jadwal), buka objek bergerak di 0–1,5 dtk, dan selipkan pemicu komentar ringan. |
+| **YouTube Shorts mentok ~1.200–1.300 views** *(Tembok Pool 2)* | Gagal di salah satu dari **3 lampu hijau YT Shorts**: (1) Stayed to watch `< 70%`, (2) APV `< 85%`, atau (3) Like rate `< 2%` + 0 komen. | Padatkan tanpa ekor mati + *seamless loop*, pakai topik `benda-harian` (80% jadwal), buka objek bergerak di 0–1,5 dtk, dan selipkan pemicu komentar ringan. |
 
 ## 2. Pelabelan DNA Wajib (Agar AI Bisa Membaca Pola)
 

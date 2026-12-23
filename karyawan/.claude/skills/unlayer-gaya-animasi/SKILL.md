@@ -31,14 +31,17 @@ Standar karakter & tangan (`produksi/kit/karakter.js`):
 - **Gaya karakter**: figurin matte editorial **dengan rambut simpel & ringan** (`pendek`, `klimis`, `ikal`, `bob`, `kuncir`, `hijab`, `wig-voc` — **bukan mannequin botak**) dan **wajah emotikon minimal bawaan** (mata titik kecil, garis hidung tipis, alis & mulut ekspresif: `netral`, `senyum`, `bingung`, `lemas`, `kaget`, `serius` agar ekspresi cerita terbaca ramah & jelas).
 - **Tangan close-up**: wajib pakai `buatTanganHalus` (5 jari 2 ruas + manset kain + titik `pegangan`) saat kamera dekat ke aksi tangan — dilarang memakai kapsul/kotak kaku seperti Lego.
 - **Kontak, skala & akting**: tempelkan properti ke `peganganKanan` / `peganganKiri` / `pegangan` agar tidak melayang atau menembus, gunakan `poseKarakter` / `transisiPose` dengan gerak napas & antisipasi. **Selalu verifikasi skala tinggi karakter (`opsi.tinggi`) terhadap furnitur & kendaraan** (meja dapur ~0,85 m, jok motor ~0,74 m) agar tokoh tidak tampak jangkung atau melayang.
-- **Standar 9,5–10/10 (Telemetry Hidup, Mood Cahaya, Bobot Fisik & Foley CC0):**
+- **Alat pilihan (pakai hanya kalau ceritanya butuh; tidak memakainya bukan temuan QC):**
   - **Telemetry/HUD hidup di shot mekanisme:** gunakan `meter()` dan **`kartuCek()`** di `kit/label.js` (angka/bar/status `✓` `✗` bergerak seirama dengan state 3D — mis. RPM, tekanan tabung→kompor, percikan busi) agar mekanisme terbaca tajam bahkan tanpa suara.
   - **Mood pencahayaan & bobot fisik:** ubah suasana cahaya mengikuti emosi adegan (mendung + aspal basah + lampu menyala saat hujan, kontras tegang saat bahaya gas, redup dramatis saat refleksi sejarah — bukan terang datar sepanjang video). Gunakan **`getarKamera()`** di `kit/kamera.js` untuk hentakan fisik mikro (stempel, mesin brebet, katup menutup).
   - **Bank Foley CC0 (`produksi/sfx.mjs`):** utamakan rekaman Foley asli berlisensi CC0 di `D:\Unlayer\aset\sfx\` (`node produksi\sfx.mjs cari` & `susun`) sebelum jatuh ke sintesis FFmpeg. Jaga ambient kontinu (angin/kipas) tetap halus agar tidak terdengar seperti *white noise*.
 - **Lingkungan**: set yang dirancang, tidak berantakan, dan mendukung benda utama. Dunia tidak boleh beku (api bergoyang, uap, bayangan, cairan, getaran mesin). Joko memakai ulang dan memperkaya aset di `G:\My Drive\Kantor Ricko\03 Unlayer\Aset\` + gudang `produksi/aset.mjs`.
 
-## Patokan Kitabedah (dibedah 12 & 17 Des 2026)
-Reel acuan ada di `03 Unlayer\Acuan Kitabedah\`; jajarkan video kita dengan `node produksi\banding.mjs <video.mp4>`. Selain bedah awal (toren & mobil ditarik), audit 564 post IG + 200 video YT `@kitabedah.id` (17 Des 2026) mengonfirmasi pola pemenangnya:
+## Standar: video RAM (keputusan Pak Ricko, 23 Des 2026)
+Baca `unlayer/STANDAR.md` bagian 2 dan tonton `03 Unlayer\Acuan Unlayer\standar-ram.mp4`: benda 3D detail memenuhi layar, latar gelap tenang, kamera pelan masuk makin dalam, teks sedikit.
+
+## Inspirasi Kitabedah (dibedah 12 & 17 Des 2026)
+Ini bahan pola cerita, bukan acuan gaya: acuan gaya = video RAM lalu Hasyaapp (`../../unlayer/STANDAR.md`), dijajarkan lewat `node produksi\banding.mjs <video.mp4>`. Reelnya ada di `03 Unlayer\Acuan Kitabedah\`. Selain bedah awal (toren & mobil ditarik), audit 564 post IG + 200 video YT `@kitabedah.id` (17 Des 2026) mengonfirmasi pola pemenangnya:
 1. **Satu dunia Indonesia yang utuh.** Toren berdiri di menara besi di atas rumah beratap genteng; mobil mogok di jalan beraspal retak dengan trotoar & truk derek. Benda utama selalu berada di tempat penonton memakainya.
 2. **Tiga jalur visual yang pas dengan topik.** Mereka TIDAK memaksa karakter di semua video: benda murni (*Toren*, *Ular vs Garam* 2,54 jt views YT) fokus 100% benda; masalah harian (*Mobil Ditarik*) buka situasi nyata + SFX lalu masuk mesin; cerita keluarga/kebiasaan (*Tuas P Nyangkut*) memakai akting karakter berpotongan cepat (42 shot dalam 56 dtk!).
 3. **Pembuka situasional + jangkar konkret Indonesia.** Post dengan pembuka situasi nyata meraih **+74% likes**, dan yang memuat jangkar konkret Indonesia (harga `Rp`, waktu nyata, nama benda akrab) meraih **2× rata-rata likes**.
@@ -87,21 +90,21 @@ Satu shot biasanya memakai satu teknik utama. Urutan cerita yang khas: realistis
 7. **Klaim di layar = klaim di `facts.md`**. Angka atau fitur model tertentu hanya kalau sudah terverifikasi; selain itu tampilkan sebagai ilustrasi.
 
 ## Hook, retensi, dan penutup (strategi follower, 14 Des 2026)
-Video bagus yang ditinggal di detik ke-3 tidak menambah follower. Storyboard dirancang supaya orang **berhenti menggulir, bertahan sampai habis, lalu menekan Follow**. Peta untuk video 40–50 dtk:
+Video bagus yang ditinggal di detik ke-3 tidak menambah follower. Storyboard dirancang supaya orang **berhenti menggulir, bertahan sampai habis, lalu menekan Follow**. Peta untuk video 50–70 dtk (bentuk umum, bukan daftar wajib; video RAM lebih diutamakan):
 
 | Waktu | Fungsi | Yang harus terjadi di layar |
 |---|---|---|
 | frame 1 | **Penghenti gulir** | Gambar paling mengejutkan sudah tampil di frame pertama: cuplikan momen wow dari tengah video, benda terbelah, atau kejanggalan. Teks pertanyaan besar sudah terbaca. Tanpa logo, tanpa layar hitam, tanpa pembuka pelan. |
 | 0–3 dtk | **Hook** | Bagian dalam/mekanisme mulai terlihat sebelum detik ke-3 (X-ray kilat, retakan, potongan). |
 | 3–6 dtk | **Loop terbuka** | Janji jawaban: pertanyaan hook baru dijawab di akhir, dan penonton diberi tahu itu ("jawabannya ada di bagian paling dalam"). |
-| tiap 8–10 dtk | **Pengait ulang** | Satu perubahan besar: ganti teknik/gaya atau skala, angka mengejutkan di layar, atau pertanyaan kecil baru ("tapi kenapa nggak meledak?"). Untuk 45 dtk minimal 3 pengait ulang (±10, ±20, ±30 dtk). |
+| tiap 8–10 dtk | **Pengait ulang** | Satu perubahan besar: ganti teknik/gaya atau skala, angka mengejutkan di layar, atau pertanyaan kecil baru ("tapi kenapa nggak meledak?"). Untuk 60 dtk sekitar 4–5 pengait ulang. |
 | 55–70% durasi | **Momen wow** | Adegan paling berani dan paling indah, biasanya gabungan gaya (exploded → X-ray → simulasi, atau gaya lain dari Resep gaya). Gambar yang ingin di-screenshot dan dibagikan. Frame pertama video boleh mengambil sekilas dari sini. |
 | akhir −8 dtk | **Jawaban** | Pertanyaan hook dijawab dalam satu kalimat + kartu INTINYA. |
 | 2–3 dtk terakhir | **Penutup/CTA** | Penutup tetap bergerak aktif lalu menyambung mulus ke frame pertama (*seamless loop*) + ajakan follow sub-seri atau pertanyaan terbuka untuk komentar (**dilarang menjanjikan judul episode berikutnya yang belum disetujui Pak Ricko**). **Dilarang ekor mati > 2 dtk** hanya menumpuk kartu teks diam setelah narasi selesai. CTA produk, kalau ada, singkat. |
 
 Aturan tambahan:
 - **Tidak ada gambar diam lebih dari 3 detik.** Framing berganti tiap 2–4 dtk (potongan atau gerak kamera), tanpa melanggar aturan kamera di atas.
-- **Gabungkan gaya per adegan.** Satu video boleh (dan biasanya sebaiknya) memakai 2–4 teknik/gaya dari 37 gaya di "Resep gaya", masing-masing untuk satu tugas penjelasan. Dunia realistis tetap dasarnya. Patokannya kitabedah.id, dan targetnya melampauinya.
+- **Gabungkan gaya per adegan.** Satu video boleh (dan biasanya sebaiknya) memakai 2–4 teknik/gaya dari 37 gaya di "Resep gaya", masing-masing untuk satu tugas penjelasan. Dunia realistis tetap dasarnya. Standarnya video RAM.
 - **Dua pembuka**: storyboard menulis frame pembuka versi A (TikTok) dan B (Instagram), sesuai hook A/B di naskah.
 - **Kolom wajib di `storyboard.md`**: waktu · fungsi retensi (penghenti gulir / hook / loop terbuka / pengait ulang / wow / jawaban / penutup) · apa yang terlihat · teknik/gaya · kamera · label · alasan. Kalau ada jeda lebih dari 10 dtk tanpa pengait ulang, perbaiki sebelum minta oke.
 

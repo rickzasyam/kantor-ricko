@@ -115,6 +115,19 @@ test('tayang ditolak sebelum gerbang final disetujui; metrik dan tahap divalidas
   db.close()
 })
 
+test('episode siap terkunci: karyawan tidak bisa membongkarnya tanpa kutipan izin Pak Ricko', () => {
+  const db = baruDb(), { id } = S.baru(db, { judul: 'RAM', oleh: 'ricko' })
+  S.setTahap(db, id, 'siap', { versi: 'v03', oleh: 'pak-asep' })
+  for (const t of ['naskah', 'qc', 'batal']) galat(() => S.setTahap(db, id, t, { versi: 'v04', oleh: 'pak-asep' }), /terkunci/)
+  galat(() => S.setTahap(db, id, 'naskah', { izin: '  ', oleh: 'pak-asep' }), /terkunci/)
+  assert.deepEqual([S.lihat(db, id).episode.tahap, S.lihat(db, id).episode.versi], ['siap', 'v03'])
+  S.setTahap(db, id, 'siap', { versi: 'v03', oleh: 'pak-asep' })            // tetap di siap boleh
+  S.setTahap(db, id, 'naskah', { izin: 'tolong ganti pembukanya', oleh: 'pak-asep' })
+  assert.match(S.lihat(db, id).log.at(-1).pesan, /Izin Pak Ricko: tolong ganti pembukanya/)
+  S.setTahap(db, id, 'siap', { oleh: 'pak-asep' }); S.setTahap(db, id, 'produksi', { oleh: 'ricko' })
+  db.close()
+})
+
 test('strategi follower: postingan turunan per kanal, hook, metrik per postingan, follower akun', () => {
   const db = baruDb(), { id } = S.baru(db, { judul: 'Turunan', oleh: 'ricko' })
   S.mintaOke(db, id, 'final', { versi: 'v01' }); S.putus(db, id, 'final', 'v01', 'setuju')
@@ -304,7 +317,7 @@ test('CLI: perintah utama, kode keluar, dan pelaku dari nama folder', () => {
   fs.writeFileSync(path.join(baru.stdout.split('\n')[1].slice('Folder: '.length), 'ringkas-topik-v01.md'), '# Kartu\n')
   assert.equal(jalan(['minta-oke', 'UNL-001', 'topik', '--versi', 'v01', '--file', 'D:\\a.pdf'], dirAyu).status, 0)
   assert.match(jalan(['lihat', 'UNL-001']).stdout, /diminta ayu/, 'pelaku = nama folder karyawan')
-  // oke storyboard: selain kartu, wajib papan referensi (referensi.md + 5 foto), putaran model, dan lembar banding Kitabedah
+  // oke storyboard: selain kartu, wajib papan referensi (referensi.md + 5 foto), putaran model, dan lembar banding
   const folder = baru.stdout.split('\n')[1].slice('Folder: '.length)
   fs.writeFileSync(path.join(folder, 'ringkas-storyboard-v01.md'), '# Kartu\n')
   const tanpaRef = jalan(['minta-oke', 'UNL-001', 'storyboard', '--versi', 'v01'], dirAyu)

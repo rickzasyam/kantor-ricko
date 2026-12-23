@@ -11,7 +11,7 @@
 - **Aturan 80/20 Niche:** 80% episode fokus ke **Bongkar Benda & Sistem Sehari-hari** (`benda-harian`/`otomotif-mesin`), 20% eksperimen format lain.
 - **Standar Hook Rate (3s Hold): >= 65–70%** *(alarm < 60%)*. Data IG: Moka Pot & Tsunami utama/cuplikan **71–73%**, UNL-014 fakta **48,2%** (6,6 dtk).
   - **Diagnosis 2×2:** Hook `< 60%` = bongkar 0–2 dtk saja (jangan buang topik). Hook `>= 70%` tapi views/share rendah (UNL-014 IG utama: 71,2%, 0 share/save) = **pertahankan hook**, perbaiki durasi/payoff!
-- **Jebol Pool 2 YouTube Shorts (~1.300 views):** UNL-014 mentok di 1.258–1.344 views (like 0,6%, 0 komen). Kejar 3 lampu hijau: **25–35 dtk + seamless loop** (APV >= 85–100%), hook 0–1,5 dtk (>= 70%), topik `benda-harian` (like >= 2–4% & komen).
+- **Jebol Pool 2 YouTube Shorts (~1.300 views):** UNL-014 mentok di 1.258–1.344 views (like 0,6%, 0 komen). Kejar 3 lampu hijau: **padat tanpa ekor mati + seamless loop** (APV >= 85–100%), hook 0–1,5 dtk (>= 70%), topik `benda-harian` (like >= 2–4% & komen).
 - **Konversi Follow (#1):** UNL-001 12.179 views TikTok tapi 11 follower. Wajib label sub-seri + **teaser siluet 1 dtk episode besok** di akhir.
 - **Batas storyboard:** maks **v03** agar cepat belajar dari penonton nyata.
 
@@ -19,7 +19,7 @@
 - Dilarang A/B test lintas platform (uji 1 variabel di platform sama / IG Trial Reels); jangan lompat 5 topik acak/minggu.
 
 ## Eksperimen Aktif (2026-12-16)
-- **#1 (`durasi-loop`):** Pangkas `UNL-004` & `UNL-007` ke **25–35 dtk + seamless loop + teaser siluet**. Target: Hook >= 65–70%, YT Shorts > 3.000 views & like >= 2%, follows/1K >= 5.
+- **#1 (`durasi-loop`):** Pangkas `UNL-004` & `UNL-007` agar **padat + seamless loop + teaser siluet**. Target: Hook >= 65–70%, YT Shorts > 3.000 views & like >= 2%, follows/1K >= 5.
 <!-- RINGKASAN-SHIFT:SELESAI -->
 
 ---
@@ -37,6 +37,6 @@
 
 ## Log Perubahan Playbook
 - **2026-12-16 (v1.1 — Kalibrasi Hook Rate & Tembok 1.300 YT Shorts):** Naikkan standar Hook Rate Unlayer ke ≥ 65–70% dari data asli IG, tambahkan Matriks Diagnosis 2×2 (Hook × Retensi/Share), dan checklist jebol Pool 2 YouTube Shorts.
-- **2026-12-16 (v1.0 — Peluncuran Sistem Self-Learning):** Penetapan aturan 80/20 niche, durasi uji 25–35 dtk + seamless loop, batas storyboard v03, dan Eksperimen #1.
+- **2026-12-16 (v1.0 — Peluncuran Sistem Self-Learning):** Penetapan aturan 80/20 niche, durasi uji 25–35 dtk (sejak 23 Des 2026: 50–70 dtk) + seamless loop, batas storyboard v03, dan Eksperimen #1.
 
 Terkait: [[Pak Asep]] · [[Neneng]] · [[Kokom]] · [[Ayu]] · [[Joko]] · [[Ujang]] · [[UNL-001]] · [[UNL-014]]
