@@ -1,0 +1,2 @@
+import bangun from './film.js'
+export default {judul:'Unlayer • Sama-sama motong rumput, kok harganya beda jauh?',durasi:1920/30,fps:30,render:{fov:31,tone:'agx',grain:.0021,kontras:1.077,saturasi:1.042,bloom:.066,vinyet:.18,rana:.41,latar:'#06101e'},bangun}

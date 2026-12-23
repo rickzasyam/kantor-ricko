@@ -1,0 +1,19 @@
+{
+ "id": "LAB-RUMPUT", "accent": "#ffdc95",
+ "adegan": [
+  {"dari": 0, "sampai": 79, "atas": "Rp200 ribuan", "bawah": "Ilustrasi jenis alat"},
+  {"dari": 79, "sampai": 243, "atas": "Buat rumput juga / Rp150 jutaan", "bawah": "Ilustrasi jenis alat"},
+  {"dari": 243, "sampai": 340, "atas": "Sesusah itu?", "bawah": "Rumput lapangan golf"},
+  {"dari": 340, "sampai": 559, "atas": "Satu putaran / Sekali sabet", "bawah": "Pisau putar  •  gerak lambat"},
+  {"dari": 559, "sampai": 711, "atas": "Di sekitar lubang / Harus sama rata", "bawah": "Putting green"},
+  {"dari": 711, "sampai": 902, "atas": "Sekitar 3 mm / Bahkan kurang", "bawah": "USGA  •  0,125 inci ≈ 3,2 mm"},
+  {"dari": 902, "sampai": 1033, "atas": "Kalau tidak rata? / Arah bisa berubah", "bawah": "Ilustrasi lintasan"},
+  {"dari": 1033, "sampai": 1106, "atas": "Buka penutupnya", "bawah": ""},
+  {"dari": 1106, "sampai": 1213, "atas": "Bilah spiral / Satu poros", "bawah": ""},
+  {"dari": 1213, "sampai": 1327, "atas": "Pisau tetap", "bawah": ""},
+  {"dari": 1327, "sampai": 1470, "atas": "Titik potong / Ikuti arahnya", "bawah": "Gerak lambat"},
+  {"dari": 1470, "sampai": 1606, "atas": "Dua sisi bertemu / Kayak digunting", "bawah": "Penampang  •  gerak lambat"},
+  {"dari": 1606, "sampai": 1740, "atas": "Dua rol / Menjaga tinggi", "bawah": "Depan dan belakang"},
+  {"dari": 1740, "sampai": 1920, "atas": "Yang penting? / Rata setelah|dipotong", "bawah": "Di sekitar lubang golf"}
+ ]
+}

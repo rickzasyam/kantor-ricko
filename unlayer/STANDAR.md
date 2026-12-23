@@ -10,7 +10,7 @@
 | `tambahan-gerhana.mp4` (53 dtk) | alam dan sains | keanehan di dua kalimat pertama, sudut pandang dari Bulan, penutup yang kembali ke hal sehari-hari (matahari terbenam) | - |
 | `tambahan-motor.mp4` (54 dtk) | gejala dan kerusakan | **ceritanya saja**: gejala, cara kerja normal, bagian yang gagal, akibatnya terasa | adegan awal yang terlalu gelap, bentuk motor yang masih sederhana |
 
-RAM tetap patokan utama dan pembanding QC. Untuk menjajarkan dengan contoh juga: `node produksi\banding.mjs <video.mp4> --acuan ram,rumput`. Tiru cara bercerita dan mutu gambarnya, bukan topik, warna, atau kalimatnya. Ketiganya **hanya contoh, bukan episode siap tayang**: jangan diunggah, dan jangan mengutip angka atau klaimnya tanpa cek sumber sendiri.
+RAM tetap patokan utama dan pembanding QC. Untuk menjajarkan dengan contoh juga: `node produksi\banding.mjs <video.mp4> --acuan ram,rumput`. Tiru cara bercerita dan mutu gambarnya, bukan topik, warna, atau kalimatnya. Ketiganya **hanya contoh, bukan episode siap tayang**: jangan diunggah, dan jangan mengutip angka atau klaimnya tanpa cek sumber sendiri. Kode adegan rumput dan RAM (versi panjang 68 detik) ada di `produksi/contoh-adegan/`.
 
 ## 1. Yang sudah disukai Pak Ricko tidak boleh dirusak
 - Versi yang sudah disukai atau diterima Pak Ricko (di web, Discord, atau sudah di tahap `siap`) **terkunci**. Jangan menimpa atau menghapus file-nya, dan jangan membuat ulang naskah, suara, atau scene-nya atas inisiatif tim atau karena skor QC.
