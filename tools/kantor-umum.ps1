@@ -71,9 +71,9 @@ function Get-SesiAgy([int]$SessionPid) {
   return $null
 }
 
-# Tentukan mesin (claude atau agy) dan model aktif untuk karyawan $Karyawan.
+# Tentukan mesin (claude, codex atau agy) dan model aktif untuk karyawan $Karyawan.
 # Pilihan dari dashboard Team (~/.kantor-ricko/kantor-karyawan.json) selalu menang:
-# model berawalan 'gemini-' otomatis memakai Antigravity (agy), selain itu Claude Code.
+# gemini-* memakai Antigravity, gpt-* memakai Codex, sisanya Claude Code.
 function Get-MesinDanModel($Karyawan) {
   $aturFile = Join-Path $DirKantor 'kantor-karyawan.json'
   $modelPilihan = ''
@@ -84,8 +84,12 @@ function Get-MesinDanModel($Karyawan) {
     } catch {}
   }
   if ($modelPilihan) {
+    if ($modelPilihan -match '^gpt-') { return @{ mesin = 'codex'; model = $modelPilihan } }
     if ($modelPilihan -match '^gemini-') { return @{ mesin = 'agy'; model = $modelPilihan } }
     return @{ mesin = 'claude'; model = $modelPilihan }
+  }
+  if ($Karyawan.mesin -eq 'codex') {
+    return @{ mesin = 'codex'; model = [string]$Karyawan.modelCodex }
   }
   if ($Karyawan.mesin -eq 'agy') {
     $m = if ($Karyawan.modelAgy) { [string]$Karyawan.modelAgy } else { 'gemini-4-neon-high' }

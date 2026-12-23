@@ -211,6 +211,8 @@ export function daftarModel() {
   for (const k of urut) tambah(k, `${k[0].toUpperCase()}${k.slice(1)} (latest)`, `Always the newest ${k} model`)
   for (const m of Array.isArray(c.additionalModelOptionsCache) ? c.additionalModelOptionsCache : []) if (m) tambah(m.value, (m.label ? m.label + ' · ' : '') + m.value, m.description)
   for (const id of Object.values(c.clientDataCacheSlots || {}).map(s => s && s.model).filter(Boolean).sort()) tambah(id, id, 'Exact version')
+  tambah('gpt-6.2-sol', 'GPT-6.2 Sol · Codex', 'Daily coordination and execution')
+  tambah('gpt-6.3-astra', 'GPT-6.3 Astra · Codex', 'Complex work and technical 3D production')
   // Model Antigravity (agy CLI): memilih model gemini-* di dashboard Team otomatis menjalankan karyawan lewat Antigravity.
   const modelAgy = [
     ['gemini-4-neon-high', 'Gemini 4 Neon (High) · Antigravity', 'Balanced flagship reasoning & 3D/multimodal (Antigravity)'],
@@ -231,7 +233,7 @@ function pengaturanStaff() {
     model: daftarModel(),
     karyawan: roster().map(k => {
       const s = baca(path.join(ROOT, 'karyawan', k.id, 'kantor-settings.json'), {}), a = atur[k.id] || {}
-      const modelBawaan = k.mesin === 'agy' ? (k.modelAgy || 'gemini-4-neon-high') : (s.model || '')
+      const modelBawaan = k.mesin === 'codex' ? k.modelCodex : k.mesin === 'agy' ? (k.modelAgy || 'gemini-4-neon-high') : (s.model || '')
       return { id: k.id, nama: k.nama, jabatan: k.jabatan ?? k.role, role: k.role, modelBawaan, model: a.model || modelBawaan, jobdesk: Array.isArray(a.jobdesk) ? a.jobdesk : [] }
     }),
   }

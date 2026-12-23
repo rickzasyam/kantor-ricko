@@ -1,5 +1,5 @@
-// Jembatan karyawan Antigravity (agy CLI) untuk Kantor Ricko.
-// Satu proses Node.js ringan per karyawan Antigravity — tanpa dependensi npm tambahan.
+// Jembatan karyawan Codex dan Antigravity. Nama file dipertahankan karena dipakai mendeteksi proses kantor.
+// Satu proses Node.js ringan per karyawan — tanpa dependensi npm tambahan.
 //
 // Tugas jembatan ini:
 //   1. Tersambung ke Discord Gateway memakai token bot & access.json yang sudah ada
@@ -9,16 +9,16 @@
 //   3. Untuk karyawan dengan `penjagaTaskControl: true` (Pak Asep), menjalankan
 //      `tools/unlayer.mjs tunggu` di latar belakang (0 token saat menunggu) lalu
 //      otomatis membangunkan karyawan saat Pak Ricko klik Approve atau jadwal tiba.
-//   4. Menjalankan `agy -p --model <model> --output-format stream-json` secara berurutan
+//   4. Menjalankan `agy -p --output-format stream-json` atau `codex exec --json` (giliran-codex.mjs) secara berurutan
 //      (satu giliran pada satu waktu) sambil mempertahankan conversation_id antar-pesan.
-//   5. Menulis status real-time ke ~/.kantor-ricko/sesi-agy/<id>.json agar Kantor 3D
+//   5. Menulis status real-time ke ~/.kantor-ricko/sesi-agy/<id>.json (Codex: <id>.codex.json) agar Kantor 3D
 //      menampilkan karakter hadir, bekerja, status alatnya, dan aman dibuka ulang saat idle.
 //
 // Pemakaian:
 //   node tools/jembatan-agy.mjs <id-karyawan> [--model gemini-4-neon-high] [--baru]
 //
 // Env pengujian:
-//   KANTOR_DIR, KANTOR_DISCORD_API, KANTOR_DISCORD_WS, KANTOR_AGY_BIN, KANTOR_TANPA_DISCORD.
+//   KANTOR_DIR, KANTOR_DISCORD_API, KANTOR_DISCORD_WS, KANTOR_AGY_BIN, KANTOR_CODEX_BIN, KANTOR_TANPA_DISCORD.
 
 import { spawn, execFileSync } from 'node:child_process'
 import {
@@ -31,6 +31,7 @@ import {
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { jalankanGiliranCodex } from './giliran-codex.mjs'
 import { ambilPesanBaru, daftarKaryawan, dirKantor, petaNama } from './interkom.mjs'
 import { bacaAksesBot, bacaTokenBot, baseDiscordApi, dirStateDiscord, kirimDiscord } from './kirim-discord.mjs'
 
@@ -39,6 +40,7 @@ const ROOT = resolve(HERE, '..')
 const USER_AGENT = 'DiscordBot (https://github.com/rickzasyam/kantor-ricko, 1.0)'
 const INTENTS = (1 << 0) | (1 << 9) | (1 << 12) | (1 << 15) // GUILDS | GUILD_MESSAGES | DIRECT_MESSAGES | MESSAGE_CONTENT
 const JENDELA_KONTEKS_AGY = 1_000_000
+const JEDA_LAPOR_GAGAL = 30 * 60_000
 
 const DIR_TAMBAHAN_BAKU = [
   'G:\\My Drive\\Kantor Ricko',
@@ -272,8 +274,11 @@ export async function mulaiJembatan({ id, model, baru = false }) {
   if (!karyawan) throw new Error(`Karyawan "${id}" tidak ditemukan di tools/karyawan.json`)
 
   const cwd = join(ROOT, 'karyawan', id)
-  const modelAktif = model || karyawan.modelAgy || 'gemini-4-neon-high'
-  const fileSesi = fileSesiAgy(id)
+  const modelAktif = model || karyawan.modelCodex || karyawan.modelAgy || 'gemini-4-neon-high'
+  const codex = /^gpt-/i.test(modelAktif)
+  const label = codex ? 'Codex' : 'Antigravity'
+  const giliran = codex ? jalankanGiliranCodex : jalankanGiliranAgy
+  const fileSesi = fileSesiAgy(codex ? id+'.codex' : id)
   mkdirSync(dirSesiAgy(), { recursive: true })
 
   // Muat conversation_id terakhir kecuali dimulai dengan --baru (Meja Bersih).
@@ -281,7 +286,7 @@ export async function mulaiJembatan({ id, model, baru = false }) {
   if (!baru && existsSync(fileSesi)) {
     try {
       const lama = JSON.parse(readFileSync(fileSesi, 'utf8'))
-      if (lama.conversationId) conversationId = String(lama.conversationId)
+      if (lama.conversationId && (!codex || (lama.mesin === 'codex' && lama.id === id && lama.model === modelAktif))) conversationId = String(lama.conversationId)
     } catch {}
   }
 
@@ -307,7 +312,8 @@ export async function mulaiJembatan({ id, model, baru = false }) {
         pid: process.pid,
         id,
         nama: karyawan.nama,
-        mesin: 'agy',
+        mesin: codex ? 'codex' : 'agy',
+        ...(codex ? { usaha: karyawan.usahaCodex || 'medium' } : {}),
         model: modelAktif,
         cwd,
         status,
@@ -326,6 +332,7 @@ export async function mulaiJembatan({ id, model, baru = false }) {
 
   // Antrean FIFO agar satu karyawan tidak menjalankan dua giliran agy sekaligus.
   const antrean = []
+  let laporGagalTerakhir = 0
   let sedangProses = false
   let sudahSuntikAwal = Boolean(conversationId)
 
@@ -348,7 +355,8 @@ export async function mulaiJembatan({ id, model, baru = false }) {
       if (!sudahSuntikAwal) {
         const jobdesk = bacaJobdeskAwal(id)
         const pengantar = [
-          `[AWAL SHIFT · ${karyawan.nama} (${id}) · Antigravity ${modelAktif}]`,
+          `[AWAL SHIFT · ${karyawan.nama} (${id}) · ${label} ${modelAktif}]`,
+          codex ? 'Baca ../../karyawan/CLAUDE.md dan ./CLAUDE.md dari folder kerja. Jembatan sudah mengurus penjaga dan interkom. Jangan mulai penjaga kedua.' : '',
           'Pastikan kamu membaca dan menaati karyawan/CLAUDE.md, CLAUDE.md di folder kerjamu, serta ingatan di G:\\My Drive\\Kantor Ricko\\02 Karyawan\\<Namamu>\\memori\\.',
           jobdesk ? `\n${jobdesk}` : '',
         ].filter(Boolean).join('\n')
@@ -356,7 +364,8 @@ export async function mulaiJembatan({ id, model, baru = false }) {
       }
 
       log(id, `Memproses (${tugas.sumber}): ${tugas.ringkas}`)
-      const hasil = await jalankanGiliranAgy({
+      const hasil = await giliran({
+        usaha: karyawan.usahaCodex || 'medium',
         id,
         cwd,
         model: modelAktif,
@@ -384,12 +393,17 @@ export async function mulaiJembatan({ id, model, baru = false }) {
       }
     } catch (err) {
       log(id, `GALAT (${tugas.sumber}): ${err.message}`)
-      if (tugas.sumber === 'discord' && tugas.channelId) {
-        const pesanGagal = `⚠️ **${karyawan.nama} (Antigravity)** gagal memproses pesan: \`${err.message.slice(0, 220)}\`. Coba cek login \`agy login\` atau kuota Antigravity.`
-        try {
-          await kirimDiscord(id, tugas.channelId, pesanGagal, { balas: tugas.messageId, paksa: true })
-        } catch {}
-      }
+      // Galat Antigravity bisa memuat teks mentah, jadi hanya alasan Codex (sudah disaring) yang diteruskan.
+      const alasan = codex ? err.message : `periksa login atau kuota ${label}`
+      try {
+        if (tugas.sumber === 'discord' && tugas.channelId) {
+          await kirimDiscord(id, tugas.channelId, `⚠️ **${karyawan.nama} (${label})** gagal memproses pesan: ${alasan}. Kirim ulang setelah beres.`, { balas: tugas.messageId, paksa: true })
+        } else if (Date.now() - laporGagalTerakhir > JEDA_LAPOR_GAGAL) {
+          // Tugas interkom / Task Control tidak punya pesan untuk dibalas; tanpa laporan ini hilang diam-diam.
+          await kirimDiscord(id, 'produksi', `⚠️ **${karyawan.nama} (${label})** tidak bisa bekerja: ${alasan}. Tugas yang belum dikerjakan: ${tugas.ringkas}. Tugas lain yang masuk sebelum ini beres juga perlu dikirim ulang.`)
+          laporGagalTerakhir = Date.now()
+        }
+      } catch {}
     } finally {
       if (timerKetik) clearInterval(timerKetik)
       status = 'idle'

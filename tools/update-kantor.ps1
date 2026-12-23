@@ -49,7 +49,7 @@ git log --oneline "$lama..$baru"
 $berubah = @(git diff --name-only $lama $baru)
 
 # --- Karyawan: buka ulang yang menganggur supaya membaca aturan / pengaturan baru ---
-$aturanKaryawan = $berubah | Where-Object { $_ -match '^karyawan/|^tools/(jalankan-karyawan|kantor-umum|interkom-log|interkom|jembatan-agy|kirim-discord)|^tools/atasan\.json$|^mulai-kantor\.ps1$' }
+$aturanKaryawan = $berubah | Where-Object { $_ -match '^karyawan/|^tools/(jalankan-karyawan|kantor-umum|interkom-log|interkom|jembatan-agy|giliran-codex|kirim-discord)|^tools/atasan\.json$|^mulai-kantor\.ps1$' }
 $perluPixel = $berubah | Where-Object { $_ -match '^kantor-3d/|^tools/karyawan\.json$|^tools/pasang-kantor-3d\.ps1$|^tools/lepas-pixel-agents\.mjs$' }
 if ($aturanKaryawan) {
   Write-Host ''
