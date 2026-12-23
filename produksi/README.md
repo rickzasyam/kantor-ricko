@@ -28,6 +28,7 @@ dengan FFmpeg.
 | `sfx.mjs` | cari bank Foley SFX CC0 (`D:\Unlayer\aset\sfx\`, 355 berkas) & susun trek `sfx.wav` tersinkron waktu |
 | `templat\` | titik awal episode baru (`scene\adegan.js`, `scene\beats.csv`) |
 | `contoh\` | klip uji panci presto (memakai kelima teknik) |
+| `contoh-adegan\` | kode adegan RAM (versi panjang) dan rumput, untuk dipelajari |
 | `lib\` | pembaca CSV dan WAV |
 | `uji\` | uji otomatis: `node --test produksi/uji/` |
 
@@ -235,6 +236,17 @@ Subtitle diberi tanda `[CONTOH]`. SFX-nya sintetis.
 node produksi\render.mjs produksi\contoh --lebar 720 --sampel 16 --keluar D:\Unlayer\contoh\frames-720
 node produksi\contoh\rakit-contoh.mjs          # -> D:\Unlayer\contoh\UNL-000_vNN.mp4
 ```
+
+## Contoh kode adegan (RAM dan rumput)
+RAM di sini versi panjang (68 dtk) dengan benda dan gaya yang sama. Video standarnya tetap `standar-ram.mp4` (31,6 dtk).
+`board.json` berisi waktu dan judul tiap adegan. Rumput butuh dua aset CC0 dari gudang (sekali saja). Folder ini hanya untuk dipelajari: salin ke folder episode dulu sebelum mengubah apa pun, dan jangan mengutip harga atau klaim di layarnya.
+
+```powershell
+node produksi\aset.mjs ambil hdri:university_workshop hdri:golf_course_sunrise tekstur:grass_ground
+node produksi\render.mjs produksi\contoh-adegan\ram\scene --lebar 540 --sampel 6 --dari 1000 --sampai 1000 --keluar D:\Unlayer\contoh\ram
+```
+
+`cek-adegan` melaporkan kedipan di RAM (detik 3,93 dan 11,73): itu lampu server yang memang berkelap-kelip di dekat potongan gambar.
 
 ## Uji
 `node --test produksi/uji/` menguji (selain di bawah ini: hitungan `cek-adegan`, `pindai-frame`, dan subtitle karaoke):

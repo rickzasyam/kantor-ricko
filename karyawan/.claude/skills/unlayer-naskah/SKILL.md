@@ -19,6 +19,17 @@ Buka juga skill `unlayer-shortform-hooks`, `unlayer-gaya-animasi` (pilih **Jalur
 
 Cuplikan pembuktian 15–20 detik: 0–3 pertanyaan, 3–7 membuka bagian dalam, 7–15 mekanisme, sisa jawaban.
 
+## Sebelum menulis: pilih ceritanya dulu
+Ringkasan panduan cerita dari Astra, pembuat video contoh. Ini langkah kerja, bukan daftar temuan QC.
+1. **Tulis penontonnya dalam satu kalimat**: sedang apa, mau apa, terhalang apa. RAM: "mau tambah RAM, harganya naik, padahal bukan pembeli server".
+2. **Bandingkan tiga sudut cerita yang benar-benar berbeda** (bukan tiga susunan kata). Pilih satu, catat satu kalimat kenapa dua lainnya kalah.
+3. **Tulis tiga pembuka** dengan cara memancing yang berbeda (kejadian, perbandingan, keberatan), masing-masing dengan jawabannya. Pembuka tanpa jawaban yang kuat dibuang.
+4. **Kalau buktinya lemah, kecilkan janjinya**, jangan hias kalimatnya. Klaim angka punya sumber, tanggal, satuan, dan batasnya. Dua harga pada satu hari adalah contoh harga, bukan tren.
+5. **Tes hapus**: tutup satu kalimat. Kalau ceritanya tetap utuh, kalimat itu dibuang.
+6. **Tes telinga dan tes mata**: baca keras-keras tanpa gambar, lalu lihat gambarnya tanpa suara. Buang istilah bertumpuk dan kalimat berpola rapi yang terdengar seperti tulisan AI.
+7. **Teks layar tidak membocorkan jawaban** sebelum gambarnya memperlihatkan.
+8. **Tes cerita ulang**: minta rekan yang belum membaca brief (atau subagent tanpa brief) menyebut pertanyaan, sebab, dan jawabannya. Yang salah ditangkap diperbaiki di naskah, bukan dijelaskan ke pembacanya.
+
 ## Hook dan postingan turunan (diperbarui 16 Des 2026)
 - **Mekanisme atau situasi inti sudah terlihat ≤ detik ke-2.** Frame pertama langsung bergerak + teks pertanyaan besar (lihat 8 arsitektur di skill `unlayer-shortform-hooks`).
 - **A/B Test yang adil (tanpa bias platform):** Jangan membandingkan Hook A di TikTok vs Hook B di Instagram. Ikuti **Eksperimen Aktif Minggu Ini** di `PLAYBOOK-UNLAYER.md` (1 variabel di platform yang sama, atau 2 pembuka untuk **Instagram Trial Reels**), lalu catat `--tipe-hook`, `--detik-mekanisme`, `--pola-penutup`, dan `--hipotesis` di Task Control.

@@ -1,0 +1,18 @@
+{
+ "id": "LAB-RAM", "accent": "#8bf1d4",
+ "adegan": [
+  {"dari": 0, "sampai": 196, "atas": "Mau tambah RAM? / Saingan sama|server AI?", "bawah": "Awal 2026"},
+  {"dari": 196, "sampai": 353, "atas": "Modulnya beda / Apa yang|diperebutkan?", "bawah": "Memori server"},
+  {"dari": 353, "sampai": 533, "atas": "Lihat kotak ini / Ada cip di dalam", "bawah": "Ilustrasi penampang"},
+  {"dari": 533, "sampai": 684, "atas": "Banyak cip / Satu wafer", "bawah": "Silikon"},
+  {"dari": 684, "sampai": 836, "atas": "Pola dari cahaya / Lapisan peka|cahaya", "bawah": "Litografi  •  ilustrasi"},
+  {"dari": 836, "sampai": 980, "atas": "Diulang / Harus sejajar", "bawah": "Skema diperbesar"},
+  {"dari": 980, "sampai": 1086, "atas": "Sesudah diuji / Dipotong", "bawah": "Wafer menjadi cip"},
+  {"dari": 1086, "sampai": 1187, "atas": "Cip dikemas / Dipasang di RAM", "bawah": "Ilustrasi kemasan"},
+  {"dari": 1187, "sampai": 1326, "atas": "Berapa wafer|per bulan? / Ada batasnya", "bawah": "Kapasitas produksi"},
+  {"dari": 1326, "sampai": 1496, "atas": "Pesanan melonjak / Server|diprioritaskan", "bawah": "TrendForce  •  5 Jan 2026"},
+  {"dari": 1496, "sampai": 1585, "atas": "Pasokan PC|ikut ketat", "bawah": "DRAM PC"},
+  {"dari": 1585, "sampai": 1831, "atas": "Harga kontrak|DRAM PC / Diproyeksikan|setidaknya 2×", "bawah": "TrendForce  •  2 Feb 2026"},
+  {"dari": 1831, "sampai": 2031, "atas": "Harga di toko / Kenaikannya|bisa beda", "bawah": "Kontrak ≠ harga eceran"}
+ ]
+}

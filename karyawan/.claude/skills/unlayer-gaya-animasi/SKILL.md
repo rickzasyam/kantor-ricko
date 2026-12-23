@@ -40,6 +40,20 @@ Standar karakter & tangan (`produksi/kit/karakter.js`):
 ## Standar: video RAM (keputusan Pak Ricko, 23 Des 2026)
 Baca `unlayer/STANDAR.md` bagian 2 dan tonton `03 Unlayer\Acuan Unlayer\standar-ram.mp4`: benda 3D detail memenuhi layar, latar gelap tenang, kamera pelan masuk makin dalam, teks sedikit.
 
+**Contoh kodenya**: `produksi/contoh-adegan/ram` dan `rumput` (cara menjalankan di `produksi/README.md`). Pelajari cara membuat bahan, detail kecil, cahaya, dan kameranya. Jangan menyalin topik atau angkanya.
+
+## Urutan kerja: bagian tersulit dulu
+Ringkasan panduan visual dari Astra, pembuat video contoh, supaya masalah ketahuan sebelum render penuh. Ini langkah kerja, bukan daftar temuan QC.
+1. **Kelas benda**: produk tertentu butuh foto depan, samping, belakang, dan detail sambungannya. Kalau tidak lengkap, buat bentuk umum dan beri label "ilustrasi".
+2. **Dua momen Hasyaapp** yang tugasnya sama dengan adeganmu (membuka penutup, memotong, mengalir) sebagai pembanding, bukan sekadar yang bagus.
+3. **Tiga gambar uji dari momen tersulit**: sebelum, saat, dan sesudah kejadian. Lalu klip ±5 detik momen itu dengan **kamera diam**.
+4. **Tumpuan dan sentuhan dulu**: benda yang bertumpu tidak melayang atau tembus, roda menggelinding sesuai jarak, tali tegang sebelum beban terangkat, serpihan terbang searah potongan lalu jatuh. Lihat dari samping, tanpa bayangan. Baru sesudah itu gerak kamera, tekstur mahal, dan render penuh.
+5. **Siluet → ketebalan → sambungan → permukaan**: baut dan rel ada di tempat yang menahan beban, tepi logam diberi bevel supaya menangkap cahaya. Periksa sekali dalam abu-abu sebelum mewarnai.
+6. **Bahan bening**: periksa tepinya, isi di baliknya, dan bayangannya. Plastik tipis tidak boleh tampak seperti kaca tebal.
+7. **Penampang** memakai benda yang sama dengan bagian luarnya; tunjukkan bidang yang disayat, buka satu lapisan tiap kali, lalu kembali ke dampaknya di dunia nyata.
+8. **Perumpamaan bukan gambar utama.** Yang memenuhi layar adalah benda aslinya.
+9. **Tonton tanpa suara di lebar 360 piksel**: apa bendanya, di mana sebabnya, apa yang berubah. Periksa satu frame sebelum dan sesudah tiap potongan, dan tinjau lagi adegan yang lebih dari 6 detik.
+
 ## Inspirasi Kitabedah (dibedah 12 & 17 Des 2026)
 Ini bahan pola cerita, bukan acuan gaya: acuan gaya = video RAM lalu Hasyaapp (`../../unlayer/STANDAR.md`), dijajarkan lewat `node produksi\banding.mjs <video.mp4>`. Reelnya ada di `03 Unlayer\Acuan Kitabedah\`. Selain bedah awal (toren & mobil ditarik), audit 564 post IG + 200 video YT `@kitabedah.id` (17 Des 2026) mengonfirmasi pola pemenangnya:
 1. **Satu dunia Indonesia yang utuh.** Toren berdiri di menara besi di atas rumah beratap genteng; mobil mogok di jalan beraspal retak dengan trotoar & truk derek. Benda utama selalu berada di tempat penonton memakainya.

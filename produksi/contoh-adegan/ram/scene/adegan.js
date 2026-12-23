@@ -1,0 +1,2 @@
+import bangun from './film.js'
+export default {judul:'Unlayer • Beli RAM kok saingan sama server AI?',durasi:2031/30,fps:30,render:{fov:31,tone:'agx',grain:.0021,kontras:1.077,saturasi:1.042,bloom:.066,vinyet:.18,rana:.41,latar:'#06101e',fov:28,grain:.0017,saturasi:.97,bloom:.052,vinyet:.215,rana:.47,latar:'#0f1820'},bangun}
