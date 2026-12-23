@@ -160,6 +160,25 @@ test('alat kantor: hook Pixel Agents dilepas tanpa menyentuh yang lain; interkom
   assert.match(jalankan('jobdesk.mjs', ['ujang']), /- Cek stok tiap Senin/)
   assert.equal(jalankan('jobdesk.mjs', ['kokom']), '')
 
+  // Tugas interkom terbaru dibacakan lagi setelah meja bersih; yang lama tidak.
+  fs.mkdirSync(path.join(dir, 'interkom-inbox'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'interkom-inbox', 'neneng.jsonl'), [
+    { dari: 'pak-asep', ke: 'neneng', pesan: 'tugas kemarin lusa', waktu: Date.now() - 48 * 3600_000 },
+    { dari: 'pak-asep', ke: 'neneng', pesan: 'QC UNL-024 v03', waktu: Date.now() - 3600_000 },
+  ].map(m => JSON.stringify(m)).join('\n') + '\n')
+  const bacaan = jalankan('jobdesk.mjs', ['neneng'])
+  assert.match(bacaan, /dari Pak Asep: QC UNL-024 v03/)
+  assert.ok(!bacaan.includes('kemarin lusa'))
+
+  // Karyawan yang berhenti di tengah tugas dilaporkan ke Pak Asep, sekali saja per 30 menit.
+  fs.mkdirSync(path.join(home, '.claude', 'channels', 'kantor-ricko'), { recursive: true })
+  const macet = JSON.stringify({ hook_event_name: 'StopFailure', error: 'invalid_request', error_details: 'Autocompact is thrashing' })
+  jalankan('alarm-gagal.mjs', ['Neneng', 'neneng'], macet)
+  jalankan('alarm-gagal.mjs', ['Neneng', 'neneng'], macet)
+  const kotakAsep = fs.readFileSync(path.join(dir, 'interkom-inbox', 'pak-asep.jsonl'), 'utf8').trim().split('\n')
+  assert.equal(kotakAsep.length, 1)
+  assert.match(kotakAsep[0], /Neneng berhenti di tengah tugas .*Autocompact is thrashing/)
+
   jalankan('status-kantor.mjs', ['ujang'], JSON.stringify({ rate_limits: { five_hour: { used_percentage: 41.26, resets_at: 1 } } }))
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'kantor-kuota.json'), 'utf8')).limaJam.persen, 41.3)
   assert.ok(!fs.existsSync(path.join(home, '.pixel-agents')), 'tidak ada yang menulis ke folder Pixel Agents')

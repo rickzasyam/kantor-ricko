@@ -3,8 +3,10 @@
   "effortLevel": "high",
   "enabledPlugins": {
     "discord@claude-plugins-official": true, "ponytail@ponytail": false,
-    "design@synced": false, "pdf-viewer@synced": false, "human-resources@synced": false, "operations@synced": false, "engineering@synced": false, "cowork-plugin-management@synced": false, "customer-support@synced": false, "productivity@synced": false, "product-management@synced": false, "sales@synced": false, "postiz@synced": false, "zoom-plugin@synced": false, "canva@synced": false
+    "design@synced": false, "pdf-viewer@synced": false, "human-resources@synced": false, "operations@synced": false, "engineering@synced": false, "cowork-plugin-management@synced": false, "customer-support@synced": false, "productivity@synced": false, "product-management@synced": false, "sales@synced": false, "postiz@synced": false, "zoom-plugin@synced": false, "canva@synced": false,
+    "brand-voice@synced": false, "sp-global@synced": false, "brightdata-plugin@synced": false, "telegram@synced": false, "desktop-commander@synced": false, "session-handoff@synced": false, "day-trader-skill@day-trader-skill": false, "superpowers@superpowers-dev": false, "playwright-skill@playwright-skill": false
   },
+  "deniedMcpServers": [{ "serverUrl": "https://mcp.*" }, { "serverUrl": "https://*.mcp.claude.com/*" }, { "serverUrl": "https://api.anthropic.com/*" }, { "serverUrl": "https://bigquery.googleapis.com/*" }],
   "autoMemoryEnabled": true,
   "autoMemoryDirectory": "G:\\My Drive\\Kantor Ricko\\02 Karyawan\\Kokom\\memori",
   "crossSessionInbound": "accept",
@@ -77,7 +79,7 @@
     ],
     "StopFailure": [
       {
-        "matcher": "authentication_failed|oauth_org_not_allowed|account_on_hold|billing_error|rate_limit",
+        "matcher": "authentication_failed|oauth_org_not_allowed|account_on_hold|billing_error|rate_limit|invalid_request|max_output_tokens",
         "hooks": [
           {
             "type": "command",
