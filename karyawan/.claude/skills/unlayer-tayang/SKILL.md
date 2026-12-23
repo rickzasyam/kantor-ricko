@@ -30,7 +30,7 @@ Tautan: TikTok Shop <produk> (cek setelah tayang)
 Tujuan sampai TikTok 600 dan Instagram 1.000 follower: **follower**, bukan komisi. Satu episode jadi beberapa postingan:
 | Jenis (`--jenis`) | Isi | Kapan |
 |---|---|---|
-| `utama` | episode 40–50 dtk | hari H |
+| `utama` | episode 50–70 dtk | hari H |
 | `cuplikan` | 15–20 dtk, momen terkuat + "versi lengkap di profil" | H+1 sampai H+3 |
 | `fakta` | 10–15 dtk, satu fakta tersembunyi | H+1 sampai H+3 |
 | `carousel` | 5–7 slide, hanya Instagram (otomatis lewat `unggah`) | H+1 sampai H+3 |

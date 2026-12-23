@@ -97,8 +97,8 @@ async function jalankan() {
         console.log(`DNA ${S.idEpisode(pos[0])} diperbarui.`)
         return 0
       case 'tahap':
-        butuh(pos.length === 2, 'tahap <ID> <tahap> [--pic ..] [--versi ..] [--catatan ..]')
-        S.setTahap(db, pos[0], pos[1], { pic: opsi.pic, versi: opsi.versi, catatan: opsi.catatan, oleh })
+        butuh(pos.length === 2, 'tahap <ID> <tahap> [--pic ..] [--versi ..] [--catatan ..] [--izin ..]')
+        S.setTahap(db, pos[0], pos[1], { pic: opsi.pic, versi: opsi.versi, catatan: opsi.catatan, izin: opsi.izin, oleh })
         console.log(`${S.idEpisode(pos[0])} sekarang di tahap ${pos[1]}.`)
         return 0
       case 'minta-oke':

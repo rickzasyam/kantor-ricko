@@ -6,5 +6,5 @@ Yang disalin: `SKILL.md` dan tiga referensi yang relevan untuk Unlayer (`platfor
 
 Catatan pakai di kantor:
 - Konteks Unlayer (tujuan, penonton, gaya) sudah ada di aturan kantor dan `03 Unlayer/UNLAYER - Strategi Follower v1.md`. Jangan bertanya ulang ke Pak Ricko soal hal di bagian "Before Creating Content".
-- Aturan kantor dan skill `unlayer-*` mengalahkan skill ini kalau bertentangan (durasi 40–50 dtk, oke final, larangan musik tanpa lisensi, tanpa membeli follower).
+- Aturan kantor dan skill `unlayer-*` mengalahkan skill ini kalau bertentangan (durasi 50–70 dtk, oke final, larangan musik tanpa lisensi, tanpa membeli follower).
 - Bagian "Publishing From Your Agent" tidak berlaku: unggahan Unlayer hanya lewat `unlayer.mjs unggah` dengan oke final.

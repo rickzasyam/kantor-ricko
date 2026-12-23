@@ -22,7 +22,7 @@ dengan FFmpeg.
 | `aset.mjs` | gudang aset: cari, ambil, dan catat kredit model jadi, tekstur foto, HDRI (Poly Haven, NVIDIA SimReady, Google Scanned Objects, Sketchfab) |
 | `kit\aset.js` | `muatModel`, `pasangHdri`, `bahanTekstur` untuk memakai isi gudang di adegan |
 | `contoh-aset\` | contoh adegan teras malam dari isi gudang |
-| `banding.mjs` | video kita di atas reel Kitabedah (`03 Unlayer\Acuan Kitabedah\`) pada detik yang sama → `banding-<nama>.jpg`; wajib sebelum `minta-oke storyboard` |
+| `banding.mjs` | video kita di atas video standar RAM (`03 Unlayer\Acuan Unlayer\`) dan video Hasyaapp (`03 Unlayer\Acuan Hasyaapp\`) pada posisi waktu yang sama → `banding-<nama>.jpg`; wajib sebelum `minta-oke storyboard`. `--lawan <versi terbaik.mp4>` menjajarkan dua versi sebelum mengganti yang lama |
 | `papan-cerita.mjs` | video previz/preview → satu gambar berderet ala komik (panel bernomor) untuk kartu keputusan Pak Ricko (`ringkas-<gerbang>-vNN.png`) |
 | `rakit.mjs` | frame + narasi + musik/SFX + subtitle → `UNL-NNN_vNN.mp4` |
 | `sfx.mjs` | cari bank Foley SFX CC0 (`D:\Unlayer\aset\sfx\`, 355 berkas) & susun trek `sfx.wav` tersinkron waktu |
@@ -66,8 +66,8 @@ Tanpa kunci, `suara.mjs` berhenti dengan pesan cara membuatnya, tetapi video tet
 ```powershell
 $EP = "G:\My Drive\Kantor Ricko\03 Unlayer\Episode 002 - Kulkas"
 
-# 1. Suara: satu WAV per ketukan + narasi.wav + timing.json. Ketukan yang tidak berubah tidak diminta ulang.
-node produksi\suara.mjs "$EP"                     # pilihan: --suara Charon --gaya "..." --jeda 0.3 --ulang
+# 1. Suara: satu rekaman utuh (suara Puck) dibagi per ketukan + narasi.wav + timing.json. Naskah yang tidak berubah tidak diminta ulang.
+node produksi\suara.mjs "$EP"                     # pilihan: --gaya "..." --ulang; cadangan: --per-ketukan
 
 # 2. Pratinjau interaktif (penggeser waktu + putar). Ini mencetak alamat; buka di Chrome. Tambah &aman=1 untuk garis zona aman.
 node produksi\render.mjs "$EP\scene" --pratinjau

@@ -1,6 +1,6 @@
 ---
 name: unlayer-shortform-hooks
-description: Rekayasa hook 0-2 detik, ritme retensi 25-35 detik, seamless loop, sendability DM, dan pemicu follow khusus video pendek 3D explainer Unlayer (TikTok, Instagram Reels, YouTube Shorts). Pakai saat menulis naskah, storyboard, caption, atau postingan turunan.
+description: Rekayasa hook 0-2 detik, ritme retensi 50-70 detik, seamless loop, sendability DM, dan pemicu follow khusus video pendek 3D explainer Unlayer (TikTok, Instagram Reels, YouTube Shorts). Pakai saat menulis naskah, storyboard, caption, atau postingan turunan.
 ---
 
 # Hook, Retensi & Konversi Follow — 3D Explainer Unlayer
@@ -24,7 +24,7 @@ Ketiga lapis (**Visual + Teks Layar + Kalimat Pertama**) wajib menghantam di **d
 
 ## 2. Rekayasa Retensi (Padat Tanpa Ekor Mati)
 
-- **Durasi target:** **25–35 detik** (±70–95 kata) untuk mekanisme padat (Jalur 1), dan **35–48 detik** untuk cerita situasional / *What If* bertahap (Jalur 2 & 3 — terbukti titik manis YouTube Shorts & Reels Kitabedah). Jangan memanjangkan video tanpa info baru, dan jangan memotong setengah matang jika cerita situasional butuh napas.
+- **Durasi target episode utama:** **50–70 detik** (±135–185 kata), keputusan Pak Ricko 23 Des 2026, untuk semua jalur. Standar kepadatan = video RAM (`unlayer/STANDAR.md`). Detik tambahan diisi jawaban atas keberatan penonton dan bukti bersumber; jangan diperlambat atau diulang.
 - **Mekanisme atau konflik inti terbuka ≤ detik ke-2.** Jangan tunggu detik ke-5 untuk X-ray/cutaway atau kejadian utama.
 - **Perubahan visual tiap 2–3 detik** (1,5–3 dtk di Jalur 3): sudut kamera bergeser, cutaway bergerak, karakter bereaksi, partikel/aliran muncul, atau label baru menyala — jangan ada gambar statis > 2,5 detik.
 - **Micro-payoff tiap 5–7 detik:** setiap 5–7 detik wajib ada 1 jawaban kecil, punchline visual, atau angka mengejutkan (sebab → akibat → *aha!* kecil) yang menjaga rasa penasaran sampai puncak di 75–85% video.

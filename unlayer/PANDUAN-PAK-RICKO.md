@@ -75,7 +75,7 @@ Bapak juga boleh memutuskan lewat Discord ("oke storyboard UNL-002 v02"). Pak As
 
 ## 7. Langkah pertama: pilot
 
-**Pilot** = 3 episode pertama (UNL-001 Moka Pot + 2 episode baru) yang dijalankan lewat alur kantor lengkap, dari ide sampai metrik 7 hari. Tujuannya menguji alur kerja dan biaya kuota, **bukan** menjadi patokan kualitas. Patokan kualitas tetap **Kitabedah**.
+**Pilot** = 3 episode pertama (UNL-001 Moka Pot + 2 episode baru) yang dijalankan lewat alur kantor lengkap, dari ide sampai metrik 7 hari. Tujuannya menguji alur kerja dan biaya kuota, **bukan** menjadi patokan kualitas. Standar kualitas = **video RAM** (`unlayer/STANDAR.md`).
 
 Yang perlu Bapak lakukan untuk memulai:
 1. Selesaikan bagian 1–3 (channel, pasang perubahan, kunci Gemini).

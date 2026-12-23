@@ -1,17 +1,18 @@
 #!/usr/bin/env node
-// banding.mjs: lembar banding berdampingan untuk review visual. Baris atas = video kita, baris di bawahnya = reel
-// Kitabedah (patokan kualitas, keputusan Pak Ricko 15 Des 2026). Tiap baris 6 frame pada posisi waktu yang sama
-// (1/12, 3/12, ... durasi), jadi pembuka dibanding pembuka dan momen wow dibanding momen wow.
-// Moka Pot TIDAK lagi dipakai sebagai pembanding: standarnya terlalu rendah.
-// Pakai: node produksi/banding.mjs <video.mp4> [--keluar <jpg>] [--acuan toren,matic,...]
-//   bawaan --keluar: banding-<nama video>.jpg di folder video; bawaan --acuan: semua reel di folder acuan.
+// banding.mjs: lembar banding berdampingan untuk review visual. Baris 1 = video kita, baris 2 = video standar RAM
+// (keputusan Pak Ricko 23 Des 2026, unlayer/STANDAR.md), sisanya video Hasyaapp sebagai arah gaya. Tiap baris 6 frame
+// pada posisi waktu yang sama (1/12, 3/12, ... durasi), jadi pembuka dibanding pembuka dan momen wow dibanding momen wow.
+// Pakai: node produksi/banding.mjs <video.mp4> [--keluar <jpg>] [--acuan ram,toren,...] [--lawan <versi-lama.mp4>]
+//   bawaan --keluar: banding-<nama video>.jpg di folder video; bawaan --acuan: semua video di folder acuan.
+//   --lawan: jajarkan hanya dengan versi terbaik sebelumnya; revisi yang lebih jelek tidak dipakai.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const W = 240, H = 426, N = 6;
-const ACUAN = process.env.UNLAYER_ACUAN ?? path.join(process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Kantor Ricko\\03 Unlayer', 'Acuan Kitabedah');
+const DRIVE = process.env.UNLAYER_DRIVE ?? 'G:\\My Drive\\Kantor Ricko\\03 Unlayer';
+const ACUAN = process.env.UNLAYER_ACUAN ? [process.env.UNLAYER_ACUAN] : [path.join(DRIVE, 'Acuan Unlayer'), path.join(DRIVE, 'Acuan Hasyaapp')];
 
 function jalankan(bin, args) {
   const r = spawnSync(bin, args, { encoding: 'utf8' });
@@ -37,21 +38,22 @@ function baris(video, keluar) {
 const argv = process.argv.slice(2), opsi = {};
 const pos = argv.filter((a, i) => !a.startsWith('--') && !argv[i - 1]?.startsWith('--'));
 argv.forEach((a, i) => { if (a.startsWith('--')) opsi[a.slice(2)] = argv[i + 1]; });
-if (pos.length !== 1) { console.error('Pakai: node produksi/banding.mjs <video.mp4> [--keluar <jpg>] [--acuan toren,matic,...]'); process.exit(2); }
+if (pos.length !== 1) { console.error('Pakai: node produksi/banding.mjs <video.mp4> [--keluar <jpg>] [--acuan ram,toren,...] [--lawan <versi-lama.mp4>]'); process.exit(2); }
 
 try {
   const video = path.resolve(pos[0]);
   if (!fs.existsSync(video)) throw new Error(`Video tidak ada: ${video}`);
-  const semua = fs.existsSync(ACUAN) ? fs.readdirSync(ACUAN).filter(f => /\.mp4$/i.test(f)).sort() : [];
-  const acuan = opsi.acuan ? semua.filter(f => opsi.acuan.split(',').some(k => f.includes(k.trim()))) : semua;
-  if (!acuan.length) throw new Error(`Reel acuan Kitabedah tidak ditemukan di ${ACUAN}${opsi.acuan ? ` (cocok dengan "${opsi.acuan}")` : ''}.`);
+  const semua = opsi.lawan ? [path.resolve(opsi.lawan)] : ACUAN.flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.mp4$/i.test(f)).sort().map(f => path.join(d, f)) : []);
+  if (opsi.lawan && !fs.existsSync(semua[0])) throw new Error(`Video tidak ada: ${semua[0]}`);
+  const acuan = opsi.acuan ? semua.filter(f => opsi.acuan.split(',').some(k => path.basename(f).includes(k.trim()))) : semua;
+  if (!acuan.length) throw new Error(`Video acuan tidak ditemukan di ${ACUAN.join(' atau ')}${opsi.acuan ? ` (cocok dengan "${opsi.acuan}")` : ''}.`);
   const keluar = path.resolve(opsi.keluar ?? path.join(path.dirname(video), `banding-${path.parse(video).name}.jpg`));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'banding-'));
   try {
-    const daftar = [video, ...acuan.map(f => path.join(ACUAN, f))];
+    const daftar = [video, ...acuan];
     const potong = daftar.map((f, i) => { const j = path.join(tmp, `${i}.jpg`); baris(f, j); return j; });
     jalankan('ffmpeg', ['-v', 'error', '-y', ...potong.flatMap(p => ['-i', p]), '-filter_complex', `vstack=inputs=${potong.length}`, '-q:v', '3', keluar]);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
-  console.log(`Lembar banding: ${keluar}\nBaris 1: ${path.basename(video)} (video kita)\n${acuan.map((f, i) => `Baris ${i + 2}: ${f}`).join('\n')}`);
-  console.log('Lihat gambarnya (Read), lalu tulis di review.md: di mana kita masih kalah dari Kitabedah (bentuk benda, cahaya, kedalaman, tulisan, manusia/dunia nyata) dan apa perbaikannya.');
+  console.log(`Lembar banding: ${keluar}\nBaris 1: ${path.basename(video)} (video kita)\n${acuan.map((f, i) => `Baris ${i + 2}: ${path.basename(f)}`).join('\n')}`);
+  console.log('Lihat gambarnya (Read), lalu tulis di review.md: di mana baris 1 jelas kalah dari baris 2 (bentuk benda, bahan, cahaya, kamera, tulisan) dan perbaikan terkecilnya. Aturan: unlayer/STANDAR.md.');
 } catch (e) { console.error(e.message); process.exit(1); }
