@@ -9,7 +9,7 @@
     "usahaCodex": "medium",
     "penjagaTaskControl": true,
     "channel": ["lobby", "produksi", "laporan-harian", "keuangan", "proyek-*"],
-    "perintahAwal": "Mulai shift: jalankan penjaga Task Control di latar belakang (lihat bagian Task Control di job description-mu), lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord."
+    "perintahAwal": "Mulai shift: jalankan penjaga Task Control di latar belakang (lihat bagian Task Control di job description-mu) dan penjaga interkom hybrid dengan Bash run_in_background: node ../../tools/interkom.mjs tunggu pak-asep, lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord."
   },
   {
     "id": "kokom",
@@ -37,7 +37,8 @@
     "mesin": "codex",
     "modelCodex": "gpt-6.3-astra",
     "usahaCodex": "high",
-    "channel": ["lobby", "produksi", "proyek-*"]
+    "channel": ["lobby", "produksi", "proyek-*"],
+    "perintahAwal": "Mulai shift: jalankan penjaga interkom hybrid di latar belakang dengan Bash run_in_background: node ../../tools/interkom.mjs tunggu joko, lalu tunggu kabar. Tidak perlu membalas apa pun ke Discord."
   },
   {
     "id": "neneng",
