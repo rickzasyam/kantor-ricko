@@ -90,6 +90,19 @@ test('persetujuan terikat versi, pindah tahap otomatis, permintaan baru menggant
   db.close()
 })
 
+test('oke final menutup permintaan lama yang masih menunggu, episode lain tidak tersentuh', () => {
+  const db = baruDb(), { id } = S.baru(db, { judul: 'Basi', oleh: 'ricko' }), lain = S.baru(db, { judul: 'Lain', oleh: 'ricko' }).id
+  S.mintaOke(db, id, 'storyboard', { versi: 'v03' }); S.mintaOke(db, lain, 'storyboard', { versi: 'v01' })
+  S.mintaOke(db, id, 'final', { versi: 'v10' }); S.putus(db, id, 'final', 'v10', 'revisi')
+  assert.equal(S.lihat(db, id).persetujuan.filter(p => p.status === 'menunggu').length, 1, 'revisi final tidak menutup apa-apa')
+  S.mintaOke(db, id, 'final', { versi: 'v11' }); S.putus(db, id, 'final', 'v11', 'setuju')
+  galat(() => S.putus(db, id, 'storyboard', 'v03', 'setuju'), /Tidak ada permintaan/)
+  assert.equal(S.oke(db, id, 'final'), 'v11')
+  assert.equal(S.lihat(db, id).episode.tahap, 'siap')
+  assert.equal(S.lihat(db, lain).persetujuan[0].status, 'menunggu')
+  db.close()
+})
+
 test('tayang ditolak sebelum gerbang final disetujui; metrik dan tahap divalidasi', () => {
   const db = baruDb(), { id } = S.baru(db, { judul: 'Tayang', oleh: 'ricko' })
   galat(() => S.setTayang(db, id, 'tiktok', { status: 'tayang' }), /belum disetujui/)

@@ -357,6 +357,9 @@ export function putus(db, id, gerbang, versi, keputusan, { catatan = '', oleh } 
     // Keputusan yang dicatat karyawan (dari Discord) sudah diketahui pencatatnya: penjaga tidak perlu
     // membangunkan Pak Asep lagi. Hanya keputusan Pak Ricko dari layar Studio yang dikabarkan.
     db.prepare('UPDATE persetujuan SET status = ?, diputus_oleh = ?, diputus = ?, catatan_putus = ?, dikabarkan = ? WHERE id = ?').run(keputusan, o, t, bersih(catatan), o === 'ricko' ? 0 : 1, p.id)
+    // Oke final menutup gerbang yang terlewat: kartu storyboard UNL-019 tetap di Needs you setelah videonya tayang,
+    // dan Approve di sana akan menarik episode kembali ke produksi (24 Des 2026).
+    if (gerbang === 'final' && keputusan === 'setuju') db.prepare("UPDATE persetujuan SET status = 'diganti' WHERE episode = ? AND status = 'menunggu'").run(e.id)
     tulisLog(db, e.id, o, `${gerbang} ${versi} = ${keputusan.toUpperCase()}${catatan ? '. ' + bersih(catatan) : ''}`)
     if (baruTahap) {
       db.prepare('UPDATE episode SET tahap = ?, diubah = ? WHERE id = ?').run(baruTahap, t, e.id)
