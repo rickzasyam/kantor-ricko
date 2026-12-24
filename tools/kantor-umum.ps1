@@ -117,8 +117,13 @@ function Test-SesiMenganggur([int]$SessionPid) {
   if (-not (Test-Path $f)) { return $false }
   try { $s = Get-Content $f -Raw | ConvertFrom-Json } catch { return $false }
   if ($s.status -eq 'idle') { return $true }
-  # Karyawan yang menjalankan penjaga di latar (unlayer.mjs / interkom.mjs tunggu) berstatus 'shell'.
-  if ($s.status -eq 'shell') { return [bool](@(Get-Karyawan @($s.name))[0].perintahAwal) }
+  # Status 'shell' = giliran selesai, perintah latar masih jalan. Kalau isinya hanya penjaga
+  # (unlayer.mjs / interkom.mjs tunggu), ia menganggur; selain itu (mis. render Joko) jangan diputus.
+  if ($s.status -eq 'shell') {
+    $kerja = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$SessionPid" | Where-Object {
+      $_.Name -match '^(bash|powershell|pwsh)\.exe$' -and $_.CommandLine -notmatch '(unlayer|interkom)\.mjs\W+tunggu' })
+    return ($kerja.Count -eq 0)
+  }
   return $false
 }
 
