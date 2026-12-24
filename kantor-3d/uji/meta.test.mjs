@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import http from 'node:http'
-import { execFile } from 'node:child_process'
+import { execFile, spawnSync } from 'node:child_process'
 import { promisify } from 'node:util'
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meta-uji-'))
@@ -88,7 +88,7 @@ fs.writeFileSync(video, Buffer.alloc(12345, 7))
 
 test('unggah Reels Instagram + Facebook: rupload dengan ukuran berkas utuh, tunggu selesai, kembalikan tautan', async () => {
   catat.unggah.length = 0
-  assert.deepEqual(await M.unggahKe('instagram', { video, caption: 'Halo' }), { id: 'M1', url: 'https://www.instagram.com/reel/abc/' })
+  assert.deepEqual(await M.unggahKe('instagram', { video, caption: 'Halo' }), { id: 'M1', url: 'https://www.instagram.com/reel/abc/', ringan: false })
   assert.deepEqual(await M.unggahKe('facebook', { video, caption: 'Halo' }), { id: 'V1', url: 'https://www.facebook.com/reel/V1' })
   assert.deepEqual(catat.unggah.map(u => [u.jalur, u.auth, u.offset, u.ukuran, u.panjang]), [
     ['/rupload/ig-api-upload/C1', 'OAuth TOKENHALAMAN', '0', '12345', 12345],
@@ -96,16 +96,28 @@ test('unggah Reels Instagram + Facebook: rupload dengan ukuran berkas utuh, tung
   await assert.rejects(M.unggahKe('youtube', { video, caption: 'x' }), /belum tersedia/)
 })
 
-test('Instagram menolak acak: coba ulang dengan wadah baru, menyerah setelah 5 kali dengan jalan keluar', async () => {
-  catat.unggah.length = 0
-  igGagal = 2
-  assert.deepEqual(await M.unggahKe('instagram', { video, caption: 'x' }), { id: 'M1', url: 'https://www.instagram.com/reel/abc/' })
-  assert.equal(catat.unggah.length, 3)
-  catat.unggah.length = 0
-  igGagal = 99
-  try { await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /Request processing failed \(5 kali berturut-turut\).*bukan file atau durasi.*Ujang memeriksa.*Jangan minta Pak Ricko/) }
-  finally { igGagal = 0 }
+const adaFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0
+test('Instagram menolak: ukuran penuh dicoba 2 kali, lalu versi 720p, menyerah setelah 5 kali dengan jalan keluar', { skip: !adaFfmpeg && 'butuh ffmpeg' }, async () => {
+  const asli = path.join(tmp, 'UNL-002_v01.mp4')
+  const b = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=1080x1920:r=30:d=0.5', '-f', 'lavfi', '-i', 'sine=d=0.5', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', asli], { encoding: 'utf8' })
+  assert.equal(b.status, 0, b.stderr)
+  const penuh = fs.statSync(asli).size, sisa = () => fs.readdirSync(os.tmpdir()).filter(f => f.startsWith('ig-720p-')).length, awal = sisa()
+  const coba = async gagal => { catat.unggah.length = 0; igGagal = gagal; try { return await M.unggahKe('instagram', { video: asli, caption: 'x' }) } finally { igGagal = 0 } }
+  const terbit = ringan => ({ id: 'M1', url: 'https://www.instagram.com/reel/abc/', ringan })
+  assert.deepEqual(await coba(1), terbit(false), 'gagal sekali di ambang: ukuran penuh tetap dipakai')
+  assert.deepEqual(catat.unggah.map(u => u.panjang), [penuh, penuh])
+  assert.deepEqual(await coba(2), terbit(true))
+  assert.deepEqual(catat.unggah.map(u => u.panjang === penuh), [true, true, false])
+  assert.equal(fs.statSync(asli).size, penuh, 'video yang di-oke tidak tersentuh')
+  await assert.rejects(coba(99), /Request processing failed \(5 kali berturut-turut, termasuk versi 720p\).*Ujang memeriksa.*Jangan minta Pak Ricko/)
   assert.equal(catat.unggah.length, 5)
+  assert.equal(sisa(), awal, 'berkas sementara dibersihkan')
+})
+
+test('versi 720p gagal dibuat: galatnya jelas dan tidak ada yang terbit', async () => {
+  catat.panggil.length = 0; igGagal = 99
+  try { await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /versi 720p gagal dibuat/) } finally { igGagal = 0 }
+  assert.ok(!catat.panggil.some(p => p.includes('media_publish')))
 })
 
 test('galat Meta tidak pernah memuat token', async () => {
