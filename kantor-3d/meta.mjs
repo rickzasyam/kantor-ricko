@@ -3,8 +3,10 @@
 // Token hanya dibaca/ditulis lewat kanal.mjs (folder rahasia); tidak pernah dicetak, dikirim ke browser,
 // atau masuk ke pesan galat. Alamat Meta bisa diganti env (KANTOR_META_GRAPH/_WWW/_RUPLOAD) untuk uji.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
 import { kredensial, ubahKanal } from './kanal.mjs'
 
 const VERSI = 'v26.0'
@@ -43,24 +45,34 @@ async function tunggu(cek, batasMs = 15 * 60e3) {
   }
 }
 
-const COBA_IG = 5
+const COBA_IG = 5, COBA_ASLI = 2
+
+/** Salinan 720p: isi, durasi, dan suara sama, lebih sedikit piksel untuk diproses Instagram. */
+function versiRingan(video, keluar) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-vf', "scale='min(720,iw)':-2:flags=lanczos", '-c:v', 'libx264', '-preset', 'medium', '-crf', '15',
+    '-maxrate', '10M', '-bufsize', '12M', '-g', '60', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-c:a', 'copy', '-movflags', '+faststart', keluar], { encoding: 'utf8', windowsHide: true })
+  if (r.status !== 0) throw new Error(`Instagram menolak video ukuran penuh, dan versi 720p gagal dibuat: ${(r.stderr || r.error?.message || '').trim()}`)
+}
 
 export async function unggahInstagram({ igUserId, token, video, caption }) {
-  const buf = fs.readFileSync(video)
-  // rupload Instagram kadang menolak berkas yang sama secara acak ("Request processing failed"): uji 15 Des 2026,
-  // file 48,5 dtk yang sama gagal 1 dari 3 kali, video 50 dtk lolos lalu gagal. Wadah yang ditolak tidak bisa
-  // dipakai lagi, jadi tiap percobaan membuat wadah baru (wadah yang tak diterbitkan hangus sendiri dalam 24 jam).
-  let wadah
+  let buf = fs.readFileSync(video), wadah, ringan = false
+  // rupload Instagram memproses video sebelum menjawab dan menyerah ("Request processing failed") kalau terlalu berat:
+  // piksel x durasi, bukan ukuran berkas. Uji 24 Des 2026 (1080p): 31 dtk lolos, 48 dtk di ambang (kadang lolos),
+  // 57 dtk selalu ditolak walau 5 Mbps; 57 dtk 720p selalu lolos. Jadi ukuran penuh dicoba dulu, lalu 720p.
+  // Wadah yang ditolak tidak bisa dipakai lagi: tiap percobaan membuat wadah baru (yang tak terbit hangus dalam 24 jam).
   for (let ke = 1; ; ke++) {
     wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true' } })
     try { await kirimBerkas(wadah.uri, token, buf); break } catch (e) {
       if (!/Request processing failed/.test(e.message)) throw e
-      if (ke === COBA_IG) throw new Error(`${e.message} (${COBA_IG} kali berturut-turut). Ini gangguan di server Instagram, bukan file atau durasi video. Jalankan unggah lagi 15-30 menit kemudian; kalau tetap gagal, Ujang memeriksa penyebabnya. Jangan minta Pak Ricko mengunggah manual.`)
-      await new Promise(r => setTimeout(r, JEDA() * 6))
+      if (ke === COBA_IG) throw new Error(`${e.message} (${COBA_IG} kali berturut-turut, termasuk versi 720p). Jalankan unggah lagi 15-30 menit kemudian; kalau tetap gagal, Ujang memeriksa penyebabnya. Jangan minta Pak Ricko mengunggah manual.`)
+      if (ke === COBA_ASLI) {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-720p-'))
+        try { versiRingan(video, path.join(dir, 'v.mp4')); buf = fs.readFileSync(path.join(dir, 'v.mp4')); ringan = true } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+      } else await new Promise(r => setTimeout(r, JEDA() * 6))
     }
   }
   await tungguWadah(wadah.id, token)
-  return terbitkan(igUserId, token, wadah.id)
+  return { ...await terbitkan(igUserId, token, wadah.id), ringan }
 }
 
 async function tungguWadah(id, token) {

@@ -185,7 +185,7 @@ async function jalankan() {
             S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, url: hasil.url, caption, berkas: video, catatan: `terunggah PRIVATE lewat API (${v}); Pak Ricko ubah ke Public di YouTube Studio`, oleh })
             console.log(`${k}: terunggah tapi PRIVATE ${hasil.url}. Minta Pak Ricko mengubahnya ke Public di YouTube Studio.`)
           } else {
-            S.setTayang(db, e.id, k, { status: 'tayang', jenis, hook, url: hasil.url, catatan: `otomatis lewat API (${v})`, oleh })
+            S.setTayang(db, e.id, k, { status: 'tayang', jenis, hook, url: hasil.url, catatan: `otomatis lewat API (${v}${hasil.ringan ? ', versi 720p' : ''})`, oleh })
             console.log(`${k}: tayang ${hasil.url}`)
           }
           } finally { lepas() }
