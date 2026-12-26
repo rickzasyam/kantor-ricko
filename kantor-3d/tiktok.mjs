@@ -63,7 +63,7 @@ export function potongan(ukuran) {
 }
 
 /** Kirim satu video ke draf TikTok. Hasil: { id, url: '', draf: true }. Caption ditulis Pak Ricko saat menekan Post. */
-export async function unggahKe(kanal, { video }) {
+export async function unggahKe(kanal, { video, terbit = () => {} }) {
   if (kanal !== 'tiktok') throw new Error(`Unggah otomatis belum tersedia untuk ${kanal}.`)
   const token = await aksesTiktok()
   const buf = fs.readFileSync(video)
@@ -75,11 +75,12 @@ export async function unggahKe(kanal, { video }) {
     const res = await fetch(data.upload_url, { method: 'PUT', body: buf.subarray(awal, akhir), headers: { 'Content-Type': 'video/mp4', 'Content-Range': `bytes ${awal}-${akhir - 1}/${buf.length}` } })
     if (res.status !== 201 && res.status !== 206) throw new Error(`TikTok (unggah potongan ${i + 1}/${total_chunk_count}): HTTP ${res.status}`)
   }
+  terbit()   // berkas lengkap di TikTok; draf yang tidak lengkap tidak pernah masuk inbox
   // Tunggu TikTok selesai memproses sampai video masuk inbox (maks. 10 menit)
   for (let n = 0; n < 120; n++) {
     const s = (await jsonAtauGalat(await api('/v2/post/publish/status/fetch/', token, { publish_id: data.publish_id }), 'TikTok (status)', token)).data ?? {}
     if (s.status === 'SEND_TO_USER_INBOX' || s.status === 'PUBLISH_COMPLETE') return { id: data.publish_id, url: '', draf: true }
-    if (s.status === 'FAILED') throw new Error(`TikTok menolak video: ${s.fail_reason ?? 'tanpa alasan'}`)
+    if (s.status === 'FAILED') throw Object.assign(new Error(`TikTok menolak video: ${s.fail_reason ?? 'tanpa alasan'}`), { ditolak: true })
     await new Promise(r => setTimeout(r, JEDA()))
   }
   throw new Error('TikTok: video belum selesai diproses setelah 10 menit. Cek inbox TikTok sebelum mencoba lagi.')

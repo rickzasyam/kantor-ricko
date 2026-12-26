@@ -74,6 +74,7 @@ if (perintah === 'siapkan') {
   S.mintaOke(db, e4, 'final', { versi: 'v03', oleh: 'pak-asep' }); S.putus(db, e4, 'final', 'v03', 'setuju', { oleh: 'ricko' })
   S.setTayang(db, e4, 'tiktok', { status: 'tayang', url: 'https://www.tiktok.com/@unlayer/video/1', oleh: 'neneng' })
   S.setTayang(db, e4, 'instagram', { status: 'dijadwalkan', waktu: '2026-07-02T19:00', oleh: 'neneng' })
+  S.setTayang(db, e4, 'facebook', { status: 'periksa', catatan: 'terkirim (v03), jawaban facebook belum tercatat', oleh: 'neneng' })
   S.setTayang(db, e4, 'youtube', { status: 'gagal', catatan: 'Upload ditolak', oleh: 'neneng' })
   // Ready to post di Home: draf TikTok (dicocokkan otomatis setelah di-Post) dan carousel yang diunggah manual
   S.setTayang(db, e4, 'tiktok', { status: 'dijadwalkan', jenis: 'cuplikan', caption: 'Bongkar #1: Kenapa panci presto bisa meledak?\n\nVersi lengkap di profil.\n\n#sains #fyp', durasi: 20.4, catatan: 'draf di inbox TikTok (v03); tempel caption lalu Post; Label: konten AI ✓ · konten komersial ✗', oleh: 'ujang' })

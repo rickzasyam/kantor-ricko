@@ -468,6 +468,32 @@ test('biaya API: token per episode, tarif menghitung ulang perkiraan, episode da
   assert.match(jalan().stdout, /2\.000\.000 token, ±Rp 200\.000/)
 })
 
+test('perlu diperiksa: hanya satu sesi boleh mengirim perintah terbit; yang tak kunjung jelas dikabarkan sekali per percobaan', () => {
+  const db = baruDb(), { id } = S.baru(db, { judul: 'Periksa', oleh: 'ricko' })
+  galat(() => S.setTayang(db, id, 'instagram', { status: 'periksa' }), /belum disetujui/)
+  S.mintaOke(db, id, 'final', { versi: 'v01' }); S.putus(db, id, 'final', 'v01', 'setuju', { oleh: 'ricko' })
+  const nanti = menit => new Date(Date.now() + menit * 60e3), kabar = menit => S.kabarBaru(db, nanti(menit)).filter(b => /unggahan/.test(b))
+  db.exec('UPDATE jadwal SET aktif = 0')
+  S.setTayang(db, id, 'instagram', { status: 'periksa' })
+  galat(() => S.setTayang(db, id, 'instagram', { status: 'periksa' }), /sudah terkirim/)      // sesi kedua kalah
+  S.setTayang(db, id, 'youtube', { status: 'tayang', url: 'https://y.example/1' })
+  galat(() => S.setTayang(db, id, 'youtube', { status: 'periksa' }), /sudah terkirim/)
+  assert.deepEqual(kabar(5), [], 'mungkin masih berjalan')
+  assert.match(kabar(21)[0], new RegExp(`Ujang.*${id} instagram`))
+  assert.deepEqual(kabar(22), [], 'sekali saja')
+  S.setTayang(db, id, 'instagram', { status: 'gagal' })
+  S.setTayang(db, id, 'instagram', { status: 'periksa' })                                     // dicek, lalu diulang
+  db.prepare("UPDATE tayang SET diunggah = ? WHERE kanal = 'instagram'").run(nanti(1).toISOString())
+  assert.equal(kabar(22).length, 1, 'percobaan baru dikabarkan lagi')
+  db.close()
+})
+
+test('hitungan kanal: hanya postingan utama yang tayang', async () => {
+  const { kanalTayang } = await import('../web/erp/angka.js')
+  const t = (kanal, status, jenis = 'utama', episode = 'UNL-001') => ({ episode, kanal, jenis, status })
+  assert.equal(kanalTayang([t('tiktok', 'tayang'), t('instagram', 'periksa'), t('youtube', 'tayang'), t('facebook', 'tayang', 'cuplikan'), t('facebook', 'tayang', 'utama', 'UNL-002')], 'UNL-001'), 2)
+})
+
 test('kunci unggah: sesi kedua ditolak selama kunci dipegang, kunci basi dibuka sendiri', () => {
   const lepas = S.kunciUnggah('UNL-900', 'instagram', 'carousel')
   assert.equal(typeof lepas, 'function')

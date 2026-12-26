@@ -17,6 +17,7 @@ process.env.KANTOR_META_JEDA = '5'
 
 // --- Graph API tiruan ---
 const catat = { unggah: [], panggil: [], foto: [], hapus: [], anak: [], carousel: null }
+let putus = () => false, statusFb = null   // putus(jalur, param) = koneksi ditutup tanpa jawaban; statusFb = status video FB pengganti
 let rusak = false, cekIg = 0, igGagal = 0   // igGagal = berapa unggahan IG berikutnya yang ditolak
 const tiruan = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), potong = []
@@ -25,6 +26,7 @@ const tiruan = http.createServer(async (req, res) => {
   const kirim = isi => { res.writeHead(isi.error ? 400 : 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(isi)) }
   const j = u.pathname.replace(/^\/graph\//, '')
   catat.panggil.push(`${req.method} ${j} ${p.get('access_token') ?? ''}`)
+  if (putus(j, p)) return req.socket.destroy()
   if (u.pathname.startsWith('/rupload/')) { catat.unggah.push({ jalur: u.pathname, auth: req.headers.authorization, offset: req.headers.offset, ukuran: req.headers.file_size, panjang: badan.length })
     if (igGagal > 0 && u.pathname.includes('ig-api-upload') && igGagal--) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ debug_info: { retriable: false, type: 'ProcessingFailedError', message: 'Request processing failed' } })) }
     return kirim({ success: true }) }
@@ -43,6 +45,7 @@ const tiruan = http.createServer(async (req, res) => {
   if (j === '222/media_publish') return kirim({ id: 'M1' })
   if (j === 'M1') return kirim({ permalink: 'https://www.instagram.com/reel/abc/' })
   if (j === '111/video_reels') return kirim(p.get('upload_phase') === 'start' ? { video_id: 'V1', upload_url: `${basis}/rupload/video-upload/V1` } : { success: p.get('video_state') === 'PUBLISHED' && !!p.get('description') })
+  if (j === 'V1' && statusFb) return kirim({ status: statusFb })
   if (j === 'V1') return kirim({ status: { video_status: 'ready', publishing_phase: { status: 'complete' } } })
   kirim({ error: { message: 'unknown ' + j } })
 })
@@ -144,6 +147,46 @@ test('perintah unggah: ditolak tanpa oke final, --coba menampilkan caption, ungg
   assert.equal(r.kode, 0, r.stderr); assert.match(r.stdout, /instagram: tayang https:\/\/www.instagram.com\/reel\/abc\//)
   assert.deepEqual(S.lihat(db, e.id).tayang.map(t => [t.kanal, t.status, t.url]), [['facebook', 'tayang', 'https://www.facebook.com/reel/V1'], ['instagram', 'tayang', 'https://www.instagram.com/reel/abc/']])
   assert.match((await jalankan('instagram')).stdout, /sudah terunggah \(tayang\), dilewati/)
+  db.close()
+})
+
+test('unggahan terputus: sesudah perintah terbit ditandai periksa dan tidak diulang; sebelum itu boleh langsung diulang', async () => {
+  const db = S.buka()
+  const e = S.baru(db, { judul: 'Putus', oleh: 'pak-asep' })
+  fs.writeFileSync(path.join(e.folder, 'ringkas-final-v02.md'), '# k')
+  S.mintaOke(db, e.id, 'final', { versi: 'v02', oleh: 'pak-asep' }); S.putus(db, e.id, 'final', 'v02', 'setuju', { oleh: 'ricko' })
+  fs.copyFileSync(video, path.join(e.folder, 'renders', `${e.id}_v02.mp4`))
+  fs.writeFileSync(path.join(e.folder, 'publish.md'), '## Instagram Reels\nCaption: IG cap\n## Facebook Reels\nCaption: FB cap\n')
+  const unggah = async k => { try { const r = await promisify(execFile)(process.execPath, [path.resolve(import.meta.dirname, '..', '..', 'tools', 'unlayer.mjs'), 'unggah', e.id, k, '--oleh', 'ujang'], { env: process.env }); return { kode: 0, ...r } } catch (x) { return { kode: x.code, stdout: x.stdout, stderr: x.stderr } } }
+  const baris = k => S.lihat(db, e.id).tayang.find(t => t.kanal === k), terbit = () => catat.panggil.filter(p => p.includes('media_publish')).length
+  try {
+    putus = j => j.startsWith('/rupload/')                       // video belum sampai: pasti belum tayang
+    assert.equal((await unggah('instagram')).kode, 1)
+    assert.equal(baris('instagram'), undefined, 'boleh langsung diulang')
+
+    for (const jawabanHilang of ['222/media_publish', 'M1']) {   // jawaban terbit hilang; terbit tapi tautannya gagal diambil
+      putus = j => j === jawabanHilang
+      const r = await unggah('instagram')
+      assert.equal(r.kode, 1); assert.match(r.stderr, /mungkin sudah tayang[\s\S]*--status tayang --url[\s\S]*--status gagal/)
+      assert.equal(baris('instagram').status, 'periksa')
+      assert.equal(S.lihat(db, e.id).episode.tahap, 'siap', 'belum terbukti tayang')
+      assert.ok(S.lihat(db, e.id).episode.nomor, 'nomor di caption yang mungkin sudah publik tidak boleh dipakai episode lain')
+      putus = () => false
+      const n = terbit()
+      assert.match((await unggah('instagram')).stdout, /mungkin sudah tayang/)
+      assert.equal(terbit(), n, 'tidak dikirim dua kali')
+      S.setTayang(db, e.id, 'instagram', { status: 'gagal', catatan: 'dicek, tidak ada di kanal', oleh: 'ujang' })
+    }
+    assert.match((await unggah('instagram')).stdout, /instagram: tayang/)
+
+    putus = (j, p) => j === '111/video_reels' && p.get('upload_phase') === 'finish'
+    assert.equal((await unggah('facebook')).kode, 1); assert.equal(baris('facebook').status, 'periksa')
+    putus = () => false
+    S.setTayang(db, e.id, 'facebook', { status: 'gagal', oleh: 'ujang' })
+    statusFb = { video_status: 'error', processing_phase: { status: 'error', error: { message: 'bad codec' } } }
+    assert.equal((await unggah('facebook')).kode, 1)
+    assert.deepEqual([baris('facebook').status, /bad codec/.test(baris('facebook').catatan)], ['gagal', true], 'ditolak tegas = tidak perlu dicek')
+  } finally { putus = () => false; statusFb = null }
   db.close()
 })
 
