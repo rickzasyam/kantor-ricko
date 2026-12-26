@@ -2,11 +2,12 @@
 // rincian kuota, aliran aktivitas, dan hitungan jadwal rutin berikutnya.
 import { h, ikon, pil, lalu, waktu, kosong, meter, jamMenit, HARI } from './ui.js'
 import { toko, namaOrang } from './data.js'
+import { kanalTayang } from './angka.js'
 import { statusKaryawan, kuotaHabis } from '../antarmuka.js'
 
 export const KANAL = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['facebook', 'Facebook']]
 export const JENIS_POSTING = { utama: 'Episode', cuplikan: 'Clip', fakta: 'Fact', carousel: 'Carousel' }
-export const STATUS_TAYANG = { belum: ['Not yet', 'mati'], dijadwalkan: ['Scheduled', 'biru'], tayang: ['Live', 'hijau'], gagal: ['Failed', 'merah'] }
+export const STATUS_TAYANG = { belum: ['Not yet', 'mati'], periksa: ['Unconfirmed', 'amber'], dijadwalkan: ['Scheduled', 'biru'], tayang: ['Live', 'hijau'], gagal: ['Failed', 'merah'] }
 
 // 5 kategori format konten Unlayer + pilar topik (ditampilkan di Home, Content, dan Production)
 export const FORMAT_EPISODE = {
@@ -34,6 +35,11 @@ export const labelPilar = pilar => PILAR_TOPIK[pilar] ?? (pilar || '')
 export const NADA_STATUS = { working: ['Working', 'hijau'], approval: ['Needs approval', 'amber'], waiting: ['Waiting', 'amber'], idle: ['Idle', 'abu'], sleeping: ['Asleep', 'biru'], off: ['Off duty', 'mati'] }
 export const NADA_TAHAP = { ide: 'abu', riset: 'biru', naskah: 'biru', storyboard: 'biru', produksi: 'biru', qc: 'biru', siap: 'hijau', tayang: 'hijau', evaluasi: 'abu', batal: 'merah' }
 export const labelTahap = id => toko.studio?.tahap.find(t => t.id === id)?.label ?? id
+/** "3 of 4 live": Published berarti sudah tayang di minimal satu kanal, belum tentu semuanya. */
+export const teksCakupan = id => `${kanalTayang(toko.studio.tayang, id)} of ${KANAL.length} live`
+export const pilTahap = e => [pil(labelTahap(e.tahap), NADA_TAHAP[e.tahap]), ['tayang', 'evaluasi'].includes(e.tahap) && h('small', 'redup cakupan', teksCakupan(e.id))]
+/** Keterangan satu baris tayang: waktunya, atau catatannya kalau belum ada waktu. */
+export const ketTayang = t => t?.waktu ? waktu(t.waktu) : t?.status === 'periksa' ? 'Sent ' + waktu(t.diunggah) : t?.catatan || ''
 
 /** Status karyawan: [kode, teks pil, nada, teks kegiatan (boleh kosong)]. */
 export function statusOrang(k) {

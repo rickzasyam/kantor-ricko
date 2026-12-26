@@ -54,7 +54,7 @@ function versiRingan(video, keluar) {
   if (r.status !== 0) throw new Error(`Instagram menolak video ukuran penuh, dan versi 720p gagal dibuat: ${(r.stderr || r.error?.message || '').trim()}`)
 }
 
-export async function unggahInstagram({ igUserId, token, video, caption }) {
+export async function unggahInstagram({ igUserId, token, video, caption, terbit }) {
   let buf = fs.readFileSync(video), wadah, ringan = false
   // rupload Instagram memproses video sebelum menjawab dan menyerah ("Request processing failed") kalau terlalu berat:
   // piksel x durasi, bukan ukuran berkas. Uji 24 Des 2026 (1080p): 31 dtk lolos, 48 dtk di ambang (kadang lolos),
@@ -72,6 +72,7 @@ export async function unggahInstagram({ igUserId, token, video, caption }) {
     }
   }
   await tungguWadah(wadah.id, token)
+  terbit()
   return { ...await terbitkan(igUserId, token, wadah.id), ringan }
 }
 
@@ -104,7 +105,7 @@ async function fotoTitipan(pageId, token, file) {
 // Instagram hanya menerima gambar lewat alamat internet umum (image_url) dan menjemputnya sendiri; gambar tidak bisa
 // dikirim dari PC seperti video. Kantor sengaja tertutup, jadi slide dititipkan dulu sebagai foto Page yang tidak
 // diterbitkan, Instagram menjemputnya dari CDN Facebook, lalu titipan dihapus (diuji 15 Des 2026, PNG 1080x1350).
-export async function unggahCarouselInstagram({ igUserId, token, pageId, pageToken, gambar, caption }) {
+export async function unggahCarouselInstagram({ igUserId, token, pageId, pageToken, gambar, caption, terbit }) {
   if (gambar.length < 2 || gambar.length > 10) throw new Error('Carousel Instagram butuh 2-10 gambar.')
   const titipan = []
   try {
@@ -118,28 +119,32 @@ export async function unggahCarouselInstagram({ igUserId, token, pageId, pageTok
     for (const id of anak) await tungguWadah(id, token)
     const wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'CAROUSEL', children: anak.join(','), caption } })
     await tungguWadah(wadah.id, token)
+    terbit()
     return await terbitkan(igUserId, token, wadah.id)
   } finally {
     for (const id of titipan) await graf(id, { metode: 'DELETE', token: pageToken }).catch(() => {})   // titipan tidak dibutuhkan lagi
   }
 }
 
-export async function unggahFacebook({ pageId, token, video, caption }) {
+export async function unggahFacebook({ pageId, token, video, caption, terbit }) {
   const buf = fs.readFileSync(video)
   const awal = await graf(`${pageId}/video_reels`, { metode: 'POST', token, param: { upload_phase: 'start' } })
   await kirimBerkas(awal.upload_url, token, buf)
+  terbit()
   await graf(`${pageId}/video_reels`, { metode: 'POST', token, param: { upload_phase: 'finish', video_id: awal.video_id, video_state: 'PUBLISHED', description: caption } })
   await tunggu(async () => {
     const st = (await graf(awal.video_id, { token, param: { fields: 'status' } })).status ?? {}
     const salah = [st.uploading_phase, st.processing_phase, st.publishing_phase].find(f => f?.status === 'error')
-    if (salah || st.video_status === 'error') throw new Error(`Facebook menolak video: ${salah?.error?.message ?? st.video_status}`)
+    if (salah || st.video_status === 'error') throw Object.assign(new Error(`Facebook menolak video: ${salah?.error?.message ?? st.video_status}`), { ditolak: true })
     return st.publishing_phase?.status === 'complete'
   })
   return { id: awal.video_id, url: `https://www.facebook.com/reel/${awal.video_id}` }
 }
 
-/** Unggah ke satu kanal Meta memakai kredensial yang disimpan tombol Connect. */
-export async function unggahKe(kanal, { video, caption, gambar }) {
+/** Unggah ke satu kanal Meta memakai kredensial yang disimpan tombol Connect.
+ *  terbit() dipanggil tepat sebelum perintah yang membuat postingan publik (sama di youtube.mjs dan tiktok.mjs): galat sesudahnya
+ *  berarti "mungkin sudah tayang", kecuali galat bertanda ditolak (kanal menjawab tegas bahwa videonya ditolak). */
+export async function unggahKe(kanal, { video, caption, gambar, terbit = () => {} }) {
   if (kanal === 'instagram') {
     const k = kredensial('instagram')
     if (!k.ig_user_id || !k.access_token) throw new Error('Instagram belum tersambung: Pak Ricko perlu klik Connect di kartu Facebook, halaman Channels.')
@@ -147,14 +152,14 @@ export async function unggahKe(kanal, { video, caption, gambar }) {
     if (gambar) {
       const f = kredensial('facebook')
       if (!f.page_id || !f.page_access_token) throw new Error('Carousel butuh Page Facebook tersambung (tempat titipan foto): Pak Ricko perlu klik Connect di kartu Facebook, halaman Channels.')
-      return unggahCarouselInstagram({ igUserId: k.ig_user_id, token: k.access_token, pageId: f.page_id, pageToken: f.page_access_token, gambar, caption })
+      return unggahCarouselInstagram({ igUserId: k.ig_user_id, token: k.access_token, pageId: f.page_id, pageToken: f.page_access_token, gambar, caption, terbit })
     }
-    return unggahInstagram({ igUserId: k.ig_user_id, token: k.access_token, video, caption })
+    return unggahInstagram({ igUserId: k.ig_user_id, token: k.access_token, video, caption, terbit })
   }
   if (kanal === 'facebook') {
     const k = kredensial('facebook')
     if (!k.page_id || !k.page_access_token) throw new Error('Facebook belum tersambung: Pak Ricko perlu klik Connect di kartu Facebook, halaman Channels.')
-    return unggahFacebook({ pageId: k.page_id, token: k.page_access_token, video, caption })
+    return unggahFacebook({ pageId: k.page_id, token: k.page_access_token, video, caption, terbit })
   }
   throw new Error(`Unggah otomatis belum tersedia untuk ${kanal}.`)
 }

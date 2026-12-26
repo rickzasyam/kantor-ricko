@@ -4,7 +4,7 @@
 import { h, ikon, pil, lalu, waktu, tanggal, keTanggal, angka, panel, kosong, memuat, galat, avatar, lencana, kabar, segmen, gambarSaatAman, barisPath, ukuranBerkas } from './ui.js'
 import { toko, api, ambil, segarkanStudio, namaOrang, menunggu } from './data.js'
 import { kartuPersetujuan, barisKeputusan, GERBANG } from './persetujuan.js'
-import { NADA_TAHAP, labelTahap, KANAL, STATUS_TAYANG, JENIS_POSTING, FORMAT_EPISODE, pilFormat, labelPilar, daftarAktivitas, berikutnya, teksJadwal, teksKapan } from './bersama.js'
+import { labelTahap, pilTahap, teksCakupan, ketTayang, KANAL, STATUS_TAYANG, JENIS_POSTING, FORMAT_EPISODE, pilFormat, labelPilar, daftarAktivitas, berikutnya, teksJadwal, teksKapan } from './bersama.js'
 import { bukaBerkas, ikonBerkas } from './penampil.js'
 
 const TAB = [['', 'Episodes'], ['publishing', 'Publishing'], ['schedule', 'Schedule'], ['activity', 'Activity']]
@@ -70,7 +70,7 @@ export function pasang(wadah, rute, ctx) {
           h('td', '', h('a', { class: 'ep-id', href: '#/production/' + e.id + (tahap ? '?tahap=' + tahap : '') }, e.id)),
           h('td', 'sel-judul', h('b', '', e.judul), e.topik && h('span', '', e.topik)),
           h('td', 'nowrap', pilFormat(e.format) ?? h('span', 'redup', '—')),
-          h('td', '', pil(labelTahap(e.tahap), NADA_TAHAP[e.tahap])),
+          h('td', 'nowrap', pilTahap(e)),
           h('td', '', e.pic ? h('span', 'orang', avatar(e.pic, namaOrang(e.pic), 20), namaOrang(e.pic)) : h('span', 'redup', 'Unassigned')),
           h('td', 'angka', e.versi || '—'),
           h('td', { class: telat ? 'telat nowrap' : 'nowrap', 'data-tip': telat ? 'Overdue' : null }, t ? [tanggal(t), telat && h('span', 'sr', ' (overdue)')] : h('span', 'redup', '—')),
@@ -116,10 +116,10 @@ export function pasang(wadah, rute, ctx) {
     const turunan = s.tayang.filter(x => x.episode === id && (x.jenis ?? 'utama') !== 'utama')
     const baris = [...KANAL.map(([k, nama]) => [nama, s.tayang.find(x => x.episode === id && x.kanal === k && (x.jenis ?? 'utama') === 'utama')]),
       ...turunan.map(t => [`${KANAL.find(([k]) => k === t.kanal)?.[1] ?? t.kanal} · ${JENIS_POSTING[t.jenis] ?? t.jenis}`, t])]
-    akar.append(bagianDetail('Publishing', h('ul', 'kanal-mini', baris.map(([nama, t]) => {
+    akar.append(bagianDetail(`Publishing · ${teksCakupan(id)}`, h('ul', 'kanal-mini', baris.map(([nama, t]) => {
       const [teks, nada] = STATUS_TAYANG[t?.status ?? 'belum']
       return h('li', '', h('span', 'kanal-nama', nama), pil(teks, nada),
-        h('span', 'redup kecil', t?.waktu ? waktu(t.waktu) : t?.catatan || ''),
+        h('span', 'redup kecil', ketTayang(t)),
         /^https?:\/\//i.test(t?.url ?? '') ? h('a', { class: 'tombol ikon-saja hantu kecil', href: t.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Open on ${nama}`, 'data-tip': t.url }, ikon('external', 14)) : h('span'))
     }))))
 
@@ -157,10 +157,10 @@ export function pasang(wadah, rute, ctx) {
       h('thead', '', h('tr', '', h('th', { scope: 'col' }, 'Episode'), h('th', { scope: 'col' }, 'Stage'), KANAL.map(([, n]) => h('th', { scope: 'col' }, n)))),
       h('tbody', '', eps.map(e => h('tr', '',
         h('td', 'sel-judul', h('a', { class: 'ep-id', href: '#/production/' + e.id }, e.nomor ? `#${e.nomor} · ${e.id}` : e.id), h('b', '', e.judul)),
-        h('td', '', pil(labelTahap(e.tahap), NADA_TAHAP[e.tahap])),
+        h('td', 'nowrap', pilTahap(e)),
         KANAL.map(([k, nama]) => {
           const t = s.tayang.find(x => x.episode === e.id && x.kanal === k && (x.jenis ?? 'utama') === 'utama'), [teks, nada] = STATUS_TAYANG[t?.status ?? 'belum']
-          const ket = t?.waktu ? waktu(t.waktu) : t?.catatan || ''
+          const ket = ketTayang(t)
           return h('td', '', h('div', 'sel-tayang', /^https?:\/\//i.test(t?.url ?? '') ? h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${e.id} on ${nama}: ${teks}`, 'data-tip': t.url }, pil(teks, nada)) : pil(teks, nada), ket && h('small', 'redup', ket)))
         })))))))
     isi.append(p.akar)

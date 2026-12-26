@@ -147,6 +147,7 @@ export function pasang(wadah, rute, ctx) {
   }
   function petunjuk(t) {
     if (t.status === 'gagal') return t.catatan || 'Upload failed.'
+    if (t.status === 'periksa') return `Sent to ${namaKanal[t.kanal]}${t.diunggah ? ' ' + waktu(t.diunggah) : ''}, not confirmed yet. ` + (t.kanal === 'tiktok' ? "If it's in your drafts, paste the caption and post it." : 'The team checks the channel before sending it again.')
     if (t.kanal === 'tiktok' && t.status === 'dijadwalkan') return `In your TikTok drafts${t.diunggah ? ' since ' + waktu(t.diunggah) : ''}. Paste the caption and post it; it's picked up here on its own.`
     if (t.kanal === 'youtube' && t.status === 'dijadwalkan') return 'Uploaded as private. Set it to Public in YouTube Studio, then press Done.'
     if (t.status === 'dijadwalkan') return `Scheduled${t.waktu ? ' for ' + waktu(t.waktu) : ''}. Press Done and paste the link once it is live.`
@@ -168,7 +169,7 @@ export function pasang(wadah, rute, ctx) {
       aksi.append(tombol('Done', { ikon: 'check', kelas: 'kecil', tip: 'I posted it: paste the link', onclick: () => { isian = kunci(t); ulangSiap() } }))
     }
     // baris "Label:" dari publish.md (konten AI / komersial) yang ikut dicatat saat draf dikirim
-    const label = t.status === 'dijadwalkan' && /Label:/.test(t.catatan) ? 'Labels: ' + t.catatan.replace(/^.*Label:\s*/, '') : ''
+    const label = ['dijadwalkan', 'periksa'].includes(t.status) && /Label:/.test(t.catatan) ? 'Labels: ' + t.catatan.replace(/^.*Label:\s*/, '') : ''
     return h('li', { class: 'siap-baris' + (t.status === 'gagal' ? ' gagal' : '') },
       h('div', 'siap-teks', judulPosting(t, s), h('small', '', petunjuk(t)), label && h('small', 'redup', label),
         t.berkas && !bisaDibuka(t.berkas) && barisPath(t.berkas, 'Copy folder path')), aksi)
@@ -178,10 +179,10 @@ export function pasang(wadah, rute, ctx) {
     if (!s) { tandaSiap = null; siap.isi.textContent = ''; return siap.isi.append(toko.studioGalat ? galat(toko.studioGalat, segarkanStudio) : memuat(3)) }
     const aktif = new Set(s.episode.filter(e => e.tahap !== 'batal').map(e => e.id)), hari = Date.now() - 864e5
     const milik = s.tayang.filter(t => aktif.has(t.episode))
-    const tugas = milik.filter(t => t.status === 'dijadwalkan' || t.status === 'belum'), gagal = milik.filter(t => t.status === 'gagal')
+    const tugas = milik.filter(t => t.status === 'dijadwalkan' || t.status === 'belum'), gagal = milik.filter(t => t.status === 'gagal'), periksa = milik.filter(t => t.status === 'periksa')
     const baru = milik.filter(t => t.status === 'tayang' && Date.parse(t.waktu) >= hari).sort((a, b) => Date.parse(b.waktu) - Date.parse(a.waktu))
     const cek = s.cekTiktok ?? {}
-    const tanda = JSON.stringify([tugas, gagal, baru.map(kunci), cek, isian])
+    const tanda = JSON.stringify([tugas, gagal, periksa, baru.map(kunci), cek, isian])
     if (tanda === tandaSiap) return
     gambarSaatAman(siap.isi, () => {
       tandaSiap = tanda
@@ -191,9 +192,9 @@ export function pasang(wadah, rute, ctx) {
       if (cek.galat) siap.kanan.append(h('span', { class: 'kecil teks-merah', 'data-tip': cek.galat }, "Can't check TikTok"))
       else if (cek.waktu) siap.kanan.append(h('span', 'redup kecil', 'TikTok checked ' + lalu(Date.parse(cek.waktu))))
       siap.isi.textContent = ''
-      if (!tugas.length && !gagal.length && !baru.length) return siap.isi.append(kosong('Nothing to post', 'TikTok drafts, manual uploads, and failed posts show up here.', { ikon: 'kirim' }))
+      if (!tugas.length && !gagal.length && !periksa.length && !baru.length) return siap.isi.append(kosong('Nothing to post', 'TikTok drafts, manual uploads, and failed posts show up here.', { ikon: 'kirim' }))
       const kelompok = (judul, daftar) => daftar.length ? h('div', 'siap-kelompok', h('h3', '', judul), h('ul', 'siap-daftar', daftar.map(t => barisSiap(t, s)))) : ''
-      siap.isi.append(kelompok('Your turn', tugas), kelompok('Failed', gagal))
+      siap.isi.append(kelompok('Your turn', tugas), kelompok('Unconfirmed', periksa), kelompok('Failed', gagal))
       if (baru.length) siap.isi.append(h('div', 'siap-kelompok', h('h3', '', 'Posted, last 24 hours'), h('ul', 'siap-baru', baru.map(t => h('li', '',
         /^https:\/\//.test(t.url) ? h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer' }, namaPosting(t)) : namaPosting(t),
         h('span', 'redup', ` · ${t.episode} · ${lalu(Date.parse(t.waktu))}`))))))

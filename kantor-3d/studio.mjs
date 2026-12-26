@@ -21,7 +21,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const dirKantor = () => process.env.KANTOR_DIR ?? path.join(os.homedir(), '.kantor-ricko')
 
 // Kunci unggah lintas proses: berkas dibuat eksklusif ('wx'); mengembalikan fungsi pelepas, atau null kalau sudah dipegang sesi lain.
-// shortcut: kunci macet dianggap basi setelah umurMaks lalu dibuka sendiri; dua sesi yang membuka kunci basi di detik yang sama bisa lolos bersamaan.
+// shortcut: kunci macet dianggap basi setelah umurMaks lalu dibuka sendiri; dua sesi yang membuka kunci basi di detik yang sama bisa lolos bersamaan (lalu disaring setTayang 'periksa').
 export function kunciUnggah(id, kanal, jenis, umurMaks = 15 * 60e3) {
   const dir = path.join(dirKantor(), 'kunci'), file = path.join(dir, `unggah-${id}-${kanal}-${jenis}.lock`)
   fs.mkdirSync(dir, { recursive: true })
@@ -42,7 +42,10 @@ export const TAHAP = [['ide', 'Idea'], ['riset', 'Research'], ['naskah', 'Script
 export const GERBANG = ['topik', 'storyboard', 'final']
 export const KEPUTUSAN = ['setuju', 'revisi', 'tolak']
 export const KANAL = ['tiktok', 'instagram', 'youtube', 'facebook']
-export const STATUS_TAYANG = ['belum', 'dijadwalkan', 'tayang', 'gagal']
+// periksa = perintah terbit sudah dikirim tapi jawabannya belum tercatat: mungkin sudah tayang, jangan diunggah ulang sebelum kanalnya dicek.
+export const STATUS_TAYANG = ['belum', 'periksa', 'dijadwalkan', 'tayang', 'gagal']
+export const TERKIRIM = ['periksa', 'dijadwalkan', 'tayang']
+const MENIT_PERIKSA = 20   // lebih lama dari unggahan normal (Facebook ditunggu sampai 15 menit)
 // Strategi follower (14 Des 2026): satu episode dipecah jadi beberapa postingan; carousel hanya Instagram.
 export const JENIS_POSTING = ['utama', 'cuplikan', 'fakta', 'carousel']
 export const TARGET_FOLLOWER = { tiktok: 600, instagram: 1000 }
@@ -388,7 +391,7 @@ const jenisSah = (jenis, kanal) => {
 export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', url = '', waktu = '', catatan = '', caption = '', berkas = '', durasi = null, tipeHook = '', detikMekanisme = null, polaPenutup = '', hipotesis = '', oleh } = {}) {
   const e = ambilEpisode(db, id)
   pilih(kanal, KANAL, 'Kanal'); pilih(status, STATUS_TAYANG, 'Status'); jenisSah(jenis, kanal)
-  if ((status === 'dijadwalkan' || status === 'tayang') && !oke(db, e.id, 'final')) throw new Error(`${e.id} belum disetujui Pak Ricko di gerbang final: tidak boleh ${status}.`)
+  if (TERKIRIM.includes(status) && !oke(db, e.id, 'final')) throw new Error(`${e.id} belum disetujui Pak Ricko di gerbang final: tidak boleh ${status}.`)
   if (waktu && Number.isNaN(Date.parse(waktu))) throw new Error('Waktu harus berformat ISO, mis. 2026-07-01T19:00.')
   if (!waktu && status === 'tayang') waktu = iso()
   if (durasi !== null && !(Number(durasi) > 0)) throw new Error('Durasi harus angka detik.')
@@ -398,6 +401,11 @@ export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', u
   // caption disimpan utuh (baris baru dipertahankan) supaya bisa disalin Pak Ricko dari Home
   const teksCaption = String(caption ?? '').trim().slice(0, 5000)
   transaksi(db, () => {
+    // dicek di dalam transaksi: dari dua sesi yang sama-sama sampai di sini, hanya satu yang boleh mengirim perintah terbit
+    if (status === 'periksa') {
+      const ada = db.prepare('SELECT status FROM tayang WHERE episode = ? AND kanal = ? AND jenis = ?').get(e.id, kanal, jenis)?.status
+      if (TERKIRIM.includes(ada)) throw new Error(`${e.id} ${kanal} ${jenis} sudah terkirim (${ada}): tidak dikirim lagi.`)
+    }
     db.prepare(`INSERT INTO tayang(episode, kanal, jenis, status, url, waktu, catatan, hook, caption, berkas, durasi, diunggah, tipe_hook, detik_mekanisme, pola_penutup, hipotesis) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(episode, kanal, jenis) DO UPDATE SET status = excluded.status, url = excluded.url, waktu = excluded.waktu, catatan = excluded.catatan,
         hook = CASE WHEN excluded.hook = '' THEN tayang.hook ELSE excluded.hook END,
@@ -410,11 +418,11 @@ export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', u
         pola_penutup = CASE WHEN excluded.pola_penutup = '' THEN tayang.pola_penutup ELSE excluded.pola_penutup END,
         hipotesis = CASE WHEN excluded.hipotesis = '' THEN tayang.hipotesis ELSE excluded.hipotesis END`)
       .run(e.id, kanal, jenis, status, bersih(url), waktu, bersih(catatan), bersih(hook), teksCaption, String(berkas ?? '').trim(),
-        durasi === null ? null : Number(durasi), status === 'dijadwalkan' ? iso() : '',
+        durasi === null ? null : Number(durasi), status === 'dijadwalkan' || status === 'periksa' ? iso() : '',
         th, detikMekanisme === null ? null : Number(detikMekanisme), bersih(polaPenutup), bersih(hipotesis))
     tulisLog(db, e.id, pelaku(oleh), `${kanal}${jenis === 'utama' ? '' : ' ' + jenis}: ${status}${url ? ' ' + bersih(url) : ''}`)
-    // postingan utama pertama yang terunggah memberi episode nomor tayang publik berikutnya
-    if (jenis === 'utama' && (status === 'tayang' || status === 'dijadwalkan') && e.nomor == null) {
+    // postingan utama pertama yang terkirim memberi episode nomor tayang publik berikutnya
+    if (jenis === 'utama' && TERKIRIM.includes(status) && e.nomor == null) {
       const n = nomorTayang(db, e.id)
       db.prepare('UPDATE episode SET nomor = ? WHERE id = ?').run(n, e.id)
       tulisLog(db, e.id, pelaku(oleh), `Nomor tayang: Bongkar #${n}`)
@@ -425,6 +433,13 @@ export function setTayang(db, id, kanal, { status, jenis = 'utama', hook = '', u
       tulisLog(db, e.id, pelaku(oleh), 'Tahap siap -> tayang (postingan utama pertama tayang)')
     }
   })
+}
+
+/** Langkah untuk postingan berstatus periksa. */
+export function caraPeriksa({ episode, kanal, jenis }) {
+  const perintah = `node ../../tools/unlayer.mjs tayang ${episode} ${kanal}${jenis === 'utama' ? '' : ' --jenis ' + jenis} --status`
+  if (kanal === 'tiktok') return `TikTok sudah menerima videonya tapi belum memastikan drafnya masuk. Kirim caption ke Pak Ricko seperti biasa; setelah ia menekan Post, tayangnya tercatat sendiri. Kalau ia bilang drafnya tidak ada: ${perintah} gagal, lalu unggah lagi.`
+  return `Jawaban ${kanal} hilang, jadi postingan ini mungkin sudah tayang. Jangan unggah ulang sebelum membuka akun ${kanal} Unlayer. Kalau ada: ${perintah} tayang --url <link>. Kalau tidak ada: ${perintah} gagal --catatan "dicek, tidak ada di kanal", lalu unggah lagi.`
 }
 
 // Teks dibandingkan tanpa huruf besar, tanda baca, dan spasi: Pak Ricko menempel caption di aplikasi, kadang sedikit diubah.
@@ -474,8 +489,8 @@ export function durasiMp4(file) {
   } finally { fs.closeSync(fd) }
 }
 
-/** Draf TikTok yang menunggu Pak Ricko menekan Post (dicek otomatis oleh server Kantor 3D). */
-export const drafTiktok = db => db.prepare("SELECT * FROM tayang WHERE kanal = 'tiktok' AND status = 'dijadwalkan'").all()
+/** Draf TikTok yang menunggu Pak Ricko menekan Post, termasuk yang belum dipastikan TikTok (dicek otomatis oleh server Kantor 3D). */
+export const drafTiktok = db => db.prepare("SELECT * FROM tayang WHERE kanal = 'tiktok' AND status IN ('dijadwalkan','periksa')").all()
 
 /** Catat video TikTok yang ditemukan di akun sebagai tayang; kembalikan jumlahnya. */
 export function catatTiktokDitemukan(db, video) {
@@ -789,6 +804,11 @@ export function kabarBaru(db, sekarang = new Date()) {
     // penanda atomik: kalau dua penjaga berpapasan, hanya satu yang menang
     if (db.prepare('UPDATE persetujuan SET dikabarkan = 1 WHERE id = ? AND dikabarkan = 0').run(p.id).changes !== 1) continue
     baris.push(`Keputusan Pak Ricko: ${p.episode} ${p.gerbang} ${p.versi} = ${p.status.toUpperCase()}.${p.catatan_putus ? ' Catatan: ' + p.catatan_putus : ''}`)
+  }
+  // sesi pengunggah bisa mati di tengah jalan (PC padam), jadi yang tak kunjung jelas dikabarkan di sini; jadwal_id 0 = penanda "sudah dikabarkan"
+  for (const t of db.prepare("SELECT * FROM tayang WHERE status = 'periksa' AND diunggah < ?").all(new Date(sekarang - MENIT_PERIKSA * 60e3).toISOString())) {
+    if (db.prepare('INSERT OR IGNORE INTO jalan_jadwal(jadwal_id, slot, waktu) VALUES (0,?,?)').run(`periksa ${t.episode} ${t.kanal} ${t.jenis} ${t.diunggah}`, iso()).changes !== 1) continue
+    baris.push(`Tugas untuk ${namaKaryawan('ujang')} (unggahan perlu diperiksa): ${t.episode} ${t.kanal}${t.jenis === 'utama' ? '' : ' ' + t.jenis}. ${caraPeriksa(t)}`)
   }
   const menitIni = sekarang.getHours() * 60 + sekarang.getMinutes(), hariIni = String(sekarang.getDay() || 7), tgl = tglLokal(sekarang)
   for (const j of db.prepare('SELECT * FROM jadwal WHERE aktif = 1 ORDER BY id').all()) {

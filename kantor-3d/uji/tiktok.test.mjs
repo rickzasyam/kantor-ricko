@@ -17,7 +17,7 @@ process.env.KANTOR_TIKTOK_JEDA = '1'
 
 // --- TikTok tiruan: refresh token berputar (yang lama mati setelah dipakai), unggah per potongan ---
 const catat = { init: [], potong: [], status: 0 }
-let refreshSah = 'SEGAR1', nomor = 1, gagal = null, videoAkun = []
+let refreshSah = 'SEGAR1', nomor = 1, gagal = null, macet = false, videoAkun = []
 const tiruan = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), potong = []
   for await (const c of req) potong.push(c)
@@ -50,6 +50,7 @@ const tiruan = http.createServer(async (req, res) => {
   if (u.pathname === '/v2/post/publish/status/fetch/') {
     catat.status++
     if (gagal) return ok({ status: 'FAILED', fail_reason: gagal })
+    if (macet) return ok({ status: 'PROCESSING_UPLOAD' })
     return ok({ status: catat.status % 2 ? 'PROCESSING_UPLOAD' : 'SEND_TO_USER_INBOX' })
   }
   kirim({ error: { code: 'not_found', message: u.pathname } }, 404)
@@ -141,6 +142,26 @@ test('server menemukan draf yang sudah di-Post Pak Ricko di akun TikTok dan menc
     assert.deepEqual([t.status, t.url, t.caption.slice(0, 10)], ['tayang', 'https://www.tiktok.com/@unlayer.id/video/7001', 'Bongkar #1'])
     assert.equal(r.cekTiktok.galat, '')
   } finally { sv.tutup(); delete process.env.KANTOR_TIKTOK_CEK; db.close() }
+})
+
+test('TikTok tidak memastikan drafnya: ditandai periksa lengkap dengan caption, dan tetap ditemukan otomatis setelah di-Post', async () => {
+  const db = S.buka()
+  const e = S.baru(db, { judul: 'Macet', oleh: 'pak-asep' })
+  fs.writeFileSync(path.join(e.folder, 'ringkas-final-v02.md'), '# k')
+  S.mintaOke(db, e.id, 'final', { versi: 'v02', oleh: 'pak-asep' }); S.putus(db, e.id, 'final', 'v02', 'setuju', { oleh: 'ricko' })
+  fs.copyFileSync(video, path.join(e.folder, 'renders', `${e.id}_v02.mp4`))
+  fs.writeFileSync(path.join(e.folder, 'publish.md'), '## TikTok\nCaption: Kenapa jalan cepat berlubang?\n')
+  const jalankan = async () => { try { const r = await promisify(execFile)(process.execPath, [path.resolve(import.meta.dirname, '..', '..', 'tools', 'unlayer.mjs'), 'unggah', e.id, 'tiktok', '--oleh', 'ujang'], { env: process.env }); return { kode: 0, ...r } } catch (x) { return { kode: x.code, stdout: x.stdout, stderr: x.stderr } } }
+  const baris = () => S.lihat(db, e.id).tayang[0]
+  gagal = 'duration_check_failed'
+  try { assert.equal((await jalankan()).kode, 1) } finally { gagal = null }
+  assert.deepEqual([baris().status, /duration_check_failed/.test(baris().catatan)], ['gagal', true])
+  macet = true
+  try { assert.match((await jalankan()).stderr, /Kirim caption/) } finally { macet = false }
+  assert.equal(baris().status, 'periksa'); assert.match(baris().caption, /Kenapa jalan cepat berlubang\?/)
+  assert.equal(S.catatTiktokDitemukan(db, [{ id: '99', title: baris().caption, create_time: Date.now() / 1000, share_url: 'https://www.tiktok.com/@unlayer.id/video/99' }]), 1)
+  assert.equal(baris().status, 'tayang')
+  db.close()
 })
 
 test('link pendek TikTok diubah jadi link lengkap (nomor video dibutuhkan tarik metrik)', async () => {

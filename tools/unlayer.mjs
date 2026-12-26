@@ -16,7 +16,7 @@ const PAKAI = `Pemakaian: node tools/unlayer.mjs <perintah>
   minta-oke <ID> <gerbang> --versi vNN [--file <path>] [--catatan "<t>"]   gerbang: ${S.GERBANG.join(' | ')}
   putus <ID> <gerbang> --versi vNN setuju|revisi|tolak [--catatan "<t>"]
   oke <ID> <gerbang>                       cetak versi yang disetujui, atau BELUM (exit 1)
-  tayang <ID> <kanal> --status <s> [--jenis <j>] [--hook A|B] [--tipe-hook <t>] [--detik-mekanisme N] [--pola-penutup "<t>"] [--hipotesis "<t>"] [--url <u>] [--waktu <iso>] [--catatan "<t>"] [--berkas <file/folder>] [--caption-file <txt>]   kanal: ${S.KANAL.join(' | ')}
+  tayang <ID> <kanal> --status ${S.STATUS_TAYANG.join('|')} [--jenis <j>] [--hook A|B] [--tipe-hook <t>] [--detik-mekanisme N] [--pola-penutup "<t>"] [--hipotesis "<t>"] [--url <u>] [--waktu <iso>] [--catatan "<t>"] [--berkas <file/folder>] [--caption-file <txt>]   kanal: ${S.KANAL.join(' | ')}
                                            jenis postingan: ${S.JENIS_POSTING.join(' | ')} (bawaan utama; carousel hanya instagram)
   unggah <ID> instagram|facebook|youtube|tiktok|meta|semua [--jenis cuplikan|fakta --video <mp4> --caption-file <txt>] [--hook A|B] [--coba ya]
                                            unggah otomatis lewat API; wajib oke final, caption dari publish.md (turunan: caption dari file)
@@ -167,22 +167,33 @@ async function jalankan() {
           const lepas = opsi.coba ? () => {} : S.kunciUnggah(e.id, k, jenis)
           if (!lepas) { console.log(`${k}: ${jenis} sedang diunggah sesi lain, dilewati (kunci di ${path.join(S.dirKantor(), 'kunci')}; kalau macet >15 menit akan dibuka sendiri).`); continue }
           try {
-          const ada = S.lihat(db, e.id).tayang.find(t => t.kanal === k && t.jenis === jenis && (t.status === 'tayang' || t.status === 'dijadwalkan'))
+          const ada = S.lihat(db, e.id).tayang.find(t => t.kanal === k && t.jenis === jenis && S.TERKIRIM.includes(t.status))
+          if (ada?.status === 'periksa') { console.log(`${k}: dilewati. ${S.caraPeriksa(ada)}`); continue }
           if (ada) { console.log(`${k}: sudah terunggah (${ada.status}), dilewati: ${ada.url || 'tanpa URL'}`); continue }
           const mentah = publish ? M.captionPublish(fs.existsSync(publish) ? fs.readFileSync(publish, 'utf8') : '', k) : fs.readFileSync(opsi['caption-file'], 'utf8').trim()
-          // shortcut: nomor dihitung sebelum unggah dan baru disimpan setelah berhasil; aman selama hanya satu orang mengunggah sekaligus
+          // shortcut: nomor dihitung sebelum unggah dan baru disimpan saat perintah terbit dikirim; aman selama hanya satu orang mengunggah sekaligus
           const caption = mentah && S.captionBernomor(mentah, S.nomorTayang(db, e.id))
           if (!caption) throw new Error(`Caption ${k} tidak ditemukan${publish ? ` di ${publish} (bagian "## ${k} ...", baris Caption:)` : ''}.`)
           if (opsi.coba) { console.log(`[coba] ${k}: ${gambar ? gambar.join(', ') : video}\n--- caption ---\n${caption}\n---------------`); continue }
           console.log(`${k}: mengunggah ${isi} ...`)
-          const hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption, gambar })
+          // baris Label: publish.md (konten AI / komersial) ikut tampil di Home supaya setelannya tidak terlupa
+          const label = publish && fs.existsSync(publish) ? (fs.readFileSync(publish, 'utf8').split(/^(?=## )/m).find(b => new RegExp(`^## +${k}`, 'i').test(b))?.match(/^Label:[ \t]*(.+)$/m)?.[1] ?? '').trim() : ''
+          const akhirLabel = label ? '; Label: ' + label : ''
+          let terkirim = false
+          const posting = { jenis, hook, caption, berkas: video, durasi: (video && S.durasiMp4(video)) || null, oleh }
+          const terbit = () => { S.setTayang(db, e.id, k, { ...posting, status: 'periksa', catatan: `terkirim (${v}), jawaban ${k} belum tercatat${akhirLabel}` }); terkirim = true }
+          let hasil
+          try { hasil = await PENGUNGGAH[k].unggahKe(k, { video, caption, gambar, terbit }) } catch (x) {
+            if (!terkirim) throw x
+            if (x.ditolak) { S.setTayang(db, e.id, k, { ...posting, status: 'gagal', catatan: x.message }); throw x }
+            S.catat(db, e.id, `${k}: jawaban hilang sesudah terkirim, perlu diperiksa: ${x.message}`, oleh)
+            throw new Error(`${k}: ${x.message}\n${S.caraPeriksa({ episode: e.id, kanal: k, jenis })}`)
+          }
           if (hasil.draf) {   // TikTok: video ada di inbox, Pak Ricko menempel caption lalu menekan Post
-            // baris Label: publish.md (konten AI / komersial) ikut tampil di Home supaya setelannya tidak terlupa
-            const label = publish && fs.existsSync(publish) ? (fs.readFileSync(publish, 'utf8').split(/^(?=## )/m).find(b => new RegExp(`^## +${k}`, 'i').test(b))?.match(/^Label:[ \t]*(.+)$/m)?.[1] ?? '').trim() : ''
-            S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, caption, berkas: video, durasi: S.durasiMp4(video), catatan: `draf di inbox TikTok (${v}); tempel caption lalu Post${label ? '; Label: ' + label : ''}`, oleh })
+            S.setTayang(db, e.id, k, { ...posting, status: 'dijadwalkan', catatan: `draf di inbox TikTok (${v}); tempel caption lalu Post${akhirLabel}` })
             console.log(`${k}: terkirim ke draf/inbox TikTok. Kirim caption ini ke Pak Ricko untuk ditempel saat menekan Post:\n--- caption ---\n${caption}\n---------------\nCaption dan file tampil di Home Pak Ricko (Ready to post). Setelah ia menekan Post, server Kantor 3D menemukan videonya di akun TikTok dan mencatatnya tayang sendiri.`)
           } else if (hasil.privat) {   // proyek Google belum lolos audit YouTube: video dikunci private
-            S.setTayang(db, e.id, k, { status: 'dijadwalkan', jenis, hook, url: hasil.url, caption, berkas: video, catatan: `terunggah PRIVATE lewat API (${v}); Pak Ricko ubah ke Public di YouTube Studio`, oleh })
+            S.setTayang(db, e.id, k, { ...posting, status: 'dijadwalkan', url: hasil.url, catatan: `terunggah PRIVATE lewat API (${v}); Pak Ricko ubah ke Public di YouTube Studio` })
             console.log(`${k}: terunggah tapi PRIVATE ${hasil.url}. Minta Pak Ricko mengubahnya ke Public di YouTube Studio.`)
           } else {
             S.setTayang(db, e.id, k, { status: 'tayang', jenis, hook, url: hasil.url, catatan: `otomatis lewat API (${v}${hasil.ringan ? ', versi 720p' : ''})`, oleh })

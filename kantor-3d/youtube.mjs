@@ -34,7 +34,7 @@ export function judulDari(caption) {
 }
 
 /** Unggah satu Short. Hasil: { id, url, privat } - privat = YouTube menahan video sebagai private (belum audit). */
-export async function unggahKe(kanal, { video, caption }) {
+export async function unggahKe(kanal, { video, caption, terbit = () => {} }) {
   if (kanal !== 'youtube') throw new Error(`Unggah otomatis belum tersedia untuk ${kanal}.`)
   const k = kredensial('youtube')
   if (!k.client_id || !k.client_secret || !k.refresh_token) throw new Error('YouTube belum tersambung: Pak Ricko perlu klik Connect di kartu YouTube, halaman Channels.')
@@ -51,6 +51,7 @@ export async function unggahKe(kanal, { video, caption }) {
   if (!mulai.ok) await jsonAtauGalat(mulai, 'YouTube', token)
   const alamat = mulai.headers.get('location')
   if (!alamat || new URL(alamat).origin !== new URL(API()).origin) throw new Error('YouTube: alamat unggah tidak dikenal')
+  terbit()   // YouTube menerbitkan sendiri begitu berkas lengkap
   const hasil = await jsonAtauGalat(await fetch(alamat, { method: 'PUT', body: buf, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'video/mp4' } }), 'YouTube (unggah)', token)
   return { id: hasil.id, url: `https://www.youtube.com/shorts/${hasil.id}`, privat: hasil.status?.privacyStatus !== 'public' }
 }

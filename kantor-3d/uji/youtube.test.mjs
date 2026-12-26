@@ -16,7 +16,7 @@ process.env.UNLAYER_MEDIA = path.join(tmp, 'media')
 
 // --- Google tiruan ---
 const catat = { meta: [], unggah: [] }
-let privasi = 'public', berikanRefresh = true
+let privasi = 'public', berikanRefresh = true, putus = false
 const tiruan = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), potong = []
   for await (const c of req) potong.push(c)
@@ -34,6 +34,7 @@ const tiruan = http.createServer(async (req, res) => {
   }
   if (u.pathname === '/upload/youtube/v3/videos' && req.method === 'PUT') {
     catat.unggah.push({ auth: req.headers.authorization, panjang: badan.length })
+    if (putus) return req.socket.destroy()
     return kirim({ id: 'VID1', status: { privacyStatus: privasi } })
   }
   kirim({ error: { message: 'unknown ' + u.pathname } }, 404)
@@ -108,6 +109,14 @@ test('perintah unggah youtube: video private dicatat dijadwalkan + URL, lalu tid
   const n = catat.unggah.length
   assert.match((await jalankan('youtube')).stdout, /sudah terunggah \(dijadwalkan\), dilewati/)
   assert.equal(catat.unggah.length, n, 'tidak diunggah dua kali')
+  // jawaban YouTube hilang sesudah berkas terkirim: ditandai, tidak diunggah ulang
+  S.setTayang(db, e.id, 'youtube', { status: 'gagal', oleh: 'ujang' })
+  putus = true
+  try { assert.match((await jalankan('youtube')).stderr, /mungkin sudah tayang/) } finally { putus = false }
+  assert.equal(S.lihat(db, e.id).tayang[0].status, 'periksa')
+  const m = catat.unggah.length
+  assert.match((await jalankan('youtube')).stdout, /mungkin sudah tayang/)
+  assert.equal(catat.unggah.length, m, 'tidak diunggah ulang sebelum dicek')
   db.close()
 })
 
