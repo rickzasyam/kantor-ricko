@@ -34,11 +34,11 @@ const tiruan = http.createServer(async (req, res) => {
   if (j === '111/photos') { catat.foto.push(badan.includes('name="published"\r\n\r\nfalse')); return kirim({ id: 'F' + catat.foto.length }) }
   if (/^F\d+$/.test(j)) { if (req.method === 'DELETE') { catat.hapus.push(j); return kirim({ success: true }) } return kirim({ images: [{ width: 540, source: 'kecil' }, { width: 1080, source: `https://cdn.example/${j}.jpg` }] }) }
   if (j === '222/media' && p.get('is_carousel_item')) { catat.anak.push(p.get('image_url')); return kirim({ id: 'K' + catat.anak.length }) }
-  if (j === '222/media' && p.get('media_type') === 'CAROUSEL') { catat.carousel = { anak: p.get('children'), caption: p.get('caption') }; return kirim({ id: 'CR' }) }
+  if (j === '222/media' && p.get('media_type') === 'CAROUSEL') { catat.carousel = { anak: p.get('children'), caption: p.get('caption'), ai: p.get('is_ai_generated') }; return kirim({ id: 'CR' }) }
   if (/^(K\d+|CR)$/.test(j)) return kirim({ status_code: 'FINISHED' })
   if (j === '222/media_publish' && p.get('creation_id') === 'CR') return kirim({ id: 'M2' })
   if (j === 'M2') return kirim({ permalink: 'https://www.instagram.com/p/car/' })
-  if (j === '222/media') return kirim({ id: 'C1', uri: `${basis}/rupload/ig-api-upload/C1` })
+  if (j === '222/media') { catat.reelsAi = p.get('is_ai_generated'); return kirim({ id: 'C1', uri: `${basis}/rupload/ig-api-upload/C1` }) }
   if (j === 'C1') return kirim({ status_code: ++cekIg < 2 ? 'IN_PROGRESS' : 'FINISHED' })
   if (j === '222/media_publish') return kirim({ id: 'M1' })
   if (j === 'M1') return kirim({ permalink: 'https://www.instagram.com/reel/abc/' })
@@ -90,6 +90,7 @@ test('unggah Reels Instagram + Facebook: rupload dengan ukuran berkas utuh, tung
   catat.unggah.length = 0
   assert.deepEqual(await M.unggahKe('instagram', { video, caption: 'Halo' }), { id: 'M1', url: 'https://www.instagram.com/reel/abc/', ringan: false })
   assert.deepEqual(await M.unggahKe('facebook', { video, caption: 'Halo' }), { id: 'V1', url: 'https://www.facebook.com/reel/V1' })
+  assert.equal(catat.reelsAi, 'true')
   assert.deepEqual(catat.unggah.map(u => [u.jalur, u.auth, u.offset, u.ukuran, u.panjang]), [
     ['/rupload/ig-api-upload/C1', 'OAuth TOKENHALAMAN', '0', '12345', 12345],
     ['/rupload/video-upload/V1', 'OAuth TOKENHALAMAN', '0', '12345', 12345]])
@@ -166,7 +167,7 @@ test('carousel Instagram: slide versi oke dititipkan sebagai foto Page tak terbi
   assert.equal(r.kode, 0, r.stderr); assert.match(r.stdout, /3 slide carousel[\s\S]*instagram: tayang https:\/\/www.instagram.com\/p\/car\//)
   assert.deepEqual(catat.foto, [true, true, true], 'foto Page tidak diterbitkan')
   assert.deepEqual(catat.anak, ['https://cdn.example/F1.jpg', 'https://cdn.example/F2.jpg', 'https://cdn.example/F3.jpg'], 'versi lama tidak ikut, ukuran terbesar')
-  assert.equal(catat.carousel.anak, 'K1,K2,K3'); assert.match(catat.carousel.caption, /^Bongkar #\d+: Geser untuk lihat caranya.$/)
+  assert.equal(catat.carousel.ai, 'true'); assert.equal(catat.carousel.anak, 'K1,K2,K3'); assert.match(catat.carousel.caption, /^Bongkar #\d+: Geser untuk lihat caranya.$/)
   assert.deepEqual(catat.hapus, ['F1', 'F2', 'F3'], 'titipan dihapus')
   assert.deepEqual(S.lihat(db, e.id).tayang.map(t => [t.kanal, t.jenis, t.status, t.url]), [['instagram', 'carousel', 'tayang', 'https://www.instagram.com/p/car/']])
   db.close()

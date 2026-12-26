@@ -42,7 +42,8 @@ export async function unggahKe(kanal, { video, caption }) {
   const buf = fs.readFileSync(video)
   const meta = {
     snippet: { title: judulDari(caption), description: caption.replace(/[<>]/g, ''), categoryId: KATEGORI },
-    status: { privacyStatus: 'public', selfDeclaredMadeForKids: false },
+    // containsSyntheticMedia = penanda 'konten diubah/sintetis' bawaan YouTube (narasi Unlayer memakai suara TTS)
+    status: { privacyStatus: 'public', selfDeclaredMadeForKids: false, containsSyntheticMedia: true },
   }
   const mulai = await fetch(`${API()}/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status`, {
     method: 'POST', body: JSON.stringify(meta),
