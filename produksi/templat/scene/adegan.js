@@ -3,7 +3,7 @@
 // hook di 1-2 dtk pertama, label Indonesia maks 3 kata. Semua gerak = fungsi murni dari t (detik).
 import * as THREE from 'three';
 import { segmen, selubung, kurva, ketukan } from 'kit/waktu.js';
-import { pasangStudio } from 'kit/studio.js';
+import { panggungGelap } from 'kit/studio.js';
 import { bajaSikat, plastikMengilap } from 'kit/bahan.js';
 import { lathe, kotakBulat, pasang } from 'kit/bentuk.js';
 import { buatMeledak } from 'kit/meledak.js';
@@ -15,13 +15,14 @@ const AKSEN = '#3f8fd6';   // satu warna aksen per episode
 export default {
   judul: 'Templat · ganti judul',
   durasi: 8,               // samakan dengan durasi narasi (audio/timing.json) + ekor
+  render: { bloom: 0.02 }, // latar hitam menonjolkan pendar; naikkan hanya untuk benda yang memang menyala
   async bangun(S, { timing }) {
     S.aksen = AKSEN;
     // ketukan narasi: dari ../audio/timing.json (suara.mjs); angka cadangan dipakai sebelum suara ada
     const k = ketukan(timing, { B01: 2.5, B02: 5 });
     const tBuka = k('B02').mulai;
 
-    pasangStudio(S, { pusat: [0, 0.8, 0] });
+    panggungGelap(S, { pusat: [0, 0.8, 0], skala: 2 });   // gaya baku: seperti foto, bukan kartun (unlayer/STANDAR.md bagian 5)
     const benda = new THREE.Group(); S.scene.add(benda);
     const badan = pasang(benda, lathe([[0, 0], [0.8, 0, 0.1], [0.8, 1.2, 0.05], [0, 1.2]]), bajaSikat(), [0, 0, 0], 'Badan');
     const tutup = new THREE.Group(); benda.add(tutup);
@@ -39,8 +40,8 @@ export default {
         bongkar.atur(t, tBuka + 0.2, 99);   // 99 = tidak dipasang kembali di klip ini
       },
       overlay(ctx, t, W, H) {
-        judul(ctx, S, { baris: ['Judul hook', 'baris aksen?'], aksenBaris: 1, t, masuk: 0.1, keluar: tBuka - 0.1, y: 0.145 });
-        label(ctx, S, { teks: 'Tutup', jangkar: tutup, di: [0.5, 1.3, 0], ke: [0.72, 0.3], t, masuk: tBuka + 1.2, keluar: 99 });
+        judul(ctx, S, { baris: ['Judul hook', 'baris aksen?'], aksenBaris: 1, warna: '#ffffff', t, masuk: 0.1, keluar: tBuka - 0.1, y: 0.145 });
+        label(ctx, S, { teks: 'Tutup', jangkar: tutup, di: [0.5, 1.3, 0], ke: [0.72, 0.3], kotak: false, t, masuk: tBuka + 1.2, keluar: 99 });
         if (S.zonaAman) zonaAman(ctx, W, H);
       },
     };

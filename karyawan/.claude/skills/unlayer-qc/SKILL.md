@@ -24,7 +24,7 @@ Baca dulu `unlayer/STANDAR.md` (dari folder kerjamu: `../../unlayer/STANDAR.md`)
 |---|---|
 | Cerita | satu pertanyaan, dan jawabannya jelas di akhir |
 | Kalimat ↔ gambar | benda yang disebut terlihat saat disebut |
-| Benda 3D | detail, bahan, dan bentuknya meyakinkan dari dekat |
+| Benda 3D | detail, bahan, dan bentuknya meyakinkan dari dekat; tidak terlihat kartun (tabel `STANDAR.md` bagian 5) |
 | Kamera & cahaya | tenang, bertujuan, objek utama menonjol |
 | Suara | natural, satu orang, tidak tertutup musik |
 | Teks | sedikit, terbaca di HP, di safe area, cocok dengan ucapan |
@@ -32,6 +32,7 @@ Baca dulu `unlayer/STANDAR.md` (dari folder kerjamu: `../../unlayer/STANDAR.md`)
 - **LULUS**: tanpa temuan kritis, dan enam hal di atas setara.
 - **PERBAIKI**: ada temuan kritis, atau ada yang **jelas kalah** dengan bukti gambar berdampingan. Tulis maksimal tiga temuan utama dengan perbaikan **terkecil** yang cukup (mis. ganti satu label, render ulang satu adegan), bukan "buat ulang semuanya".
 - Tidak memakai `meter()`, `kartuCek()`, `getarKamera()`, Foley CC0, karakter, twist, atau teks pertanyaan di frame 0 **bukan temuan**.
+- **Kesan kartun di adegan utama = temuan utama, sejak previz.** Pakai tabel `STANDAR.md` bagian 5 dan baris Hasyaapp di lembar banding. Jangan diluluskan dengan catatan "dipoles di 1080p": Pak Ricko menilai tampilannya di previz.
 - Ragu antara utama dan saran? Pilih saran.
 
 **Temuan kritis** (tidak boleh tayang): klaim inti salah atau tanpa sumber, render rusak/berkedip, video final tanpa audio, ucapan tidak jelas, model/varian/listing produk tidak cocok tanpa label "contoh sejenis", disclosure afiliasi tidak ada, lisensi aset di `assets.csv` belum jelas.
@@ -42,6 +43,7 @@ Baca dulu `unlayer/STANDAR.md` (dari folder kerjamu: `../../unlayer/STANDAR.md`)
 Keputusan: LULUS / PERBAIKI / PAKAI VERSI LAMA (vNN)
 Pernah disukai Pak Ricko: ya (tanggal, kutipan) / belum
 Lembar banding: renders/banding-<nama>.jpg
+Masih kalah dari Hasyaapp di: <detik + karena apa>
 
 | Hal | Dibanding RAM | Bukti (detik) |
 |---|---|---|

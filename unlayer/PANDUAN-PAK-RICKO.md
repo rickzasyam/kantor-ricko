@@ -64,7 +64,7 @@ Bapak hanya memegang **3 keputusan per episode**, semuanya di halaman **Home** (
 | Keputusan | Kapan | Yang Bapak lihat |
 |---|---|---|
 | **Topik** | Senin, setelah Pak Asep mengirim 5 ide + skor | ide yang paling menarik |
-| **Storyboard** | setelah Ayu & Joko selesai | storyboard + previz kasar |
+| **Storyboard** | setelah Ayu & Joko selesai | storyboard + previz (ukuran kecil, tetapi tampilannya sudah jadi) |
 | **Final** | setelah QC Neneng lulus (≥ 85 poin) | video jadi + caption + produk |
 
 Pilih **Approve** atau **Request changes** (tulis catatannya di kotak catatan). Khusus topik ada juga **Reject** untuk membatalkan ide. Persetujuan berlaku untuk versi itu saja. Kalau video diubah lagi, karyawan wajib minta oke ulang.
