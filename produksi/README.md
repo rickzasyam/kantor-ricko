@@ -28,7 +28,7 @@ dengan FFmpeg.
 | `sfx.mjs` | cari bank Foley SFX CC0 (`D:\Unlayer\aset\sfx\`, 355 berkas) & susun trek `sfx.wav` tersinkron waktu |
 | `templat\` | titik awal episode baru (`scene\adegan.js`, `scene\beats.csv`) |
 | `contoh\` | klip uji panci presto (memakai kelima teknik) |
-| `contoh-adegan\` | kode adegan RAM (versi panjang) dan rumput, untuk dipelajari |
+| `contoh-adegan\` | kode adegan RAM (versi panjang), rumput, dan jalan berlubang, untuk dipelajari |
 | `lib\` | pembaca CSV dan WAV |
 | `uji\` | uji otomatis: `node --test produksi/uji/` |
 
@@ -181,6 +181,7 @@ dirender sendiri-sendiri.
   - Ketukan: `ketukan(timing, cadangan)`.
   - Acak tetap: `acak`, `hash`, `derau`.
 - `studio.js`:
+  - `panggungGelap(S, { pusat, skala, daya, sudutKunci })`: **bawaan gaya "seperti foto"** (`unlayer/STANDAR.md` bagian 5). Latar hitam, garis cahaya di tepi benda, satu lampu miring. `daya` 1 untuk logam dan plastik mengilap, sekitar 3 untuk benda gelap atau basah.
   - `pasangStudio(S, { pusat })`: latar cyclorama, lampu kunci/tepi/isi, pantulan lingkungan.
   - `.redup(k)` menggelapkan latar, misalnya saat X-ray.
 - `bahan.js`:
@@ -196,11 +197,11 @@ dirender sendiri-sendiri.
   - `getarKamera(k, t, { mulai, durasi, kuat })`: getaran mikro deterministik untuk bobot fisik benturan (stempel, mesin brebet, katup).
   - `terapkan(S.camera, k, { bukaan })`.
 - `label.js` (selalu di dalam zona aman: 14% atas dan 22% bawah dihindari):
-  - `label(ctx, S, { teks, jangkar, di, ke: [x, y], t, masuk, keluar })`.
+  - `label(ctx, S, { teks, jangkar, di, ke: [x, y], t, masuk, keluar })`. `kotak: false` = teks putih dan garis tipis tanpa kartu; `ket` = baris kecil kuning di bawahnya (sumber, "ilustrasi").
   - `judul(ctx, S, { baris, aksenBaris, t, masuk, keluar })`.
   - `meter(ctx, S, { x, y, baris: [{ nama, nilai, teks }] })`.
   - `kartuCek(ctx, S, { x, y, judul, item: [{ teks, status: 'ok'|'gagal'|'tunggu', masuk? }], t, masuk, keluar })`: kartu checklist/status hidup ala dokumenter.
-- `karakter.js` (beserta hitungan murni di `karakter-pose.js` — dipakai untuk **Jalur 2** pembuka situasional & **Jalur 3** cerita karakter; tidak dipaksa pada Jalur 1 benda murni):
+- `karakter.js` (beserta hitungan murni di `karakter-pose.js` — `buatKarakter` hanya untuk **Jalur 3** cerita karakter; `buatTanganHalus` untuk semua jalur):
   - `buatKarakter({ peran, rambut, warnaKulit, wajah, ekspresi, pose, tinggi })`: figurin matte editorial berambut simpel & ringan (tinggi baku 1,70 m, sol menapak `y = 0`, menghadap `+Z`).
     - `peran`: `'warga'`, `'karyawan'`, `'petinggi-voc'`, `'prajurit-voc'`, `'montir'`, `'pengendara'`, `'ibu'`.
     - `rambut`: `'pendek'`, `'klimis'`, `'ikal'`, `'bob'`, `'kuncir'`, `'hijab'`, `'wig-voc'` (dan `'botak'` hanya bila cerita meminta).
@@ -211,7 +212,7 @@ dirender sendiri-sendiri.
   - `buatTanganHalus({ sisi, warnaKulit, warnaLengan, pose, skala })` & `aturJari(tangan, pose, intensitas)`: rig tangan close-up 5 jari 2 ruas + manset kain + `tangan.pegangan` (`buka`, `santai`, `genggam`, `cubit`, `tunjuk`, `semprot`).
 
 **Lima teknik**
-1. **PBR fotoreal**: bahan dari `bahan.js` dan `pasangStudio`. Tone mapping, bloom, vinyet, dan grain diatur `RENDER_BAKU` (bisa ditimpa lewat `render: {...}` di adegan).
+1. **PBR fotoreal**: bahan dari `bahan.js` dan `panggungGelap`. Tone mapping, bloom, vinyet, dan grain diatur `RENDER_BAKU` (bisa ditimpa lewat `render: {...}` di adegan).
 2. **X-ray**: `const x = buatXray(cangkang, { warna })`, lalu `x.atur(p)` dengan `p` 0..1.
    - Cangkang memudar jadi hantu fresnel; isi tetap padat.
    - Buat **sebelum** `buatPotong`. Jangan tumpuk waktunya dengan potongan.
@@ -237,13 +238,16 @@ node produksi\render.mjs produksi\contoh --lebar 720 --sampel 16 --keluar D:\Unl
 node produksi\contoh\rakit-contoh.mjs          # -> D:\Unlayer\contoh\UNL-000_vNN.mp4
 ```
 
-## Contoh kode adegan (RAM dan rumput)
+## Contoh kode adegan (RAM, rumput, dan jalan)
 RAM di sini versi panjang (68 dtk) dengan benda dan gaya yang sama. Video standarnya tetap `standar-ram.mp4` (31,6 dtk).
-`board.json` berisi waktu dan judul tiap adegan. Rumput butuh dua aset CC0 dari gudang (sekali saja). Folder ini hanya untuk dipelajari: salin ke folder episode dulu sebelum mengubah apa pun, dan jangan mengutip harga atau klaim di layarnya.
+`jalan` (6 dtk) = contoh topik bukan teknologi yang dibuat seperti foto: batu pindaian, air bening, basah yang gelap mengilap, butiran hanyut pengganti panah.
+`board.json` (RAM dan rumput) berisi waktu dan judul tiap adegan. Rumput dan jalan butuh aset CC0 dari gudang (sekali saja). Folder ini hanya untuk dipelajari: salin ke folder episode dulu sebelum mengubah apa pun, dan jangan mengutip harga atau klaim di layarnya.
 
 ```powershell
 node produksi\aset.mjs ambil hdri:university_workshop hdri:golf_course_sunrise tekstur:grass_ground
+node produksi\aset.mjs ambil polyhaven:moon_rock_02 polyhaven:moon_rock_03 polyhaven:moon_rock_06 polyhaven:moon_rock_07 tekstur:asphalt_04 tekstur:bicolour_gravel tekstur:excavated_soil_wall
 node produksi\render.mjs produksi\contoh-adegan\ram\scene --lebar 540 --sampel 6 --dari 1000 --sampai 1000 --keluar D:\Unlayer\contoh\ram
+node produksi\render.mjs produksi\contoh-adegan\jalan\scene --lebar 540 --sampel 12 --dari 84 --sampai 84 --keluar D:\Unlayer\contoh\jalan
 ```
 
 `cek-adegan` melaporkan kedipan di RAM (detik 3,93 dan 11,73): itu lampu server yang memang berkelap-kelip di dekat potongan gambar.

@@ -17,6 +17,28 @@ function geometriLatar(lebar, jariLengkung, zDinding) {
   return g;
 }
 
+// panggungGelap(S, { pusat, skala: ukuran benda kira-kira (unit), daya, sudutKunci }): bawaan gaya "seperti foto"
+// (unlayer/STANDAR.md bagian 5). Latar hitam, garis tepi dingin dan hangat dari belakang, satu kunci miring yang sempit
+// supaya mata ke bagian yang dibahas. Sengaja tanpa lampu isi: cahaya rata dari segala arah itulah yang terlihat kartun.
+// daya: 1 = logam dan plastik mengilap, sekitar 3 = benda gelap atau basah (karet, aspal, batu, tanah).
+export function panggungGelap(S, o = {}) {
+  const sk = o.skala || 1, kali = o.daya ?? 1, [x, y, z] = o.pusat || [0, 0.8 * sk, 0], di = (a, b, c) => [x + a * sk, y + b * sk, z + c * sk];
+  const sorot = (pos, sasaran, warna, daya, sudut, lembut, lain) => lampuSorot(S, { pos, sasaran, warna, daya: daya * kali * sk * sk, sudut, penumbra: 0.95, lembut: lembut * sk, dekat: 0.3 * sk, jauh: 9 * sk, peta: 2048, ...lain });
+  S.scene.background = new THREE.Color('#010203');
+  lingkungan(S, { atas: '#0c1218', horizon: '#05070a', bawah: '#010101', intensitas: o.intensitasPantulan ?? 0.7 + 0.5 * kali, panel: [
+    { pos: [-7, 7, -8], ukuran: [9, 2.2], warna: '#cfe4ff', daya: 9 },   // garis tepi dingin
+    { pos: [9, 4, -5], ukuran: [1.6, 7], warna: '#ffb46a', daya: 9 },    // garis tepi hangat
+    { pos: [-8, 3, 7], ukuran: [2, 7], warna: '#e6f0ff', daya: 2.6 },    // kilau tipis di sisi kunci
+    { pos: [4, 9, 4], ukuran: [5, 2], warna: '#ffffff', daya: 1.6 },
+  ] });
+  return {
+    tepi: sorot(di(-2.6, 2.95, -2.1), di(0, 0.2, -0.3), '#dcebff', 70, 0.42, 0.32),
+    hangat: sorot(di(2.9, 1.95, -1.5), di(0.1, 0.35, -0.3), '#ff9f4d', 32, 0.42, 0.2),
+    kunci: sorot(di(-2.5, 1, 1.75), [x, y, z], '#fff1e0', 72, o.sudutKunci ?? 0.3, 0.3, { normalBias: 0.004 }),
+    langit: lampuLangit(S, { daya: 0.55, warna: '#9fb6d0', ukuran: 1.6 * sk, pusat: di(0, 0, -0.3), jarak: 6 * sk, sebaran: 0.95 }),
+  };
+}
+
 // pasangStudio(S, { warnaLatar, pusat:[x,y,z] titik bidik lampu, skala: ukuran benda kira-kira (unit) })
 export function pasangStudio(S, o = {}) {
   const sk = o.skala || 1, pusat = o.pusat || [0, 0.8 * sk, 0];

@@ -21,6 +21,7 @@ function kotakBulat(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w
 
 // label(ctx, S, { teks, jangkar, di, ke:[fx, fy], t, masuk, keluar, aksen })
 //  jangkar = titik 3D yang ditunjuk, ke = posisi kartu (pecahan layar, dijepit ke zona aman).
+//  kotak: false = gaya STANDAR bagian 5: teks putih dan garis tipis tanpa kartu; ket = baris kecil kuning (sumber, "ilustrasi").
 export function label(ctx, S, o) {
   const { W, H } = S, u = W / 1080, t = o.t;
   const tampak = selubung(t, o.masuk, o.keluar, 0.5, 0.3);
@@ -28,10 +29,10 @@ export function label(ctx, S, o) {
   const a = proyeksi(S.camera, o.jangkar, W, H, o.di);
   if (!a.depan) return;
   S.catatLabel?.(o.teks);   // untuk cek-adegan.mjs
-  const aksen = o.aksen || S.aksen || '#ff9a3c';
+  const aksen = o.aksen || S.aksen || '#ff9a3c', polos = o.kotak === false;
   ctx.save();
-  ctx.font = `800 ${Math.round(46 * u)}px ${FONT}`;
-  const lebarTeks = ctx.measureText(o.teks).width, pw = lebarTeks + 56 * u, ph = 78 * u;
+  ctx.font = `800 ${Math.round((polos ? 38 : 46) * u)}px ${FONT}`;
+  const lebarTeks = ctx.measureText(o.teks).width, pw = lebarTeks + (polos ? 28 : 56) * u, ph = (polos ? 48 : 78) * u;
   let kx = jepit(o.ke[0] * W - pw / 2, ZONA.sisi * W, W * (1 - ZONA.sisi) - pw), ky = jepit(o.ke[1] * H - ph / 2, ZONA.atas * H, ZONA.subtitleAtas * H - ph);
   const kanan = a.x > kx + pw / 2; // jangkar di kanan kartu -> garis keluar dari sisi kanan kartu
   const ujung = { x: kanan ? kx + pw : kx, y: ky + ph / 2 };
@@ -41,16 +42,21 @@ export function label(ctx, S, o) {
   ctx.globalAlpha = tampak;
   ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 6 * u;
   const p1 = { x: a.x + (siku.x - a.x) * Math.min(1, uGaris * 1.6), y: a.y + (siku.y - a.y) * Math.min(1, uGaris * 1.6) };
-  ctx.strokeStyle = WARNA.garis; ctx.lineWidth = 3.2 * u; ctx.lineCap = 'round';
+  ctx.strokeStyle = WARNA.garis; ctx.lineWidth = (polos ? 2.2 : 3.2) * u; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(p1.x, p1.y);
   if (uGaris > 0.62) { const k = (uGaris - 0.62) / 0.38; ctx.lineTo(siku.x + (ujung.x - siku.x) * k, siku.y); }
   ctx.stroke();
   // titik jangkar: aksen dengan cincin putih
   const rTitik = 10 * u * kurva.keluarBalik(segmen(t, o.masuk, o.masuk + 0.3));
-  ctx.beginPath(); ctx.arc(a.x, a.y, rTitik + 3.5 * u, 0, Math.PI * 2); ctx.fillStyle = WARNA.garis; ctx.fill();
-  ctx.beginPath(); ctx.arc(a.x, a.y, rTitik, 0, Math.PI * 2); ctx.fillStyle = aksen; ctx.fill();
-  // kartu
-  if (uKartu > 0) {
+  ctx.beginPath(); ctx.arc(a.x, a.y, polos ? rTitik * 0.6 : rTitik + 3.5 * u, 0, Math.PI * 2); ctx.fillStyle = WARNA.garis; ctx.fill();
+  if (!polos) { ctx.beginPath(); ctx.arc(a.x, a.y, rTitik, 0, Math.PI * 2); ctx.fillStyle = aksen; ctx.fill(); }
+  if (polos && uKartu > 0) {
+    ctx.globalAlpha = tampak * uKartu; ctx.shadowBlur = 14 * u; ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.textBaseline = 'middle'; ctx.textAlign = kanan ? 'right' : 'left';
+    const tx = kanan ? kx + pw - 14 * u : kx + 14 * u;
+    ctx.fillStyle = '#ffffff'; ctx.fillText(o.teks, tx, ky + ph / 2);
+    if (o.ket) { ctx.font = `600 ${Math.round(30 * u)}px ${FONT}`; ctx.fillStyle = '#ffb469'; ctx.fillText(o.ket, tx, ky + ph / 2 + 42 * u); }
+  } else if (uKartu > 0) { // kartu
     ctx.globalAlpha = tampak * uKartu;
     const geser = (1 - uKartu) * 18 * u * (kanan ? 1 : -1);
     ctx.shadowBlur = 18 * u; ctx.shadowColor = 'rgba(0,0,0,0.28)';

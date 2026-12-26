@@ -47,3 +47,24 @@ Pertanyaan QC: **"Kalau dijajarkan dengan video RAM, apakah ini setara?"** Skor 
 Tidak memakai suatu alat atau pola (`meter()`, `kartuCek()`, `getarKamera()`, Foley, karakter, teks pertanyaan di frame 0, twist) **bukan temuan**. Itu pilihan kreatif. Yang dinilai hasil di mata penonton.
 
 Cukup **satu putaran perbaikan** dari QC. Kalau sesudah itu masih ada perbedaan pendapat, Pak Asep menunjukkan kedua versi ke Pak Ricko, bukan membuat versi ketiga.
+
+## 5. Seperti foto, bukan kartun (Pak Ricko, 26 Des 2026)
+Kata Pak Ricko setelah melihat previz lantai keramik, jalan berlubang, dan pompa air: "masih banyak kartunnya menurutku, kurang wow kayak video buatan Hasyaapp". Tema Hasyaapp memang teknologi, tetapi detail seperti itu "mau diterapkan juga di konten kita". Jadi bagian ini berlaku untuk **semua topik**: jalan, lantai, air, perabot, alam.
+
+| Yang membuat kartun | Ganti dengan |
+|---|---|
+| Boneka atau orang utuh berwajah emotikon | tanpa orang. Kalau aksinya perlu: tangan yang meyakinkan, atau orang yang jauh dan kabur |
+| Air dan lembap dicat biru, bola-bola biru | air bening yang memantul dan membiaskan; basah = bahannya lebih gelap dan licin |
+| Panah kuning atau oranye | geraknya sendiri: butir halus yang hanyut, benda yang melentur, retakan yang merambat, uap |
+| Penampang datar dari depan, berlama-lama | penampang dari sudut tiga perempat, lalu kamera masuk sampai dekat sekali |
+| Latar krem dan cahaya rata dari segala arah | panggung gelap: satu lampu miring ke bagian yang dibahas + garis cahaya di tepi benda (`panggungGelap`) |
+| Batu, tanah, serpihan, kendaraan dari bentuk polos | model atau pindaian asli dari gudang aset; ukuran, warna, dan arahnya tidak seragam |
+| Bodi, ban, dan papan nama yang kosong | tulisan umum yang wajar (ukuran ban, tegangan, arah pasang), tanpa merek |
+| Judul, kotak label, dan subtitle bertumpuk | garis tipis dan satu label tanpa kotak (`kotak: false`), selain subtitle |
+
+- **Contoh jadinya**: `produksi/contoh-adegan/jalan` (6 detik, roda truk di atas aspal yang fondasinya tergerus air). Topiknya bukan teknologi, alatnya sama dengan yang kita punya.
+- **Mulai dari satu momen tersulit.** Buat momen itu sampai lolos tabel di atas, baru kerjakan adegan lain dengan bahan dan cahaya yang sama.
+- **Dinilai sejak previz**, karena di situlah Pak Ricko memutuskan. Previz boleh kecil dan bersampel rendah, tetapi bahan, cahaya, air, orang, dan kameranya sudah jadi. "Nanti dipoles di 1080p" tidak berlaku untuk isi tabel: 1080p hanya menambah ketajaman.
+- **Yang meloloskan visual menulis satu kalimat**: di detik berapa gambarnya masih kalah dari Hasyaapp, dan karena apa. Kalau adegan utama masih melanggar tabel, previz belum dikirim ke Pak Ricko.
+- **Tidak berlaku surut.** Video yang sudah diterima Pak Ricko tetap terkunci (bagian 1).
+- **Pengecualian**: cerita bertokoh (Jalur 3, mis. sejarah VOC) boleh memakai karakter.
