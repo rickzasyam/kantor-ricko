@@ -15,7 +15,7 @@
   "claudeMdExcludes": ["**/Kantor-Ricko/CLAUDE.md"],
   "env": {
     "DISCORD_STATE_DIR": "C:\\Users\\Ricko Erlangga\\.claude\\channels\\kantor-ricko\\joko",
-    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "400000",
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85",
     "CLAUDE_CODE_RETRY_WATCHDOG": "1",
     "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP": "1",

@@ -93,7 +93,7 @@ test('server: membaca kantor tiruan, menjaga API dengan token, menyimpan pilihan
   }
   const bash = (id, input) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'Bash', input: { run_in_background: true, ...input } }] } })
   const selesai = id => ({ type: 'user', message: { content: `<task-notification>\n<task-id>x</task-id>\n<tool-use-id>${id}</tool-use-id>\n<status>completed</status>\n</task-notification>` } })
-  latar('joko', 'jk', bash('r1', { command: 'node rakit.mjs', description: 'Render final UNL-014' }), bash('r2', { command: 'node cek.mjs', description: 'Scan frames' }), selesai('r2'))
+  latar('joko', 'jk', { type: 'assistant', message: { usage: { input_tokens: 100000 }, content: [] } }, bash('r1', { command: 'node rakit.mjs', description: 'Render final UNL-014' }), bash('r2', { command: 'node cek.mjs', description: 'Scan frames' }), selesai('r2'))
   latar('pak-asep', 'pa', bash('p0', { command: 'node x.mjs', description: 'Old job' }), selesai('p0'), bash('p1', { command: 'node ../../tools/unlayer.mjs tunggu', description: 'Penjaga' }))
   assert.equal(dirKantor(), path.join(home, '.kantor-ricko'))
   assert.ok(!fs.existsSync(path.join(home, '.pixel-agents')), 'tidak memakai folder Pixel Agents')
@@ -111,6 +111,7 @@ test('server: membaca kantor tiruan, menjaga API dengan token, menyimpan pilihan
     assert.equal(k.karyawan.find(a => a.id === 'kokom').hadir, false, 'sesi yang prosesnya mati tidak dihitung')
     const joko = k.karyawan.find(a => a.id === 'joko'), asep = k.karyawan.find(a => a.id === 'pak-asep')
     assert.deepEqual([joko.status, joko.kegiatan], ['working', 'Render final UNL-014'], 'perintah latar yang selesai tidak dihitung')
+    assert.equal(joko.konteks, 25, 'persen meja memakai luas meja karyawan itu sendiri (Joko 400 ribu)')
     assert.deepEqual([asep.status, asep.kegiatan], ['idle', ''], 'penjaga jadwal bukan pekerjaan')
 
     const pos = (jalur, isi) => fetch(dasar + jalur, { method: 'POST', headers: { ...kunci, 'Content-Type': 'application/json' }, body: JSON.stringify(isi) })

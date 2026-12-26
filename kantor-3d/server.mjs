@@ -41,7 +41,8 @@ import { videoTiktokTerbaru, tarikKomentar, KANAL_KOMENTAR } from './tarik-metri
 const PENYEDIA = { meta, youtube, tiktok }   // tombol Connect di halaman Channels
 import { pindaiKonten, sajikanBerkas } from './konten.mjs'
 const POLA_MODEL = /^[A-Za-z0-9._\[\]-]{1,80}$/
-const JENDELA_KONTEKS = 200_000   // sama dengan CLAUDE_CODE_AUTO_COMPACT_WINDOW di kantor-settings.json
+// luas meja (token) menurut kantor-settings.json karyawannya; tanpa pengaturan = bawaan Claude Code untuk model 1M
+const jendelaKonteks = id => Number(baca(path.join(ROOT, 'karyawan', String(id), 'kantor-settings.json'), {}).env?.CLAUDE_CODE_AUTO_COMPACT_WINDOW) || 400_000
 
 export const dirKantor = () => process.env.KANTOR_DIR ?? path.join(os.homedir(), '.kantor-ricko')
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -143,7 +144,7 @@ function bacaEkor(sesi) {
     const isi = Array.isArray(e.message.content) ? e.message.content : []
     if (e.type === 'assistant') {
       const u = e.message.usage
-      if (u) konteks = Math.min(100, Math.round(((u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0)) / JENDELA_KONTEKS * 100))
+      if (u) konteks = Math.min(100, Math.round(((u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0)) / jendelaKonteks(sesi.name) * 100))
       for (const b of isi) if (b.type === 'tool_use') {
         alat = b
         if ((b.name === 'Bash' || b.name === 'PowerShell') && b.input?.run_in_background && !PENJAGA.test(b.input.command || '')) latar.set(b.id, b.input)
