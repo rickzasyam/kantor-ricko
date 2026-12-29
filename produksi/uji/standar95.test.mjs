@@ -53,7 +53,7 @@ test('sfx.mjs menyaring katalog CC0 dan menyusun filtergraph FFmpeg tersinkron',
     assert.match(g.graf, /adelay=4200\|4200/);
     assert.match(g.graf, /atrim=start=0:duration=2/);
     assert.match(g.graf, /volume=-6dB/);
-    assert.match(g.graf, /amix=inputs=2:normalize=0:duration=longest,apad,atrim=0:10\[aout\]$/);
+    assert.match(g.graf, /amix=inputs=3:normalize=0:duration=longest,atrim=0:10\[aout\]$/);
     assert.throws(() => bangunGrafSfx([], 10, tmp), /kosong/i);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

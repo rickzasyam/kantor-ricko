@@ -61,11 +61,9 @@ export function bangunGrafSfx(cues, durasi, dirDasar = dirSfx()) {
     label.push(outTag);
   });
 
-  if (label.length > 1) {
-    rantai.push(`${label.join('')}amix=inputs=${label.length}:normalize=0:duration=longest,apad,atrim=0:${durasi}[aout]`);
-  } else {
-    rantai.push(`${label[0]}apad,atrim=0:${durasi}[aout]`);
-  }
+  // hening sepanjang durasi, bukan `apad` tak berujung: apad+atrim bisa berputar terus di ffmpeg 9 (masukan .ogg)
+  rantai.push(`anullsrc=r=48000:cl=stereo:d=${durasi}[hening]`);
+  rantai.push(`${label.join('')}[hening]amix=inputs=${label.length + 1}:normalize=0:duration=longest,atrim=0:${durasi}[aout]`);
   return { masuk, graf: rantai.join(';') };
 }
 
@@ -115,7 +113,8 @@ function main() {
     const { masuk, graf } = bangunGrafSfx(cues, durasi);
     fs.mkdirSync(path.dirname(path.resolve(keluar)), { recursive: true });
     const args = ['-y', ...masuk, '-filter_complex', graf, '-map', '[aout]', '-ac', '2', '-ar', '48000', '-c:a', 'pcm_s16le', keluar];
-    const r = spawnSync('ffmpeg', args, { stdio: 'inherit' });
+    const r = spawnSync('ffmpeg', args, { stdio: 'inherit', timeout: 120000 });
+    if (r.error?.code === 'ETIMEDOUT') throw new Error(`ffmpeg lebih dari 2 menit menyusun SFX, dihentikan. Berkas ${keluar} tidak lengkap, jangan dipakai.`);
     if (r.status !== 0) throw new Error(`ffmpeg gagal menyusun SFX (kode ${r.status}).`);
     console.log(`Trek SFX tersusun (${cues.length} isyarat, ${durasi} dtk) -> ${keluar}`);
     return;
