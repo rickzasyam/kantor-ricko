@@ -205,7 +205,10 @@ export async function ambil(kode) {
 export function kreditAdegan(folderAdegan) {
   const teks = fs.readdirSync(folderAdegan).filter((f) => /\.m?js$/.test(f)).map((f) => fs.readFileSync(path.join(folderAdegan, f), 'utf8')).join('\n');
   const semua = bacaKredit();
-  return Object.entries(semua).filter(([p]) => teks.includes(p)).map(([p, k]) => ({ path: p, ...k }));
+  // Jalur yang dirakit (muatModel('sketchfab/' + p)) tidak tertulis utuh: cari juga ID-nya sebagai kata utuh.
+  // Lebih baik kelebihan kredit daripada aset CC BY terlewat; yang ketemu dari ID ditandai dariId.
+  const adaId = (p) => new RegExp(`(?<![\\w-])${p.split('/')[1].replace(/(-2k)?\.(glb|hdr)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\w)`).test(teks);
+  return Object.entries(semua).filter(([p]) => teks.includes(p) || adaId(p)).map(([p, k]) => ({ path: p, ...k, ...(!teks.includes(p) && { dariId: true }) }));
 }
 
 // Kredit tayang di halaman Credits situs Unlayer (repo GitHub Pages terpisah), bukan di caption:
@@ -271,6 +274,8 @@ async function utama(argv) {
   } else if (perintah === 'kredit' && pos.length === 1) {
     const { file, daftar, episode, terbit } = tulisKredit(pos[0]);
     console.log(`${file}: ${daftar.length} aset ${episode}. Halaman Credits ${terbit ? 'diperbarui' : 'sudah lengkap'}: ${URL_KREDIT}`);
+    const dirakit = daftar.filter((k) => k.dariId);
+    if (dirakit.length) console.log(`PERINGATAN: ${dirakit.length} aset hanya ketemu ID-nya (jalurnya dirakit di kode). Sudah ikut dikreditkan; cek memang dipakai:\n  ${dirakit.map((k) => k.path).join('\n  ')}`);
   } else { console.log(BANTUAN); process.exit(perintah ? 2 : 0); }
 }
 

@@ -79,3 +79,23 @@ test('gudang aset: cari lintas sumber, tolak NonCommercial, ambil + kredit ke ha
     assert.throws(() => A.tulisKredit(path.join(tmp, 'gudang')), /bukan folder episode/);
   } finally { srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('kredit: aset yang jalurnya dirakit di adegan tetap ketemu lewat ID-nya dan ditandai', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-aset-id-'));
+  process.env.UNLAYER_ASET = path.join(tmp, 'gudang');
+  try {
+    const A = await import('../aset.mjs');
+    fs.mkdirSync(path.join(tmp, 'gudang'));
+    const k = { sumber: 's', judul: 'j', kreator: 'k', lisensi: 'CC BY 4.0', url: 'u' };
+    fs.writeFileSync(path.join(tmp, 'gudang', 'kredit.json'), JSON.stringify(Object.fromEntries([
+      'sketchfab/0a1b2c/scene.gltf', 'tekstur/rock_face', 'hdri/malam_puresky-2k.hdr', 'simready/bucket_a012.glb',
+      'simready/bucket_a01.glb', 'simready/cup_b01.glb'].map((p) => [p, k]))));
+    fs.writeFileSync(path.join(tmp, 'adegan.js'), [
+      "const SF = ['0a1b2c']; muatModel('sketchfab/' + SF[0] + '/scene.gltf');",
+      "bahanTekstur('tekstur/' + 'rock_face'); pasangHdri(S, `hdri/${'malam_puresky'}-2k.hdr`);",
+      "muatModel(`simready/${'bucket_a012'}.glb`); muatModel('simready/cup_b01.glb');"].join('\n'));
+    assert.deepEqual(A.kreditAdegan(tmp).map((a) => [a.path, !!a.dariId]).sort(), [
+      ['hdri/malam_puresky-2k.hdr', true], ['simready/bucket_a012.glb', true], ['simready/cup_b01.glb', false],
+      ['sketchfab/0a1b2c/scene.gltf', true], ['tekstur/rock_face', true]]);   // bucket_a01 bukan bagian dari bucket_a012
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
