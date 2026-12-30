@@ -172,7 +172,8 @@ export function captionPublish(teks, kanal) {
   let kini = null
   for (const baris of bagian.split(/\r?\n/).slice(1)) {
     const m = /^([A-Za-z][A-Za-z ]{0,20}):\s*(.*)$/.exec(baris)
-    if (m) { const kunci = m[1].trim().toLowerCase(); kini = kunci in hasil ? kunci : null; if (kini && m[2]) hasil[kini].push(m[2]); continue }
+    // "Rujukan:"/"Sumber:" di dalam caption adalah isi caption, bukan isian baru
+    if (m && !(kini === 'caption' && /^(rujukan|sumber)$/i.test(m[1].trim()))) { const kunci = m[1].trim().toLowerCase(); kini = kunci in hasil ? kunci : null; if (kini && m[2]) hasil[kini].push(m[2]); continue }
     if (kini) hasil[kini].push(baris)
   }
   const rapi = a => a.join('\n').trim()
