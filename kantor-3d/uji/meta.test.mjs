@@ -18,7 +18,7 @@ process.env.KANTOR_META_JEDA = '5'
 // --- Graph API tiruan ---
 const catat = { unggah: [], panggil: [], foto: [], hapus: [], anak: [], carousel: null }
 let putus = () => false, statusFb = null   // putus(jalur, param) = koneksi ditutup tanpa jawaban; statusFb = status video FB pengganti
-let rusak = false, cekIg = 0, igGagal = 0   // igGagal = berapa unggahan IG berikutnya yang ditolak
+let rusak = false, cekIg = 0, igGagal = 0, ig503 = 0   // igGagal/ig503 = berapa unggahan IG berikutnya yang ditolak / dijawab 503
 const tiruan = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), potong = []
   for await (const c of req) potong.push(c)
@@ -28,6 +28,7 @@ const tiruan = http.createServer(async (req, res) => {
   catat.panggil.push(`${req.method} ${j} ${p.get('access_token') ?? ''}`)
   if (putus(j, p)) return req.socket.destroy()
   if (u.pathname.startsWith('/rupload/')) { catat.unggah.push({ jalur: u.pathname, auth: req.headers.authorization, offset: req.headers.offset, ukuran: req.headers.file_size, panjang: badan.length })
+    if (ig503 > 0 && u.pathname.includes('ig-api-upload') && ig503--) { res.writeHead(503); return res.end() }
     if (igGagal > 0 && u.pathname.includes('ig-api-upload') && igGagal--) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ debug_info: { retriable: false, type: 'ProcessingFailedError', message: 'Request processing failed' } })) }
     return kirim({ success: true }) }
   if (rusak) return kirim({ error: { message: `Invalid token ${p.get('access_token')}` } })
@@ -121,6 +122,20 @@ test('versi 720p gagal dibuat: galatnya jelas dan tidak ada yang terbit', async 
   catat.panggil.length = 0; igGagal = 99
   try { await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /versi 720p gagal dibuat/) } finally { igGagal = 0 }
   assert.ok(!catat.panggil.some(p => p.includes('media_publish')))
+})
+
+test('gangguan sesaat (HTTP 503, sambungan putus) diulang tanpa turun ke 720p; yang terbit tetap satu', async () => {
+  let jatah = { '222/media': 1, '/rupload/ig-api-upload/C1': 1 }
+  putus = j => jatah[j] > 0 && jatah[j]--
+  catat.panggil.length = 0; catat.unggah.length = 0; ig503 = 1
+  try {
+    assert.equal((await M.unggahKe('instagram', { video, caption: 'x' })).ringan, false)
+    assert.deepEqual(catat.unggah.map(u => u.panjang), [12345, 12345])
+    assert.equal(catat.panggil.filter(p => p.startsWith('POST 222/media_publish')).length, 1)
+    catat.panggil.length = 0; ig503 = 99
+    await assert.rejects(M.unggahKe('instagram', { video, caption: 'x' }), /HTTP 503 \(5 kali berturut-turut\)/)
+    assert.ok(!catat.panggil.some(p => p.includes('media_publish')))
+  } finally { putus = () => false; ig503 = 0 }
 })
 
 test('galat Meta tidak pernah memuat token', async () => {
