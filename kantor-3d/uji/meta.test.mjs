@@ -65,6 +65,11 @@ test('caption dari publish.md: bagian kanal, Caption + lanjutan + Hashtag, abaik
   assert.equal(M.captionPublish(pub, 'youtube'), '')
 })
 
+test('caption: baris Rujukan/Sumber ikut caption, bukan dibuang sebagai isian baru', () => {
+  const pub = '## TikTok\nCaption: Kenapa?\n\nRujukan: CDC, FDA.\nSumber: ANTARA.\nHashtag: #sains\nLabel: konten AI ✓\nRujukan: catatan tim\n'
+  assert.equal(M.captionPublish(pub, 'tiktok'), 'Kenapa?\n\nRujukan: CDC, FDA.\nSumber: ANTARA.\n\n#sains')
+})
+
 test('Connect: butuh App ID + secret, state sekali pakai, token halaman tersimpan di rahasia untuk FB dan IG', async () => {
   assert.throws(() => M.mulaiConnect('https://kantor.x.ts.net/oauth/meta'), /App ID and App secret/)
   K.ubahKanal('facebook', { nilai: { app_id: '999' }, rahasia: { app_secret: 'RAHASIAAPP' } })
