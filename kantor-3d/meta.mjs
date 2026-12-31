@@ -55,17 +55,21 @@ function versiRingan(video, keluar) {
 }
 
 export async function unggahInstagram({ igUserId, token, video, caption, terbit }) {
-  let buf = fs.readFileSync(video), wadah, ringan = false
+  let buf = fs.readFileSync(video), wadah, ringan = false, ditolak = 0
   // rupload Instagram memproses video sebelum menjawab dan menyerah ("Request processing failed") kalau terlalu berat:
   // piksel x durasi, bukan ukuran berkas. Uji 24 Des 2026 (1080p): 31 dtk lolos, 48 dtk di ambang (kadang lolos),
   // 57 dtk selalu ditolak walau 5 Mbps; 57 dtk 720p selalu lolos. Jadi ukuran penuh dicoba dulu, lalu 720p.
   // Wadah yang ditolak tidak bisa dipakai lagi: tiap percobaan membuat wadah baru (yang tak terbit hangus dalam 24 jam).
   for (let ke = 1; ; ke++) {
-    wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true' } })
-    try { await kirimBerkas(wadah.uri, token, buf); break } catch (e) {
-      if (!/Request processing failed/.test(e.message)) throw e
-      if (ke === COBA_IG) throw new Error(`${e.message} (${COBA_IG} kali berturut-turut, termasuk versi 720p). Jalankan unggah lagi 15-30 menit kemudian; kalau tetap gagal, Ujang memeriksa penyebabnya. Jangan minta Pak Ricko mengunggah manual.`)
-      if (ke === COBA_ASLI) {
+    try {
+      wadah = await graf(`${igUserId}/media`, { metode: 'POST', token, param: { media_type: 'REELS', upload_type: 'resumable', caption, share_to_feed: 'true' } })
+      await kirimBerkas(wadah.uri, token, buf); break
+    } catch (e) {
+      // HTTP 5xx / sambungan putus = gangguan sesaat, bukan tanda video terlalu berat. Belum ada yang terbit di tahap ini, jadi aman diulang.
+      const tolak = /Request processing failed/.test(e.message)
+      if (!tolak && !/HTTP 5\d\d|fetch failed/.test(e.message)) throw e
+      if (ke === COBA_IG) throw new Error(`${e.message} (${COBA_IG} kali berturut-turut${ringan ? ', termasuk versi 720p' : ''}). Jalankan unggah lagi 15-30 menit kemudian; kalau tetap gagal, Ujang memeriksa penyebabnya. Jangan minta Pak Ricko mengunggah manual.`)
+      if (tolak && ++ditolak === COBA_ASLI) {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-720p-'))
         try { versiRingan(video, path.join(dir, 'v.mp4')); buf = fs.readFileSync(path.join(dir, 'v.mp4')); ringan = true } finally { fs.rmSync(dir, { recursive: true, force: true }) }
       } else await new Promise(r => setTimeout(r, JEDA() * 6))
